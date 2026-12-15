@@ -2,6 +2,14 @@
 
 Công cụ tiếng Việt để cấu hình GPIO và chạy thử mã Arduino cho ESP32-S3 N16R8 và ESP32-C3 Super Mini. Ứng dụng tĩnh, dùng HTML, CSS và JavaScript thuần. Tất cả mã chạy trên trình duyệt. Không cần tài khoản dịch vụ hay khóa API khi chạy cục bộ.
 
+## Kế hoạch phát triển và bàn giao
+
+Để tiếp tục dự án, đọc [hướng dẫn bàn giao](docs/pinlab/HANDOFF.md), [lộ trình từng chức năng](docs/pinlab/PinLab-ROADMAP.md) và [quy ước kỹ thuật](docs/pinlab/CONTRACTS.md). Các phiên bản trong lộ trình là kế hoạch đề xuất. Xem việc tiếp theo bằng Node.js từ thư mục gốc.
+
+```sh
+node docs/pinlab/next.mjs
+```
+
 ## Chạy trên máy tính
 
 Cài Python 3, mở terminal ở thư mục gốc và chạy một trong các lệnh sau.

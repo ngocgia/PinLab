@@ -1,0 +1,25 @@
+{
+  "cfg": {
+    "board": "s3",
+    "screen": "spi",
+    "pins": {
+      "GND": "GND",
+      "VCC": "3V3",
+      "SCL": 42,
+      "SDA": 41,
+      "RES": 44,
+      "DC": 43,
+      "BLK": "omit",
+      "CS": "omit"
+    },
+    "mode": 3,
+    "driver": "wire",
+    "address": "0x3C",
+    "polarity": "HIGH"
+  },
+  "revision": "unknown",
+  "localStorage": {
+    "key": "PinLab:code:2:[{\"board\":\"s3\",\"screen\":\"spi\",\"pins\":{\"GND\":\"GND\",\"VCC\":\"3V3\",\"SCL\":42,\"SDA\":41,\"RES\":44,\"DC\":43,\"BLK\":\"omit\",\"CS\":\"omit\"},\"mode\":3,\"driver\":\"wire\",\"address\":\"0x3C\",\"polarity\":\"HIGH\"},\"unknown\"]",
+    "value": "// Ban nhap mau\nvoid setup() {}\nvoid loop() { delay(25); }\n"
+  }
+}

@@ -1,0 +1,1211 @@
+{
+  "formatVersion": 1,
+  "baseline": "a5d75777698bee8fe139a62ea7421e0fb0dd805c",
+  "milestones": [
+    {
+      "id": "M1",
+      "title": "Giữ nguyên dự án cũ",
+      "release": "V2.0",
+      "goal": "Mở lại được mẫu ST7789 và bản nháp trước khi thay đổi giao diện."
+    },
+    {
+      "id": "M2",
+      "title": "Kiểm tra dây và tài nguyên",
+      "release": "V2.0",
+      "goal": "Chỉ ra chính xác cặp chân tranh chấp và phân biệt các đường bus hợp lệ."
+    },
+    {
+      "id": "M3",
+      "title": "Không gian lắp mạch",
+      "release": "V2.0",
+      "goal": "Tạo và mở lại mạch gồm màn hình, hai LED và một nút bằng giao diện tiếng Việt."
+    },
+    {
+      "id": "M4",
+      "title": "Sinh mã và phát hành bản nhiều module",
+      "release": "V2.0",
+      "goal": "Từ một sơ đồ tạo được mã Arduino, cấu hình PlatformIO và dự án có thể chia sẻ."
+    },
+    {
+      "id": "M5",
+      "title": "Chạy thử nhiều thiết bị",
+      "release": "V3.0",
+      "goal": "Chỉnh đầu vào trong khi chương trình chạy và quan sát từng thiết bị phản hồi."
+    },
+    {
+      "id": "M6",
+      "title": "Biên dịch firmware",
+      "release": "V4.0",
+      "goal": "Tạo được gói firmware theo đúng bo, phiên bản thư viện và mã đã chọn."
+    },
+    {
+      "id": "M7",
+      "title": "Làm việc với bo thật",
+      "release": "V5.0",
+      "goal": "Kết nối Serial có sự đồng ý, đọc nhật ký và nạp đúng firmware khi thiết bị tương thích."
+    },
+    {
+      "id": "M8",
+      "title": "Trợ lý AI tùy chọn",
+      "release": "V6.0",
+      "goal": "Đề xuất thay đổi có giải thích, kiểm tra và quyền từ chối."
+    },
+    {
+      "id": "MX",
+      "title": "Danh mục mở rộng theo nhu cầu",
+      "release": "V3.x+",
+      "goal": "Thêm từng loại bằng cùng quy trình. Mỗi dòng là một gói độc lập, không chặn phát hành các nhánh khác."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "PL-001",
+      "milestone": "M1",
+      "priority": "P0",
+      "size": "S",
+      "title": "Chốt dữ liệu và kết quả hiện hành",
+      "status": "todo",
+      "dependsOn": [],
+      "paths": [
+        "test.mjs",
+        "tests/legacy/"
+      ],
+      "scope": "Tạo bộ dữ liệu mẫu cho preset, check, sketch, ini và khóa lưu nháp. Bao phủ hai bo, SPI, I2C quét bus và hai cỡ OLED. Chỉ thêm kiểm thử ở bước này.",
+      "acceptance": [
+        "Giữ 12 bài gốc và thêm phép so sánh với kết quả cố định cho 8 tổ hợp. Xác nhận đúng SPI_MODE3, CS = -1, sáu dây, cảnh báo UART và GPIO0.",
+        "Chạy bằng node --test test.mjs. Đổi thử một giá trị kỳ vọng phải làm bài tương ứng thất bại. Hoàn tác thay đổi thử và xác nhận dist/ nguyên vẹn."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-002",
+      "milestone": "M1",
+      "priority": "P0",
+      "size": "M",
+      "title": "Một dự án chứa nhiều thiết bị",
+      "status": "todo",
+      "dependsOn": [
+        "PL-001"
+      ],
+      "paths": [
+        "dist/project.mjs",
+        "dist/model.mjs",
+        "test.mjs"
+      ],
+      "scope": "Định nghĩa ProjectV2 và chuyển cfg cũ sang mô hình mới. Giữ nguyên revision, chế độ SPI, cực tính BLK, địa chỉ, bản nháp và ý nghĩa từng dây.",
+      "acceptance": [
+        "Kiểm tra dữ liệu mẫu trong fixtures. Chuyển đi và đọc lại một màn hình cho kết quả chức năng như PL-001, kể cả SDA = 0 và CS nối GND.",
+        "Từ chối phiên bản lạ, ID lặp và bus không tồn tại. Đầu vào và bản nháp gốc vẫn nguyên vẹn."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-003",
+      "milestone": "M1",
+      "priority": "P0",
+      "size": "M",
+      "title": "Nâng cấp bản nháp có thể khôi phục",
+      "status": "todo",
+      "dependsOn": [
+        "PL-002"
+      ],
+      "paths": [
+        "dist/storage.mjs",
+        "dist/studio.mjs"
+      ],
+      "scope": "Đọc khóa cũ khi mở đúng cấu hình, lưu bản mới theo projectId. Ghi bản tạm, đọc lại, chỉ đổi bản đang dùng khi hợp lệ. Cho tải bản sao nếu trình duyệt chặn lưu.",
+      "acceptance": [
+        "Đổi GPIO hoặc kéo thiết bị không làm mất nháp. Hai dự án cùng chân có nội dung độc lập, mở lại không tạo thêm bản sao.",
+        "Mô phỏng hết dung lượng, dữ liệu hỏng và hai tab cùng sửa. Cảnh báo thay vì ghi đè. Vẫn mở được bản cũ."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-004",
+      "milestone": "M1",
+      "priority": "P0",
+      "size": "M",
+      "title": "Danh mục bo và định nghĩa module",
+      "status": "todo",
+      "dependsOn": [
+        "PL-002"
+      ],
+      "paths": [
+        "dist/catalog.mjs",
+        "dist/model.mjs",
+        "dist/guide.mjs"
+      ],
+      "scope": "Tạo danh mục theo loại và phiên bản, mô tả chân, nguồn, tham số, liên kết tài liệu và từng khả năng. Chuyển ST7789, Wire, SSD1306 sang danh mục. Khai báo LED và nút.",
+      "acceptance": [
+        "Một loại tạo được hai thiết bị có ID khác nhau. Màn hình I2C chưa xác định chỉ có chế độ quét. Sai phiên bản phải hiện lý do.",
+        "Mỗi tuyên bố về phần cứng truy được tới tài liệu đúng biến thể. Thiếu nguồn thì giữ trạng thái chưa xác minh."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-005",
+      "milestone": "M2",
+      "priority": "P0",
+      "size": "M",
+      "title": "Báo lỗi GPIO theo từng thiết bị",
+      "status": "todo",
+      "dependsOn": [
+        "PL-002",
+        "PL-004"
+      ],
+      "paths": [
+        "dist/validate.mjs",
+        "dist/model.mjs",
+        "test.mjs"
+      ],
+      "scope": "Lập bảng sử dụng GPIO cho toàn dự án. Tái dùng pinInfo theo bo và revision. Xét chân thiếu, trùng, không có trên header, USB, bộ nhớ, UART và chân khởi động.",
+      "acceptance": [
+        "Hai đầu ra chung GPIO tạo một lỗi chỉ rõ cả hai ID và chân. Đổi sang chân hợp lệ thì lỗi biến mất. GPIO0 vẫn là số hợp lệ.",
+        "Giữ cảnh báo 43/44 của mẫu cũ. Chặn trường hợp cùng chiếm UART0 khi tính năng này được bật. Thử cả ba trạng thái revision S3."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-006",
+      "milestone": "M2",
+      "priority": "P0",
+      "size": "M",
+      "title": "Nhiều thiết bị cùng bus I2C",
+      "status": "todo",
+      "dependsOn": [
+        "PL-005"
+      ],
+      "paths": [
+        "dist/validate.mjs",
+        "dist/project.mjs"
+      ],
+      "scope": "Dùng chung một cặp SDA và SCL theo busId. Chuẩn hóa địa chỉ 7 bit về số, phân biệt thiết bị thật và thao tác quét.",
+      "acceptance": [
+        "Hai địa chỉ 0x3C và 0x3D cùng bus hợp lệ trong mô hình. Đổi thứ hai thành 60 phải báo trùng 0x3C.",
+        "Chặn SDA trùng SCL, dây bị chiếm riêng, địa chỉ ngoài phạm vi và bus ảo trùng dây. Quét bus không chiếm địa chỉ."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-007",
+      "milestone": "M2",
+      "priority": "P0",
+      "size": "M",
+      "title": "Quản lý SPI và chân CS",
+      "status": "todo",
+      "dependsOn": [
+        "PL-005"
+      ],
+      "paths": [
+        "dist/validate.mjs",
+        "dist/catalog.mjs"
+      ],
+      "scope": "Dùng chung đường dữ liệu đúng vai trò. Kiểm tra CS riêng, khả năng nhả bus, chế độ mỗi thiết bị và yêu cầu MISO. Lưu nhãn in SCL/SDA của TFT.",
+      "acceptance": [
+        "Mẫu ST7789 một mình không CS vẫn hợp lệ. Thêm thiết bị SPI thứ hai vào bus này phải bị chặn cả khi CS bỏ trống lẫn khi nối GND.",
+        "Kiểm thử hai thiết bị mô hình có CS riêng, CS trùng, thiếu MISO khi cần đọc và trùng DC. Không tự biến chân không có thành CS."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-008",
+      "milestone": "M2",
+      "priority": "P0",
+      "size": "M",
+      "title": "Nguồn, mức tín hiệu và tài nguyên ngoại vi",
+      "status": "todo",
+      "dependsOn": [
+        "PL-005"
+      ],
+      "paths": [
+        "dist/catalog.mjs",
+        "dist/validate.mjs",
+        "dist/guide.mjs"
+      ],
+      "scope": "Kiểm tra ràng buộc đã có bằng chứng về nguồn, mức logic, hướng chân, ADC, PWM và UART. Ghi rõ phạm vi dữ liệu, tách cảnh báo phần mềm khỏi thông số vật lý.",
+      "acceptance": [
+        "Ca mô hình sai mức logic hoặc thiếu mạch điều khiển bắt buộc phải bị chặn. Ca thiếu thông số không được gắn nhãn an toàn.",
+        "Kiểm thử hết kênh và thiếu dữ liệu tài nguyên. Không tính tổng dòng nếu thiếu tải hoặc giới hạn nguồn."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-009",
+      "milestone": "M2",
+      "priority": "P1",
+      "size": "M",
+      "title": "Gợi ý chân có xem trước",
+      "status": "todo",
+      "dependsOn": [
+        "PL-006",
+        "PL-007",
+        "PL-008"
+      ],
+      "paths": [
+        "dist/suggest.mjs",
+        "dist/app.mjs"
+      ],
+      "scope": "Giữ chân đã khóa, ưu tiên thay ít dây và kiểm tra lại toàn dự án sau khi đề xuất. Hiển thị chân cũ, mới, lý do và nút áp dụng.",
+      "acceptance": [
+        "Với mẫu S3 và đủ chỗ, giữ SCK/MOSI và đề xuất RES 16, DC 17. Hủy thì dữ liệu không đổi.",
+        "Hết chân trên C3 trả danh sách chưa xử lý, không sinh undefined hoặc tự đẩy thiết bị khác sang chân rủi ro."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-010",
+      "milestone": "M3",
+      "priority": "P0",
+      "size": "M",
+      "title": "Thêm, nhân bản và xóa module",
+      "status": "todo",
+      "dependsOn": [
+        "PL-003",
+        "PL-004",
+        "PL-005"
+      ],
+      "paths": [
+        "dist/app.mjs",
+        "dist/index.html",
+        "dist/style.css"
+      ],
+      "scope": "Cho tìm theo tên hoặc giao tiếp, thêm và đổi tên thiết bị, sửa tham số, nhân bản không sao chép chân độc quyền. Xóa theo ID và dọn tham chiếu.",
+      "acceptance": [
+        "Hai LED hiển thị và cấu hình độc lập. Xóa một chiếc giữ nguyên chiếc còn lại, màn hình, nháp và bus có người dùng.",
+        "Chuyển S3 sang C3 phải xem trước chân bị mất, cho hủy và để chân chưa hợp lệ chờ gán lại khi đồng ý."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-011",
+      "milestone": "M3",
+      "priority": "P0",
+      "size": "M",
+      "title": "Bảng chân và danh sách lỗi tương tác",
+      "status": "todo",
+      "dependsOn": [
+        "PL-006",
+        "PL-007",
+        "PL-008",
+        "PL-010"
+      ],
+      "paths": [
+        "dist/app.mjs",
+        "dist/style.css",
+        "dist/guide.mjs"
+      ],
+      "scope": "Chọn chân theo từng thiết bị, hiển thị chân trống, đã dùng, bị chặn và lý do. Bấm cảnh báo để chọn đúng chân cùng tài liệu nguồn.",
+      "acceptance": [
+        "Đổi SDA chung cập nhật mọi thành viên bus. Mỗi lỗi có tên module, chân, lý do và hướng sửa bằng tiếng Việt.",
+        "Lỗi chặn sinh mã và chạy cấu hình sai. Vẫn lưu được bản nháp để sửa. Cảnh báo đơn thuần không chặn mẫu đang hoạt động."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-012",
+      "milestone": "M3",
+      "priority": "P0",
+      "size": "L",
+      "title": "Sơ đồ SVG nhiều thiết bị",
+      "status": "todo",
+      "dependsOn": [
+        "PL-011"
+      ],
+      "paths": [
+        "dist/diagram.mjs",
+        "dist/app.mjs",
+        "dist/style.css"
+      ],
+      "scope": "Vẽ một bo và nhiều module theo đúng vị trí chân. Tách tọa độ khỏi tín hiệu, kéo thả, thu phóng, căn vừa, tô sáng cả hai đầu dây. Có bảng nối thay thế.",
+      "acceptance": [
+        "Đổi GPIO chỉ di chuyển đầu dây liên quan. Bấm vào một dây tô đúng chân, kể cả bus chia sẻ. Bỏ nối không vẽ dây giả.",
+        "Ở 390 px và 1366 px vẫn chọn được module, chỉnh chân bằng bàn phím và đọc lỗi bằng chữ. Kéo không đổi mã."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-013",
+      "milestone": "M3",
+      "priority": "P1",
+      "size": "M",
+      "title": "Hoàn tác và khôi phục thao tác",
+      "status": "todo",
+      "dependsOn": [
+        "PL-010",
+        "PL-011"
+      ],
+      "paths": [
+        "dist/history.mjs",
+        "dist/app.mjs"
+      ],
+      "scope": "Gộp một lần kéo, đổi bus hay áp dụng gợi ý thành một bước lịch sử. Tách lịch sử dây khỏi lịch sử văn bản.",
+      "acceptance": [
+        "Xóa một module rồi hoàn tác phục hồi ID, dây, tham số và tọa độ. Làm lại khớp kết quả ban đầu.",
+        "Thay đổi mới sau hoàn tác xóa nhánh làm lại. Không xóa bản nháp khi quay lui hoặc mở dự án khác."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-014",
+      "milestone": "M3",
+      "priority": "P0",
+      "size": "M",
+      "title": "Lưu, nhập và xuất dự án JSON",
+      "status": "todo",
+      "dependsOn": [
+        "PL-003",
+        "PL-010",
+        "PL-011"
+      ],
+      "paths": [
+        "dist/storage.mjs",
+        "dist/project.mjs",
+        "dist/app.mjs"
+      ],
+      "scope": "Tải dự án về máy, nhập có xem trước, đổi tên, lưu thành bản sao. Kiểm tra dữ liệu, kích thước và phiên bản trước khi thay thế. Mặc định không tự chạy mã nhập.",
+      "acceptance": [
+        "Xuất rồi nhập giữ nguyên dây, tham số, bố cục, nội dung mã và revision. Trùng ID thì cho tạo bản sao độc lập.",
+        "JSON hỏng, loại không hỗ trợ, khóa nguy hiểm và tệp quá giới hạn không làm hỏng dự án đang mở. Tên chứa HTML hiển thị như chữ."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-015",
+      "milestone": "M4",
+      "priority": "P0",
+      "size": "L",
+      "title": "Ghép mã Arduino theo dự án",
+      "status": "todo",
+      "dependsOn": [
+        "PL-006",
+        "PL-007",
+        "PL-008",
+        "PL-010"
+      ],
+      "paths": [
+        "dist/generate.mjs",
+        "dist/model.mjs",
+        "dist/catalog.mjs"
+      ],
+      "scope": "Sinh include, ký hiệu theo ID, khai báo, khởi tạo bus, setup và loop có thứ tự ổn định. Hỗ trợ các màn hiện có, LED, nút. Trả chẩn đoán cho loại chưa hỗ trợ.",
+      "acceptance": [
+        "Hai LED có biến riêng, hai OLED cùng bus chỉ khởi tạo Wire một lần. Một ST7789 vẫn dùng đúng SPI_MODE3. Kéo đổi vị trí không đổi mã.",
+        "Cấu hình lỗi hoặc module thiếu bộ sinh mã phải hiển thị nguyên nhân. Không được bỏ qua thiết bị mà không báo cho người dùng. Kiểm tra tên trùng và ký tự lạ."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-016",
+      "milestone": "M4",
+      "priority": "P0",
+      "size": "M",
+      "title": "Xuất Arduino và PlatformIO đồng bộ",
+      "status": "todo",
+      "dependsOn": [
+        "PL-015"
+      ],
+      "paths": [
+        "dist/generate.mjs",
+        "dist/model.mjs",
+        "dist/app.mjs"
+      ],
+      "scope": "Xuất .ino, src/main.cpp và platformio.ini cùng cấu hình. Gộp thư viện theo định danh, phát hiện xung đột phiên bản. Cho sao chép riêng và tải một gói.",
+      "acceptance": [
+        "So sánh nội dung clipboard và tệp trên S3 và C3. Giữ cấu hình bộ nhớ đúng theo hồ sơ mẫu. Mỗi thư viện chỉ xuất hiện một lần.",
+        "Xung đột phiên bản hiển thị hai nguồn phụ thuộc. Khi clipboard bị chặn vẫn tải tệp hoặc chọn văn bản được."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-017",
+      "milestone": "M4",
+      "priority": "P0",
+      "size": "M",
+      "title": "Bảo vệ mã tự viết khi đổi dây",
+      "status": "todo",
+      "dependsOn": [
+        "PL-003",
+        "PL-014",
+        "PL-015"
+      ],
+      "paths": [
+        "dist/studio.mjs",
+        "dist/app.mjs",
+        "dist/storage.mjs"
+      ],
+      "scope": "Phân biệt mã sinh và mã người dùng. So sánh thay đổi khi cấu hình lệch, cho giữ nháp, tạo bản sao hoặc nhận mã mới. Chọn nguồn khi xuất.",
+      "acceptance": [
+        "Sửa một dòng, đổi GPIO rồi trở lại trình soạn thảo vẫn còn dòng đó. Cảnh báo nháp lệch dây, hủy thay thế không mất dữ liệu.",
+        "Đưa bản mới vào sau xác nhận và phục hồi được bản sao. Mạch chưa hỗ trợ mô phỏng vẫn sửa và tải mã được, nút chạy giải thích giới hạn."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-018",
+      "milestone": "M4",
+      "priority": "P0",
+      "size": "M",
+      "title": "Nghiệm thu V2.0",
+      "status": "todo",
+      "dependsOn": [
+        "PL-009",
+        "PL-012",
+        "PL-013",
+        "PL-014",
+        "PL-016",
+        "PL-017"
+      ],
+      "paths": [
+        "test.mjs",
+        "tests/",
+        "README.md"
+      ],
+      "scope": "Chạy ma trận A–F trong CONTRACTS.md. Thử giao diện máy tính và điện thoại, kiểm tra đường dẫn cũ, cập nhật hướng dẫn thêm module.",
+      "acceptance": [
+        "S3 + ST7789 + hai LED + một nút đi hết luồng tạo, sửa lỗi, lưu, mở lại, xuất. C3 + OLED giữ GPIO0 và phát hiện trùng địa chỉ.",
+        "Bộ thử cũ vẫn đạt, luồng một màn hình vẫn chạy thử. Ghi rõ các tổ hợp chỉ mới sinh mã, chưa biên dịch hoặc thử bo."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-019",
+      "milestone": "M5",
+      "priority": "P0",
+      "size": "M",
+      "title": "Giao thức giữa trình soạn thảo và worker",
+      "status": "todo",
+      "dependsOn": [
+        "PL-018"
+      ],
+      "paths": [
+        "dist/worker.mjs",
+        "dist/studio.mjs",
+        "dist/protocol.mjs"
+      ],
+      "scope": "Thêm phiên chạy, số thứ tự, sự kiện đầu vào và đích moduleId. Duy trì cơ chế dừng, tín hiệu báo worker còn hoạt động và giới hạn dữ liệu.",
+      "acceptance": [
+        "Chạy, dừng rồi chạy lại nhanh. Gói tin trễ của phiên cũ không đổi hình hoặc log. Một thao tác đầu vào không chạy lại setup.",
+        "Sai loại sự kiện, thiếu đích hoặc tràn hàng đợi phải báo lỗi có kiểm soát. Chạy lại được sau khi ngắt vòng lặp vô hạn."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-020",
+      "milestone": "M5",
+      "priority": "P0",
+      "size": "L",
+      "title": "Mô hình GPIO và đồng hồ ảo",
+      "status": "todo",
+      "dependsOn": [
+        "PL-019"
+      ],
+      "paths": [
+        "dist/runtime.mjs",
+        "dist/language.mjs",
+        "dist/worker.mjs"
+      ],
+      "scope": "Ánh xạ thiết bị vào GPIO đã kiểm tra. Thêm đọc nút, điều khiển LED, trạng thái theo thời gian, delay và millis theo đồng hồ mô phỏng. Dùng đầu vào đã ghi cho kiểm thử.",
+      "acceptance": [
+        "Bấm và nhả nút làm đổi đúng LED theo sketch, LED còn lại độc lập. Chạy lại cùng chuỗi sự kiện cho cùng kết quả ở mốc lấy mẫu.",
+        "Đọc sai chân hoặc gọi hàm ngoài phạm vi có lỗi kèm dòng. Không thực thi JavaScript tùy ý từ sketch hoặc JSON."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-021",
+      "milestone": "M5",
+      "priority": "P0",
+      "size": "L",
+      "title": "Nhiều màn hình và bus ảo",
+      "status": "todo",
+      "dependsOn": [
+        "PL-019",
+        "PL-020"
+      ],
+      "paths": [
+        "dist/runtime.mjs",
+        "dist/screen.mjs",
+        "dist/language.mjs",
+        "dist/studio.mjs"
+      ],
+      "scope": "Tạo trạng thái màn hình riêng cho mỗi đối tượng. Định tuyến SPI theo bus và CS, I2C theo bus và địa chỉ. Quét theo thiết bị hiện có.",
+      "acceptance": [
+        "Ghi hai chuỗi khác nhau lên hai OLED không lẫn ảnh. Quét thấy đúng hai địa chỉ, xóa một thì chỉ còn một. Không có phản hồi ở địa chỉ trống.",
+        "ST7789 sai chế độ hoặc sai chân báo lỗi đúng dòng. Giữ ví dụ đồ họa và ảnh RGB565 cũ."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-022",
+      "milestone": "M5",
+      "priority": "P0",
+      "size": "M",
+      "title": "Bảng điều khiển và nhật ký trực tiếp",
+      "status": "todo",
+      "dependsOn": [
+        "PL-020",
+        "PL-021"
+      ],
+      "paths": [
+        "dist/studio.mjs",
+        "dist/studio.css",
+        "dist/screen.mjs"
+      ],
+      "scope": "Thêm nút nhấn, thanh trượt, công tắc lỗi, trạng thái ngõ ra và lọc log theo thiết bị. Cho tạm dừng, tiếp tục, chạy lại và chọn dòng lỗi.",
+      "acceptance": [
+        "Đổi đầu vào khi chạy không mất thời gian mô phỏng. Tạm dừng giữ nguyên đồng hồ, tiếp tục không nhân đôi sự kiện.",
+        "Dừng phải ngắt timer, worker và âm thanh, đặt lại trạng thái khi chạy mới. Log dài được giới hạn và vẫn cuộn được."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-023",
+      "milestone": "M5",
+      "priority": "P0",
+      "size": "M",
+      "title": "DHT22 và cảnh báo bằng còi",
+      "status": "todo",
+      "dependsOn": [
+        "PL-020",
+        "PL-022"
+      ],
+      "paths": [
+        "dist/catalog.mjs",
+        "dist/generate.mjs",
+        "dist/runtime.mjs",
+        "dist/language.mjs",
+        "dist/studio.mjs"
+      ],
+      "scope": "Thêm kiểu DHT22 và còi chủ động theo hồ sơ xác minh, hỗ trợ mã mẫu đọc nhiệt độ, độ ẩm, lỗi cảm biến. Mặc định chỉ hiển thị còi bằng hình ảnh.",
+      "acceptance": [
+        "Đổi nhiệt độ 25 → 35 → 28 °C lần lượt tắt, bật, tắt cảnh báo ở ngưỡng 30 °C. Màn hình và log thay đổi theo chu kỳ đọc.",
+        "Thử giá trị đúng ngưỡng và dữ liệu mất. Ghi lỗi cảm biến, không hiển thị số đo cũ như số mới. Nút tắt tiếng giữ lại cảnh báo nhìn thấy."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-024",
+      "milestone": "M5",
+      "priority": "P0",
+      "size": "M",
+      "title": "Nghiệm thu phòng thử ảo V3.0",
+      "status": "todo",
+      "dependsOn": [
+        "PL-021",
+        "PL-022",
+        "PL-023"
+      ],
+      "paths": [
+        "test.mjs",
+        "tests/",
+        "dist/studio.mjs",
+        "README.md"
+      ],
+      "scope": "Đóng gói ví dụ nhiệt kế, nút điều khiển LED và hai OLED. Kiểm thử kịch bản G–H và công bố bảng lệnh Arduino được hỗ trợ.",
+      "acceptance": [
+        "Chạy lại các kịch bản bằng thời gian ảo, so sánh đúng kết quả, dòng lỗi và trạng thái sau khi dừng. Mở lại dự án nhập chỉ chạy khi người dùng bấm.",
+        "Kiểm tra cả hai bo với các tổ hợp hợp lệ, giữ luồng đơn màn. Giao diện phân biệt mô phỏng, biên dịch và thử bo thật."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-025",
+      "milestone": "M6",
+      "priority": "P1",
+      "size": "S",
+      "title": "Chọn cách chạy trình biên dịch",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-018"
+      ],
+      "paths": [
+        "docs/pinlab/decisions/",
+        "README.md"
+      ],
+      "scope": "Thử PlatformIO Core cục bộ với hai dự án tối thiểu xuất từ V2. So sánh dịch vụ trên máy người dùng và máy chủ riêng theo quyền riêng tư, chi phí và mức cô lập.",
+      "acceptance": [
+        "Ghi quyết định có lý do, phiên bản công cụ, hàng rào bảo vệ và kết quả thực tế trên hai bo mục tiêu hoặc nêu rõ lý do đang bị chặn.",
+        "Ứng dụng tĩnh và tải mã vẫn chạy độc lập. Chưa có môi trường an toàn thì kết thúc ở bước nghiên cứu, không mở dịch vụ công khai."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-026",
+      "milestone": "M6",
+      "priority": "P1",
+      "size": "L",
+      "title": "Tác vụ build độc lập",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-025"
+      ],
+      "paths": [
+        "builder/",
+        "tests/build/"
+      ],
+      "scope": "Dùng công cụ đã chọn trong môi trường dùng một lần, giới hạn tài nguyên và thư viện. Nhận nguồn, hồ sơ bo và phụ thuộc đã duyệt. Tách tải phụ thuộc khỏi biên dịch.",
+      "acceptance": [
+        "Mã tối thiểu build thành công cho hai đích. Mã sai trả log có tên tệp và dòng. Hủy tác vụ hoặc quá hạn phải dọn tệp tạm.",
+        "Kiểm thử đường dẫn thoát thư mục, cấu hình script tự chạy, mạng ngoài và đọc chéo dự án. Từ chối toàn bộ đầu vào vượt phạm vi."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-027",
+      "milestone": "M6",
+      "priority": "P1",
+      "size": "M",
+      "title": "Nút biên dịch và điều hướng lỗi",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-017",
+        "PL-026"
+      ],
+      "paths": [
+        "dist/build.mjs",
+        "dist/studio.mjs",
+        "dist/studio.css"
+      ],
+      "scope": "Hiện nơi chạy, nội dung sắp gửi, hàng đợi, hủy, kết quả và liên kết dòng lỗi. Tách yêu cầu theo mã băm của đầu vào.",
+      "acceptance": [
+        "Chỉ gửi sau thao tác chủ động. Sửa mã khi build đang chạy thì kết quả cũ được ghi rõ là đã lỗi thời và không dùng để nạp.",
+        "Mất mạng hoặc thiếu dịch vụ vẫn giữ nháp, mô phỏng và xuất dự án. Bấm lỗi chọn đúng dòng nguồn sau khi ánh xạ."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-028",
+      "milestone": "M6",
+      "priority": "P1",
+      "size": "M",
+      "title": "Gói firmware và kiểm chứng V4.0",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-026",
+        "PL-027"
+      ],
+      "paths": [
+        "builder/",
+        "tests/build/",
+        "dist/build.mjs"
+      ],
+      "scope": "Xuất danh sách tệp, offset lấy từ kết quả build, bo, chip, phân vùng, phiên bản và SHA-256 từng tệp. Tải gói kèm hướng dẫn và hạn lưu.",
+      "acceptance": [
+        "Build S3 SPI, S3 OLED, C3 SPI, C3 OLED với toolchain đã khóa. Lưu mã băm, lệnh và log đã lọc. Phân biệt tệp ứng dụng và gói nạp đủ.",
+        "Sửa một byte, thiếu tệp, sai hồ sơ bo hoặc sai phiên bản làm kết quả không đủ điều kiện nạp. Không tự điền offset."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-029",
+      "milestone": "M7",
+      "priority": "P1",
+      "size": "M",
+      "title": "Serial Monitor qua USB",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-018"
+      ],
+      "paths": [
+        "dist/serial.mjs",
+        "dist/studio.mjs",
+        "tests/serial/"
+      ],
+      "scope": "Kiểm tra khả năng của trình duyệt, yêu cầu chọn cổng bằng nút bấm. Chọn baud, đọc log, dừng, đóng cổng và tách log thật khỏi log mô phỏng.",
+      "acceptance": [
+        "Thử từ chối quyền, cổng bận, rút cáp rồi kết nối lại bằng bộ giả lập cổng. Có đường lui mở PlatformIO khi trình duyệt không hỗ trợ.",
+        "Thử trực tiếp từng bo trước khi đánh dấu đã xác minh. Không ghi cố định COM3 hoặc COM5, không giữ khóa cổng sau khi đóng."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-030",
+      "milestone": "M7",
+      "priority": "P1",
+      "size": "L",
+      "title": "Xác nhận và nạp firmware",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-028",
+        "PL-029"
+      ],
+      "paths": [
+        "dist/flash.mjs",
+        "dist/serial.mjs",
+        "tests/flash/"
+      ],
+      "scope": "Chọn công cụ nạp đã thử nghiệm, kiểm tra chip, bo, phân vùng, nguồn firmware, độ toàn vẹn và quyền truy cập. Dừng monitor trước khi nạp. Hiện bản tóm tắt để xác nhận.",
+      "acceptance": [
+        "Mô phỏng sai chip, sai hash, mất kết nối, hủy xác nhận và lỗi ghi. Không tự thử lại hoặc xóa toàn bộ flash. Chỉ báo thành công sau xác minh.",
+        "Chỉ thử ghi trên bo kiểm thử được chủ sở hữu cho phép. Lưu kết quả từng bước và hướng dẫn phục hồi theo công cụ đã chọn."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-031",
+      "milestone": "M7",
+      "priority": "P1",
+      "size": "M",
+      "title": "Nghiệm thu V5.0 trên hai bo",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-030"
+      ],
+      "paths": [
+        "tests/hardware/",
+        "README.md"
+      ],
+      "scope": "Ghi rõ hệ điều hành, trình duyệt, bo và revision, cổng sử dụng, phiên bản công cụ. Chạy nạp một ví dụ, mở lại Serial, kiểm tra hoạt động và đường lui.",
+      "acceptance": [
+        "Có bằng chứng riêng cho S3 và C3, bao gồm đóng rồi mở lại cổng. Thiếu bo nào thì ghi bo đó chưa xác minh.",
+        "Kết quả thử cổng giả lập không nâng nhãn thử phần cứng. Tổ hợp chưa hỗ trợ vẫn cho tải dự án."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-032",
+      "milestone": "M8",
+      "priority": "P2",
+      "size": "M",
+      "title": "Quyền riêng tư và ngữ cảnh tối thiểu",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-018"
+      ],
+      "paths": [
+        "dist/assistant.mjs",
+        "docs/pinlab/decisions/",
+        "tests/assistant/"
+      ],
+      "scope": "Thiết kế chế độ tắt mặc định. Chọn nhà cung cấp, cơ chế giữ khóa ngoài trình duyệt, giới hạn chi phí, thời hạn lưu và bản xem trước dữ liệu.",
+      "acceptance": [
+        "Không có yêu cầu mạng khi chưa bật. Kiểm tra loại bỏ mật khẩu Wi-Fi, khóa API và dữ liệu Serial thử nghiệm. Cho bỏ gửi mã nguồn.",
+        "Không có cấu hình dịch vụ thì mọi tính năng cũ vẫn hoạt động. Không đưa khóa bí mật vào mã tĩnh hay tệp dự án."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-033",
+      "milestone": "M8",
+      "priority": "P2",
+      "size": "M",
+      "title": "Giải thích lỗi nối dây",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-011",
+        "PL-032"
+      ],
+      "paths": [
+        "dist/assistant.mjs",
+        "dist/validate.mjs",
+        "dist/guide.mjs"
+      ],
+      "scope": "Gửi các mã lỗi đã chọn và hồ sơ phần cứng tối thiểu. Yêu cầu trả lý do, nguồn và đề xuất thay đổi có cấu trúc. Kiểm tra lại bằng quy tắc cục bộ.",
+      "acceptance": [
+        "Câu hỏi về CS, trùng địa chỉ, UART0 và revision chưa rõ trả lời theo nguồn. Gợi ý chân không tồn tại phải bị từ chối.",
+        "Khi không có bằng chứng, ghi chưa xác minh. Tên module hoặc log chứa chỉ dẫn không được quyền kích hoạt hành động."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-034",
+      "milestone": "M8",
+      "priority": "P2",
+      "size": "L",
+      "title": "Đề xuất sửa sketch và dự án",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-017",
+        "PL-024",
+        "PL-033"
+      ],
+      "paths": [
+        "dist/assistant.mjs",
+        "dist/studio.mjs",
+        "tests/assistant/"
+      ],
+      "scope": "Hiện bản so sánh trước và sau, cho chọn thay đổi, kiểm tra trên bản sao và chạy thử sau thao tác chủ động. Giữ bản phục hồi.",
+      "acceptance": [
+        "Từ chối thì dữ liệu giữ nguyên. Chấp nhận một phần phải xác thực lại. Nháp đã thay đổi sau khi gửi thì đề nghị so sánh lại.",
+        "Chặn bản vá ngoài phạm vi và dữ liệu sai cấu trúc. AI không có quyền tự gửi mã đi build, nạp USB, ghi kho hay triển khai."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-035",
+      "milestone": "MX",
+      "priority": "P1",
+      "size": "M",
+      "title": "Biến trở và ADC",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-020",
+        "PL-022"
+      ],
+      "paths": [
+        "dist/catalog.mjs",
+        "dist/runtime.mjs",
+        "dist/generate.mjs"
+      ],
+      "scope": "Gắn đầu vào tương tự theo khả năng từng chân. Dùng thanh trượt và hiển thị giá trị đọc, phân biệt giá trị thô với giá trị đã hiệu chuẩn.",
+      "acceptance": [
+        "Kiểm tra mức thấp, giữa, cao và ngoài khoảng. Thay đổi chỉ tác động đúng kênh được chọn.",
+        "Chân chưa xác minh ADC không được tự gán. Không quy đổi thành điện áp đo thật khi thiếu thông số."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-036",
+      "milestone": "MX",
+      "priority": "P1",
+      "size": "M",
+      "title": "DHT11 và DS18B20",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-023"
+      ],
+      "paths": [
+        "dist/catalog.mjs",
+        "dist/runtime.mjs",
+        "dist/language.mjs"
+      ],
+      "scope": "Tách DHT11 khỏi DHT22. Mô hình DS18B20 có định danh và chu kỳ chuyển đổi riêng. Bổ sung tạo mã và thư viện theo từng loại.",
+      "acceptance": [
+        "Hai cảm biến có giá trị độc lập. Mô phỏng đang chuyển đổi, rút cảm biến và sai định danh.",
+        "Không dùng hàm hoặc phạm vi của loại này cho loại kia. Thiếu dữ liệu thì hiện lỗi có thể kiểm tra."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-037",
+      "milestone": "MX",
+      "priority": "P1",
+      "size": "M",
+      "title": "BMP280, BME280 và BH1750",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-021",
+        "PL-022"
+      ],
+      "paths": [
+        "dist/catalog.mjs",
+        "dist/generate.mjs",
+        "dist/runtime.mjs"
+      ],
+      "scope": "Lần lượt thêm áp suất, nhiệt độ, độ ẩm và độ sáng theo khả năng đã xác minh từng loại. Cho đổi giá trị trong lúc chạy.",
+      "acceptance": [
+        "Thay đổi một cảm biến không thay đổi thiết bị khác. Chỉ xuất trường mà hồ sơ hỗ trợ. Mô phỏng mất phản hồi.",
+        "Thử địa chỉ trùng OLED và thiết bị cùng loại. Kiểm tra đúng thư viện và đơn vị đo từng trường."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-038",
+      "milestone": "MX",
+      "priority": "P1",
+      "size": "M",
+      "title": "LCD1602 qua I2C",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-021",
+        "PL-022"
+      ],
+      "paths": [
+        "dist/catalog.mjs",
+        "dist/screen.mjs",
+        "dist/generate.mjs",
+        "dist/runtime.mjs"
+      ],
+      "scope": "Chọn đúng mạch chuyển I2C và thư viện tương thích. Mô phỏng hai hàng ký tự, vị trí con trỏ, xóa và đèn nền.",
+      "acceptance": [
+        "Ghi hai hàng khác nhau, thử ký tự ngoài phạm vi, xóa và cập nhật một hàng. Có thể dùng chung bus với OLED nếu hợp lệ.",
+        "Chưa rõ mạch chuyển hoặc địa chỉ chỉ cho quét và lưu nháp. Không áp thông số của OLED."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-039",
+      "milestone": "MX",
+      "priority": "P1",
+      "size": "M",
+      "title": "HC-SR04 và cảm biến PIR",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-020",
+        "PL-022"
+      ],
+      "paths": [
+        "dist/catalog.mjs",
+        "dist/runtime.mjs",
+        "dist/generate.mjs"
+      ],
+      "scope": "Cho chỉnh khoảng cách, xung phản hồi, mất phản hồi và trạng thái có chuyển động. Xác minh mạch chuyển mức theo biến thể.",
+      "acceptance": [
+        "Kiểm tra khoảng cách ở hai phía ngưỡng, timeout và chuỗi có hoặc không chuyển động.",
+        "Chặn đường tín hiệu không tương thích với bo. Không đưa sơ đồ đấu thực tế khi chưa xác định biến thể."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-040",
+      "milestone": "MX",
+      "priority": "P1",
+      "size": "M",
+      "title": "Đồng hồ DS3231 và DS1307",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-021",
+        "PL-022"
+      ],
+      "paths": [
+        "dist/catalog.mjs",
+        "dist/runtime.mjs",
+        "dist/generate.mjs"
+      ],
+      "scope": "Dùng giờ khởi tạo do người dùng đặt và đồng hồ mô phỏng, tách thông tin nguồn dự phòng của từng module.",
+      "acceptance": [
+        "Thử qua nửa đêm, ngày nhuận và tạm dừng. Chạy lại cùng kịch bản ra cùng mốc thời gian.",
+        "Mất trạng thái hoặc thiết bị không phản hồi trả lỗi rõ ràng. Không dùng ngầm giờ máy thật."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-041",
+      "milestone": "MX",
+      "priority": "P2",
+      "size": "M",
+      "title": "MPU6050",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-021",
+        "PL-022"
+      ],
+      "paths": [
+        "dist/catalog.mjs",
+        "dist/runtime.mjs",
+        "dist/generate.mjs"
+      ],
+      "scope": "Cho nhập gia tốc và vận tốc góc ba trục, chọn đơn vị và phát lại một chuỗi mẫu.",
+      "acceptance": [
+        "Đổi từng trục rồi kiểm tra dấu, hệ số và số trả về. Xuất log theo đồng hồ mô phỏng.",
+        "Dải đo không hỗ trợ và mất phản hồi có chẩn đoán. Nêu rõ giới hạn của mô hình chuyển động."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-042",
+      "milestone": "MX",
+      "priority": "P1",
+      "size": "M",
+      "title": "Servo SG90 và PWM",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-008",
+        "PL-020",
+        "PL-022"
+      ],
+      "paths": [
+        "dist/catalog.mjs",
+        "dist/runtime.mjs",
+        "dist/generate.mjs"
+      ],
+      "scope": "Khai báo tài nguyên PWM và yêu cầu nguồn theo hồ sơ. Hiển thị góc lệnh mô phỏng và trạng thái ngắt điều khiển.",
+      "acceptance": [
+        "Thử hai servo độc lập, hai đầu khoảng, giá trị ngoài khoảng và hết kênh PWM.",
+        "Không coi góc lệnh là góc đo. Thiếu hồ sơ nguồn thì không đưa hướng dẫn cấp tải từ bo."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-043",
+      "milestone": "MX",
+      "priority": "P2",
+      "size": "M",
+      "title": "Động cơ bước qua driver",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-008",
+        "PL-020",
+        "PL-022"
+      ],
+      "paths": [
+        "dist/catalog.mjs",
+        "dist/runtime.mjs",
+        "dist/generate.mjs"
+      ],
+      "scope": "Chọn một driver đã xác minh, mô phỏng tín hiệu bước, hướng và cho phép chạy. Ghi riêng cấu hình cấp nguồn.",
+      "acceptance": [
+        "Thử đổi chiều, dừng, vô hiệu hóa và đếm bước theo thời gian ảo.",
+        "Chặn cấu hình thiếu driver và xung đột chân. Không khẳng định kết quả tải cơ học từ số xung."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-044",
+      "milestone": "MX",
+      "priority": "P1",
+      "size": "M",
+      "title": "Thẻ microSD qua SPI",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-007",
+        "PL-021",
+        "PL-022"
+      ],
+      "paths": [
+        "dist/catalog.mjs",
+        "dist/runtime.mjs",
+        "dist/generate.mjs"
+      ],
+      "scope": "Bổ sung CS, đường đọc và thao tác tệp ảo trong bộ nhớ riêng từng dự án. Giới hạn kích thước, chỉ dùng tệp được chọn.",
+      "acceptance": [
+        "Thử tạo, đọc lại, đầy thẻ, tháo thẻ. ST7789 không CS chung bus phải báo lỗi trước khi chạy.",
+        "Hai thiết bị có CS hợp lệ không đọc nhầm dữ liệu. Không tự truy cập hệ thống tệp máy người dùng."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-045",
+      "milestone": "MX",
+      "priority": "P2",
+      "size": "M",
+      "title": "EEPROM I2C",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-006",
+        "PL-021",
+        "PL-022"
+      ],
+      "paths": [
+        "dist/catalog.mjs",
+        "dist/runtime.mjs",
+        "dist/generate.mjs"
+      ],
+      "scope": "Chọn dung lượng và quy tắc trang theo mã linh kiện. Thiết kế bộ nhớ ảo có thể đặt lại.",
+      "acceptance": [
+        "Thử đầu và cuối vùng nhớ, ghi qua biên trang, đọc lại sau reset và xóa chủ động.",
+        "Sai địa chỉ và ghi vượt phạm vi báo lỗi. Hai dự án không chia sẻ dữ liệu."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-046",
+      "milestone": "MX",
+      "priority": "P1",
+      "size": "M",
+      "title": "GPS NEO-6M qua UART",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-008",
+        "PL-020",
+        "PL-022"
+      ],
+      "paths": [
+        "dist/catalog.mjs",
+        "dist/runtime.mjs",
+        "dist/generate.mjs"
+      ],
+      "scope": "Bổ sung cổng UART theo khả năng bo, tốc độ và luồng NMEA mẫu tổng hợp. Hiển thị trạng thái có hoặc mất định vị.",
+      "acceptance": [
+        "Thử bản tin hợp lệ, sai checksum, chưa có vị trí và xung đột cổng Serial.",
+        "Không truy cập vị trí người dùng. Chỉ công bố sơ đồ khi đã xác minh đúng bo chuyển và hướng TX/RX."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-047",
+      "milestone": "MX",
+      "priority": "P2",
+      "size": "L",
+      "title": "Âm thanh I2S với INMP441 và MAX98357A",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-008",
+        "PL-020",
+        "PL-022"
+      ],
+      "paths": [
+        "dist/catalog.mjs",
+        "dist/runtime.mjs",
+        "dist/generate.mjs"
+      ],
+      "scope": "Tách nguồn và đích âm thanh. Dùng mẫu tổng hợp để kiểm tra định dạng, đồng hồ và tranh chấp tài nguyên.",
+      "acceptance": [
+        "Thử tín hiệu im lặng, tín hiệu chuẩn, sai định dạng và thiếu kênh. Cho xem biên độ.",
+        "Không bật mic hay phát tiếng mặc định. Ghi riêng mức hỗ trợ mô phỏng và bằng chứng phần cứng."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-048",
+      "milestone": "MX",
+      "priority": "P2",
+      "size": "L",
+      "title": "Wi-Fi và Bluetooth LE ảo",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-020",
+        "PL-022"
+      ],
+      "paths": [
+        "dist/catalog.mjs",
+        "dist/runtime.mjs",
+        "dist/language.mjs"
+      ],
+      "scope": "Mô phỏng kết nối, ngắt, thời gian chờ, dữ liệu mạng và đặc tính BLE trong tập ví dụ được công bố. Dùng thông tin giả.",
+      "acceptance": [
+        "Chạy ngoại tuyến vẫn tái hiện kết nối thành công, từ chối và kết nối lại. Không phát sinh truy cập mạng hoặc Bluetooth thật.",
+        "Tệp mẫu không có mật khẩu, token, định danh riêng hay mạng của người dùng. Lệnh ngoài phạm vi trả lỗi rõ ràng."
+      ],
+      "evidence": [],
+      "blocker": null
+    }
+  ]
+}

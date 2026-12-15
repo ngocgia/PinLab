@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 2,
+  "projectId": "demo-s3",
+  "board": {
+    "id": "s3",
+    "revision": "unknown"
+  },
+  "buses": [
+    {
+      "id": "spi0",
+      "kind": "spi",
+      "lines": {
+        "SCK": 42,
+        "MOSI": 41
+      }
+    }
+  ],
+  "modules": [
+    {
+      "id": "tft1",
+      "type": "st7789",
+      "version": 1,
+      "busId": "spi0",
+      "params": {
+        "width": 240,
+        "height": 240,
+        "mode": 3,
+        "polarity": "HIGH"
+      },
+      "pins": {
+        "GND": "GND",
+        "VCC": "3V3",
+        "RES": 44,
+        "DC": 43,
+        "BLK": "omit",
+        "CS": "omit"
+      },
+      "position": {
+        "x": 420,
+        "y": 40
+      }
+    }
+  ],
+  "code": {
+    "source": "user",
+    "text": "// Ban nhap mau\nvoid setup() {}\nvoid loop() { delay(25); }\n",
+    "baseHash": null
+  }
+}

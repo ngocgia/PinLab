@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 2,
+  "projectId": "demo-c3",
+  "board": {
+    "id": "c3",
+    "revision": "unknown"
+  },
+  "buses": [
+    {
+      "id": "i2c0",
+      "kind": "i2c",
+      "lines": {
+        "SDA": 0,
+        "SCL": 1
+      }
+    }
+  ],
+  "modules": [
+    {
+      "id": "oled1",
+      "type": "ssd1306",
+      "version": 1,
+      "busId": "i2c0",
+      "params": {
+        "address": 60,
+        "width": 128,
+        "height": 64
+      },
+      "pins": {
+        "GND": "GND",
+        "VCC": "3V3"
+      },
+      "position": {
+        "x": 420,
+        "y": 20
+      }
+    },
+    {
+      "id": "oled2",
+      "type": "ssd1306",
+      "version": 1,
+      "busId": "i2c0",
+      "params": {
+        "address": 61,
+        "width": 128,
+        "height": 64
+      },
+      "pins": {
+        "GND": "GND",
+        "VCC": "3V3"
+      },
+      "position": {
+        "x": 420,
+        "y": 260
+      }
+    }
+  ],
+  "code": {
+    "source": "generated",
+    "text": null,
+    "baseHash": null
+  }
+}
