@@ -1,0 +1,117 @@
+#openStudio svg,#start svg,#halt svg{fill:currentColor;width:15px}
+#studio{min-height:100dvh}
+.studioTop{height:var(--height);display:flex;align-items:center;border-bottom:1px solid var(--line);padding:0 clamp(16px,2.6vw,48px);background:#111419}
+.studioTop .brand{font-size:1.59rem}
+#halt:not(:disabled){color:#ff938c;border-color:#71413e}
+.studioGrid{display:grid;grid-template-columns:minmax(0,1.26fr) minmax(0,1fr);gap:var(--gap);padding:var(--gap) clamp(16px,2.6vw,48px);height:calc(100dvh - var(--height));min-height:650px;max-width:1900px;margin:auto}
+.editor,.results,.previewPanel,.consolePane{min-width:0;display:flex;flex-direction:column;min-height:0}
+.editBar,.editMenu,.editFoot,.resultTitle,.screenInfo,.screenFoot,.simNote,.virtualBus{display:flex;align-items:center;justify-content:space-between}
+.editBar,.resultTitle{border-bottom:1px solid var(--line);padding:0 19px;min-height:54px}
+.editBar{height:55px;flex:none}
+.editBar .tabs{gap:22px}
+.editBar .tab{font-family:var(--mono);font-size:.92rem;letter-spacing:0}
+.editor .actions{gap:2px}
+.editMenu{padding:11px 20px;gap:8px;border-bottom:1px solid var(--line)}
+.editMenu select{height:34px;font-size:.87rem;max-width:205px;border-color:#333a44}
+.editMenu .subtle{font-size:.8rem;min-height:33px;padding:0 5px}
+#saveNote,.editFoot,#baud,.screenFoot,.simNote,.screenInfo span,.virtualBus+small{font-size:.84rem;color:var(--muted)}
+#saveNote{margin-left:auto;text-align:right}
+.textArea{display:flex;flex:1;min-height:0;position:relative;background:#0d1117}
+.editSurface{position:relative;flex:1;min-width:0;overflow:hidden}
+#editorText,#highlight,#gutter{padding:17px 16px 80px 9px;font:400 .91rem/1.68 var(--mono);font-variant-ligatures:none;letter-spacing:0;tab-size:2;white-space:pre;word-break:normal;overflow-wrap:normal;scrollbar-width:thin;scrollbar-color:#3d4856 #11161e;max-height:none;resize:none;border:none;border-radius:0;margin:0;background:none}
+#editorText,#highlight{width:100%;height:100%;position:absolute;inset:0;overflow:scroll}
+#editorText{color:transparent;caret-color:#70f6d3;outline:none;-webkit-text-fill-color:transparent}
+#editorText::selection{background:#478eba66}
+#highlight{pointer-events:none;color:#d4e3f5;scrollbar-color:transparent transparent}
+#gutter{padding-left:14px;min-width:52px;color:#62738b;text-align:right;user-select:none;overflow:hidden;padding-bottom:120px}
+#gutter .active{color:#5de5c0}
+#gutter .bad{color:var(--red);font-weight:bold;background:#551c28;border-radius:3px}
+.editFoot{min-height:39px;padding:0 18px;border-top:1px solid var(--line);gap:12px;font-size:.8rem}
+.editFoot span:last-child{font-family:var(--mono);font-size:.78rem}
+#fileStatus{margin-left:auto}
+.results{gap:15px}
+.previewPanel{flex:1.65}
+.resultTitle h2{font-size:1.01rem}
+.resultTitle h2 svg{width:19px}
+#simState{font-size:.84rem;color:#aeb9c7;display:flex;align-items:center;gap:7px}
+#simState:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+#simState.live{color:var(--mint)}
+#simState.failed{color:var(--red)}
+#screenStage{background:#0e1218 radial-gradient(circle,#26313d 1px,transparent 1.22px) center/21px 21px;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;container-type:size}
+.screenInfo,.screenFoot{gap:10px;position:absolute;left:19px;right:19px;justify-content:center}
+.screenInfo{top:14px}
+.screenInfo strong{font-size:.94rem;font-weight:580}
+.screenFoot{bottom:13px;font-size:.84rem}
+.pcb{background:linear-gradient(145deg,#205bd1,#0d3192 70%,#1647ad);border:1.5px solid #4173df;box-shadow:0 4px 0 #0d2660,0 10px 25px #0009;border-radius:11px;padding:20px;position:relative}
+.pcb i{position:absolute;border-radius:100%;width:12px;height:12px;background:#0e1420;border:2px solid #e2bd71}
+.pcb i:nth-of-type(1){top:5px;left:5px}.pcb i:nth-of-type(2){top:5px;right:5px}
+.pcb i:nth-of-type(3){bottom:5px;left:5px}.pcb i:nth-of-type(4){bottom:5px;right:5px}
+#pixels{display:block;image-rendering:pixelated;background:black;width:min(75cqw,100cqh - 132px,420px);box-shadow:0 0 0 8px #0b0d12,0 0 0 9px #414858;border-radius:1px}
+.oled #pixels{width:min(78cqw,200cqh - 260px,430px)}
+.virtualBus{gap:20px;padding:24px;background:#131c26;border:1px solid #354357;border-radius:12px}
+.virtualBus svg{color:var(--mint)}.virtualBus .select{margin-top:5px}.virtualBus+small{margin-top:15px}
+#pinLevels{padding:9px 17px;display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);max-height:85px;overflow:auto}
+#pinLevels span{font:500 .83rem var(--mono);padding:5px 9px;background:#252e3a;color:#bac5d2;border-radius:5px}
+#pinLevels span.high{color:var(--mint);background:#133b31}
+.consolePane{flex:1;min-height:155px}
+#baud{margin-left:auto;margin-right:10px;font-family:var(--mono)}
+.logArea{overflow:auto;background:#0c1117;flex:1;padding:14px 19px;scrollbar-color:#394455 transparent}
+#log{color:#98f0d0;font:.9rem/1.65 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+#log .runNote{color:#a9b7c9}
+#errorLine{color:#ffa8a3;background:#371e24;border:1px solid #63313c;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;line-height:1.55;padding:8px 12px;margin-top:5px}
+.simNote{align-items:flex-start;gap:8px;justify-content:start}
+.simNote svg{margin-top:2px}
+.helpBody{padding:20px 25px;color:#c1cbd9;font-size:.95rem}
+.helpBody li+li,.helpBody p+p{margin-top:8px}
+.helpBody h3{margin:16px 0 6px;color:var(--text)}
+.helpBody code{color:var(--mint)}
+#guideStudio .resultTitle{position:sticky;top:0;background:var(--panel)}
+@media(max-width:1150px){.studioGrid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);padding-inline:15px}.studioTop nav,.mast nav{gap:8px}#editorText,#highlight,#gutter{font-size:.86rem}.studioTop nav button,.mast nav button{padding-inline:12px}.editBar,.editMenu,.resultTitle{padding-inline:13px}}
+@media(max-width:1020px){.studioTop h1,.mast h1{display:none}}
+@media(max-width:850px){
+ .studioTop{position:sticky;top:0;z-index:5}
+ .studioGrid{display:flex;flex-direction:column;height:auto;padding:14px}
+ .editor{height:clamp(425px,66dvh,730px)}
+ .previewPanel{flex:none;height:clamp(360px,58dvh,520px);scroll-margin-top:calc(var(--height) + 10px)}
+ .consolePane{flex:none;height:clamp(190px,28dvh,325px)}
+ .results{gap:12px}
+ .studioTop #manual span{display:none}
+}
+@media(max-width:700px){
+ .studioTop{padding-inline:12px}.studioTop .brand{font-size:1.33rem}
+ .studioTop nav button,.mast nav button{padding:0}
+ .studioTop nav #start,.mast nav #openStudio{width:auto;font-size:.85rem;padding:0 10px}
+ .studioTop nav #halt{width:auto;font-size:.84rem;padding:0 10px;gap:5px}
+ .studioTop nav #manual{border:1px solid #333d4a}
+ .editMenu{padding:8px 13px;flex-wrap:wrap}.editMenu select{max-width:174px}
+ .editBar .tabs{gap:14px}.editBar .tab{font-size:.84rem}
+ .editBar,.resultTitle{min-height:46px;height:46px}
+ #saveNote{font-size:.75rem}
+ .editFoot{min-height:32px;padding:0 12px;font-size:.76rem}
+ .editFoot span:last-child{display:none}
+ #gutter{min-width:35px;padding-inline:5px 7px}
+ #editorText,#highlight,#gutter{font-size:.825rem}
+ .studioGrid{padding:11px}
+ .studioTop nav,.mast nav{gap:6px}
+ #runCopy{padding-inline:9px;font-size:.84rem}
+}
+@media(max-width:420px){
+  .studioTop .brand img,.mast .brand img{margin-right:5px;width:26px;height:26px}
+  .studioTop nav #halt svg{display:none}
+  .studioTop nav button,.mast nav button{width:31px;min-height:33px}
+  .studioTop nav #start,.mast nav #openStudio{padding:0 8px;font-size:.8rem}
+  .editBar .tabs{gap:12px}
+  .editBar .tab{font-size:.79rem}
+  .editBar .actions .square{width:31px}
+  .studioTop nav #halt{padding:0 7px}
+  .editMenu:has(#revert:not([hidden])) #saveNote{display:none}
+  #runCopy svg,.actions .primary svg{display:none}
+}
+@media(max-width:365px){
+  .studioTop .brand,.mast .brand{font-size:1.06rem}
+  .studioTop .brand img,.mast .brand img{display:none}
+  .editBar,.resultTitle{padding-inline:8px}
+  .studioTop nav button,.mast nav button{width:29px}
+  .studioTop nav,.mast nav{gap:4px}
+  #runCopy{font-size:.79rem}
+}
