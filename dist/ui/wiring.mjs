@@ -83,7 +83,7 @@ export function wiring(p,selected,issues,compact=false,bounds=null){
           <path d="${path}" fill="none" stroke="${c}" stroke-width="${active?3:2}" opacity="${active?1:.73}" ${bad?'stroke-dasharray="5 4"':''}/>
           ${point(sx,sy,c)}${point(x,v,c)}</g>`)
       }
-      rows+=`<g ${attr}>${point(0,v-y,c)}${text(16,v-y+5,terminal(m,key),c)}${text(82,v-y+5,label(n))}</g>`
+      rows+=`<g ${attr}>${point(0,v-y,c)}${text(16,v-y+5,terminal(m,key),c)}${text(m.spec?105:82,v-y+5,label(n))}</g>`
     }
     const name=titleOf(p,m)
     const profile=catalog[m.type]

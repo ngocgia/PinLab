@@ -1,6 +1,6 @@
 # Bắt đầu tại đây · Bàn giao PinLab cho AI và lập trình viên
 
-**Hiện trạng**　V3.1 đã cấu hình và sinh mã cho 7 nhóm mở rộng. Xem [QA-V3.1](QA-V3.1.md), [hướng dẫn thêm module](ADD-MODULE.md) và [kiểm thử mô phỏng V3](QA-V3.md). Mục 2 và 4 ghi mốc lịch sử V1.
+**Hiện trạng**　V3.2 đã có thư viện cá nhân và mô phỏng 7 nhóm. Xem [QA-V3.2.md](QA-V3.2.md), [ADD-MODULE.md](ADD-MODULE.md) và [QA-V3.1.md](QA-V3.1.md). Mục 2 và 4 ghi mốc lịch sử V1.
 
 | Cần biết | Mở tệp |
 |---|---|
@@ -50,7 +50,7 @@ Mở [trang nối dây](http://127.0.0.1:8000/) và [trình soạn thảo](http:
 
 ## 3. Giao việc tiếp theo
 
-> Đọc QA-V3.1.md, ADD-MODULE.md, CONTRACTS.md và chạy node --test test.mjs cùng node docs/pinlab/next.mjs. V4 đang tạm dừng. Với nhánh MX, bảy việc đã có cấu hình và sinh mã, còn thiếu mô phỏng. Bắt đầu từ PL-040 nếu người dùng không chọn module khác. Tái sử dụng hồ sơ RTC có sẵn, dùng giờ ảo xác định, kiểm tra năm nhuận, mất nguồn và tạm dừng. Chỉ đánh dấu done khi đã nghiệm thu cả phần mô phỏng. Cập nhật bằng chứng theo từng việc.
+> Đọc QA-V3.2.md, ADD-MODULE.md và CONTRACTS.md. Chạy node --test test.mjs và node docs/pinlab/next.mjs --check. PL-040, PL-042 đến 044 và PL-046 đến 049 đã có kiểm thử. V4 vẫn tạm dừng. Nếu tiếp tục nhánh MX, ưu tiên yêu cầu mới của người dùng. PL-041 và PL-045 vẫn là đề xuất. Chưa xác minh kết quả Prompt API với mô hình thật hoặc kiểm thử trên bo vật lý.
 
 **Điểm nối sau refactor**　`dist/app.mjs` giữ dự án. Các quy tắc nằm trong `dist/core/`. Bộ sinh mã `generate.mjs` và `archive.mjs` cung cấp đầu vào cho thử nghiệm biên dịch. `dist/studio.mjs` gọi `ui/run.mjs` để điều khiển worker qua `sim/protocol.mjs`. Tách phần cứng mô phỏng trong `sim/devices.mjs` khỏi giao diện `ui/simulation.mjs`. Giữ API cũ của `dist/model.mjs` và `simulate` khi sửa.
 
@@ -123,3 +123,9 @@ Thêm một bản ghi bên dưới, dùng ngày thực hiện và kết quả th
 - 10 hồ sơ trong `dist/modules/`. Đã kiểm tra 79/79 bài và liên kết 30/30 dự án C++ cho hai bo. Xem [QA-V3.1.md](QA-V3.1.md) để biết môi trường, giới hạn và thao tác trên Chrome.
 - Giữ schemaVersion 2, thêm một bus I2S và MISO có điều kiện trên SPI. Giữ bản sao JSON trước khi quay về V3.0 vì phiên bản cũ chưa biết các kiểu mới.
 - Bảy việc MX chuyển sang todo để thực hiện phần mô phỏng sau. Việc PL-025 chưa bắt đầu. Việc kiểm tra trình biên dịch cục bộ phục vụ nghiệm thu mã mẫu V3.1.
+
+### 2026-12-16 · V3.2 · Thư viện cá nhân và mô phỏng
+
+- Dữ liệu khai báo nằm ở `core/personal.mjs`, trích đoạn ở `core/datasheet.mjs`, giao diện ở `ui/library.mjs`. Không cho tệp JSON đăng ký mã thực thi.
+- Kiểm tra mô phỏng bằng `tests/lab.mjs` với thời gian ảo. Phân biệt khối setup đã nhận dạng trong adapter với các lệnh của trình thông dịch. Giữ tương thích các mạch và nháp cũ.
+- Xem [QA-V3.2](QA-V3.2.md) để thử lại 101 bài, kiểm tra giới hạn và tái lập bốn kịch bản trên trình duyệt.

@@ -1,3 +1,4 @@
+import {extraSamples} from './ui/peripheral-panel.mjs'
 import {firmwareSummary} from './ui/firmware.mjs'
 import {archive} from './core/archive.mjs'
 import {icon} from './icons.mjs'
@@ -132,6 +133,7 @@ export function enterStudio({cfg,revision,download,syntax,notify,onExit,project,
   const {ino:base,ini:config}=generated
   const cached=project.code.text
   const samples=single?examples(cfg,revision):new Map([['base',['Mã từ sơ đồ',()=>base]]])
+  if(canRun)extraSamples(project,base,samples)
   let canSave=true
   const title=spi?'ST7789':scan?'Bus I2C':'OLED SSD1306'
   const detail=spi?'240 × 240 · SPI_MODE'+cfg.mode:scan?'Thiết bị ảo':'128 × '+(cfg.driver==='oled32'?32:64)+' · '+cfg.address
@@ -199,8 +201,13 @@ export function enterStudio({cfg,revision,download,syntax,notify,onExit,project,
     <p>Nhấn Chạy thử để chạy lại từ đầu. Dùng nút tạm dừng cạnh đồng hồ để giữ nguyên thời gian. Chỉnh đầu vào khi tạm dừng sẽ có hiệu lực khi tiếp tục.</p>
     <p>Với DHT22, kéo thanh nhiệt độ, độ ẩm hoặc chọn Mất tín hiệu. Mẫu đọc mỗi 2 giây mô phỏng. Sửa LIMIT_C để đổi ngưỡng. Nhấn rồi nhả nút để tắt còi trong đợt nóng hiện tại. Âm thanh mặc định tắt.</p>
     <p>Đọc cảm biến bằng DHT(pin, DHT22), begin(), readTemperature(), readHumidity() và isnan(). Mỗi OLED dùng địa chỉ riêng, mỗi TFT trên bus chung cần CS riêng. Bộ lọc Serial cho phép xem sự kiện từng module.</p>
+    <h3>Thử thiết bị trong V3.2</h3>
+    <p>Các ô “Thử” tạo tín hiệu ảo riêng, không sửa mã xuất. GPS phát bản tin RMC tổng hợp. RTC dùng giờ UTC bạn đặt khi bắt đầu. Chọn lỗi trước khi chạy lại để kiểm tra setup().</p>
+    <p>Với thẻ, chọn “Ghi và đọc thẻ ảo” trong Chọn ví dụ. Ví dụ ghi vào /pinlab-demo.txt nếu nạp lên bo thật. Dữ liệu mô phỏng chỉ tồn tại trong một lượt chạy.</p>
+    <p>Servo dùng nhánh LEDC 3.x. A4988 đếm cạnh lên STEP theo DIR với EN thấp. Âm thanh hiển thị biên độ sóng tổng hợp ở từng đầu I2S. Để thử kết nối, bật mạng ảo hoặc chọn ví dụ SSID giả. Không nhập thông tin mạng thật.</p>
+    <p>Giữ nguyên khối khởi tạo I2S và BLE do PinLab sinh. Bạn có thể đổi thông số trên sơ đồ. Mô phỏng chỉ hỗ trợ các API trong ví dụ và không truy cập mạng, Bluetooth, micro hay vị trí thực.</p>
     <h3>Phạm vi kiểm tra</h3>
-    <p>PinLab đối chiếu chân trong mã với sơ đồ. Giả lập này không đo điện áp, tốc độ bus, tín hiệu BLK, bộ nhớ hay trạng thái khởi động. Phông chữ, phép tính và thời gian có thể khác phần cứng. Chưa hỗ trợ con trỏ tổng quát, lớp tự tạo, thư viện ngoài danh sách, Wi-Fi, Bluetooth hay FreeRTOS.</p>
+    <p>PinLab đối chiếu chân trong mã với sơ đồ. Giả lập này không đo điện áp, tốc độ bus, tín hiệu BLK, bộ nhớ hay trạng thái khởi động. Phông chữ, phép tính và thời gian có thể khác phần cứng. Chưa hỗ trợ con trỏ tổng quát, lớp tự tạo, thư viện ngoài danh sách hay FreeRTOS.</p>
     <p>Bản nháp được lưu trên trình duyệt này theo dự án. Khi đổi dây, mã tự viết được giữ lại. Dùng nút tải tệp để lưu lâu dài.</p></div>
   </dialog>`
   window.scrollTo(0,0)
@@ -371,6 +378,7 @@ export function enterStudio({cfg,revision,download,syntax,notify,onExit,project,
         if(single||!id)pin(...args)
         event(id,'GPIO '+args[0]+(args[1]?' HIGH':' LOW'),data.ms)
       }
+      if(kind==='device'){panel.device(id,...args);event(id,args[0],data.ms)}
       if(kind==='sample'){
         panel.sample(id,...args)
         event(id,args[0]===null?'Lỗi đọc':args[0]+' °C · '+args[1]+'%',data.ms)
@@ -386,6 +394,8 @@ export function enterStudio({cfg,revision,download,syntax,notify,onExit,project,
   }
   function run(preview=false){
     if(!canRun){notify('Dự án có module chưa hỗ trợ mô phỏng.');return}
+    const invalid=$('screenStage').querySelector('input:invalid')
+    if(invalid){invalid.reportValidity();return}
     previewing=preview===true
     if(runner.active)end()
     clearError()

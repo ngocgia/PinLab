@@ -1,4 +1,4 @@
-# PinLab V3.1
+# PinLab V3.2
 
 Công cụ tiếng Việt để cấu hình GPIO và chạy thử mã Arduino cho ESP32-S3 N16R8 và ESP32-C3 Super Mini. Ứng dụng tĩnh, dùng HTML, CSS và JavaScript thuần. Tất cả mã chạy trên trình duyệt. Không cần tài khoản dịch vụ hay khóa API khi chạy cục bộ.
 
@@ -6,17 +6,23 @@ Công cụ tiếng Việt để cấu hình GPIO và chạy thử mã Arduino ch
 
 Trong mẫu nhiệt kế, chọn **35°** rồi đợi lần đọc tiếp theo, tối đa 2 giây mô phỏng. Nhấn và nhả nút để tắt còi trong đợt nóng hiện tại. Chọn **28°** để hạ nhiệt. Sửa `LIMIT_C` ở trình soạn thảo và nhấn **Ctrl+Enter** để chạy từ đầu với ngưỡng mới. Âm thanh mặc định tắt.
 
+## Thư viện cá nhân
+
+[Mở thư viện](https://pinlab-esp32-vn.ngocgia-82.chatgpt.site/#library) · [Dùng V3.2 và kiểm tra kết quả](docs/pinlab/QA-V3.2.md)
+
+Tạo module GPIO, I2C, SPI hoặc UART1 từ biểu mẫu hay trích đoạn datasheet. Kiểm tra nguồn và tín hiệu trên đúng phiên bản trước khi lưu. Hồ sơ cá nhân hỗ trợ sơ đồ và mã khởi tạo. Thư viện lưu trên trình duyệt, có thể nhập và xuất JSON. Mỗi dự án giữ định nghĩa riêng của module đã dùng.
+
 ## Cấu hình các module mới
 
 [Mở mẫu GPS + microSD + RTC](https://pinlab-esp32-vn.ngocgia-82.chatgpt.site/#gps-sd-rtc) · [Kết quả kiểm thử V3.1](docs/pinlab/QA-V3.1.md) · [Cách thêm loại module mới](docs/pinlab/ADD-MODULE.md)
 
 Vào **Thêm module**, tìm theo tên IC hoặc giao tiếp. Chọn **Thêm vào mạch** hoặc **Tạo mạch mới**. Dùng **Viết mã** để sửa Arduino, xem bảng chân và tải ZIP theo bản đang sửa. **Xuất mã** cho phép chọn giữa bản sinh tự động và bản nháp.
 
-V3.1 thêm GPS NEO-6M, microSD, DS3231, DS1307, SG90, A4988, INMP441, MAX98357A, Wi-Fi và Bluetooth LE. Các thiết bị này hỗ trợ cấu hình và sinh mã. Chức năng chạy thử chỉ mở khi mọi thiết bị của mạch đều có nhãn **Mô phỏng**. Mẫu Wi-Fi để trống thông tin mạng. Chỉ điền bí mật trên máy riêng sau khi tải mã.
+V3.1 thêm GPS NEO-6M, microSD, DS3231, DS1307, SG90, A4988, INMP441, MAX98357A, Wi-Fi và Bluetooth LE. V3.2 bổ sung mô phỏng cho cả 10 cấu hình, gồm đầu vào ảo và các API trong ví dụ. Chức năng chạy thử chỉ mở khi mọi thiết bị của mạch đều có nhãn **Mô phỏng**. Mẫu Wi-Fi để trống thông tin mạng. Chỉ điền bí mật trên máy riêng sau khi tải mã.
 
 ## Kế hoạch phát triển và bàn giao
 
-Để tiếp tục dự án, đọc [hướng dẫn bàn giao](docs/pinlab/HANDOFF.md), [lộ trình từng chức năng](docs/pinlab/PinLab-ROADMAP.md) và [quy ước kỹ thuật](docs/pinlab/CONTRACTS.md). PL-001 đến PL-024 đã hoàn thành. Đã xong phần cấu hình và sinh mã của bảy việc MX. Phần mô phỏng tiếp theo bắt đầu ở PL-040. V4 tạm dừng. Xem việc tiếp theo bằng Node.js từ thư mục gốc.
+Để tiếp tục dự án, đọc [hướng dẫn bàn giao](docs/pinlab/HANDOFF.md), [lộ trình từng chức năng](docs/pinlab/PinLab-ROADMAP.md) và [quy ước kỹ thuật](docs/pinlab/CONTRACTS.md). PL-001 đến PL-024 đã hoàn thành. V3.2 hoàn thành bảy việc MX đã chọn và PL-049 về thư viện cá nhân. V4 tạm dừng. Xem việc tiếp theo bằng Node.js từ thư mục gốc.
 
 ```sh
 node docs/pinlab/next.mjs
@@ -54,7 +60,7 @@ Mở [trang nối dây](http://127.0.0.1:8000/) hoặc [trình soạn thảo](ht
 
 Trình thông dịch chạy một tập con Arduino C++ trong Web Worker. Hỗ trợ hàm, biến, mảng một chiều, if, for, while, delay, millis, Serial, GPIO số, DHT22, SPI, quét I2C ảo và một số lệnh đồ họa Adafruit cho ST7789 và SSD1306. Có giới hạn độ dài chương trình, dữ liệu mỗi khung và số lệnh liên tiếp.
 
-PinLab không tạo firmware và không đọc, nạp hay điều khiển bo thật. Thời gian, phông chữ, phép toán số, thư viện và thiết bị ngoại vi được mô phỏng gần đúng. Kết quả mô phỏng không đảm bảo mã sẽ biên dịch hoặc chạy trên phần cứng. Chưa hỗ trợ Wi-Fi, Bluetooth, FreeRTOS, ngắt, lớp C++ tùy chỉnh hoặc thư viện tùy ý. Dùng Arduino IDE hoặc PlatformIO cho bước biên dịch và nạp thật.
+PinLab không tạo firmware và không đọc, nạp hay điều khiển bo thật. Thời gian, phông chữ, phép toán số, thư viện và thiết bị ngoại vi được mô phỏng gần đúng. Kết quả mô phỏng không đảm bảo mã sẽ biên dịch hoặc chạy trên phần cứng. Wi-Fi và Bluetooth chỉ dùng dữ liệu giả lập. Chưa hỗ trợ FreeRTOS, ngắt, lớp C++ tùy chỉnh hoặc thư viện tùy ý. Dùng Arduino IDE hoặc PlatformIO cho bước biên dịch và nạp thật.
 
 ## Mẫu chân
 

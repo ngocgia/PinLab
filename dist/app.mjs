@@ -1,3 +1,4 @@
+import {choices,library} from './ui/library.mjs'
 import {thermometer,fieldKit} from './core/examples.mjs'
 import {boards,preset,label,signals} from './core/boards.mjs'
 import {catalog,titleOf,isSimulatable,hasSingleDisplay} from './core/catalog.mjs'
@@ -81,7 +82,7 @@ function render(focus){
   $('moduleLabel').textContent='Module · '+p.modules.length
   $('reset').hidden=!!catalog[m.type].internal
   document.querySelector('.modulePick .device>svg').outerHTML=icon(glyph(m.type))
-  $('screen').innerHTML=Object.entries(catalog).map(([key,def])=>opt(key,def.title+(def.bus&&key!=='i2c-scan'?' · '+def.bus.toUpperCase():''),m.type)).join('')
+  $('screen').innerHTML=choices(p).map(([key,def])=>opt(key,def.title+(def.bus&&key!=='i2c-scan'?' · '+def.bus.toUpperCase():''),m.type)).join('')
   $('openStudio').innerHTML=isSimulatable(p)?icon('play')+'Viết & chạy':icon('code')+'Viết mã'
   $('modules').hidden=p.modules.length===1
   $('modules').innerHTML=p.modules.map(o=>`<button data-select="${o.id}" aria-pressed="${m===o}">${icon(glyph(o.type),16)}${esc(titleOf(p,o))}</button>`).join('')+
@@ -218,6 +219,7 @@ $('screen').onchange=e=>{
 }
 $('projects').onclick=()=>projectMenu(read(),store,start,commit)
 $('saved').onclick=()=>{if(!saved)$('projects').click()}
+$('library').onclick=()=>library(read(),commit,start,render)
 $('add').onclick=()=>modulePicker(read(),commit,start)
 $('presets').onclick=()=>presets(start)
 $('editModule').onclick=()=>{
@@ -225,7 +227,7 @@ $('editModule').onclick=()=>{
   moduleOptions(p,byId(p,selected),commit)
 }
 $('docs').onclick=()=>popup('Tài liệu kỹ thuật','book',guide(read().board.id)+
-  '<h3>Thiết bị V3.1</h3>'+Object.values(catalog).map(d=>'<p><a href="'+d.docs+'" target="_blank" rel="noopener">'+d.title+'</a> · '+d.note+'</p>').join('')+
+  '<h3>Thiết bị V3.2</h3>'+Object.values(catalog).map(d=>'<p><a href="'+d.docs+'" target="_blank" rel="noopener">'+d.title+'</a> · '+d.note+'</p>').join('')+
   '<p>Một bus mỗi loại. Hai thiết bị I2C dùng chung dây phải khác địa chỉ. Các màn SPI dùng chung cần CS riêng. <a target="_blank" rel="noopener" href="https://learn.adafruit.com/working-with-i2c-devices/address-conflicts">Adafruit · I2C</a> · <a target="_blank" rel="noopener" href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/spi_master.html">Espressif · SPI</a></p>')
 $('download').onclick=()=>{
   const wrap=document.createElement('div')
@@ -290,3 +292,11 @@ window.addEventListener('hashchange',()=>{
   }
 })
 if(demo)openEditor(true)
+function routeLibrary(){
+  if(location.hash==='#library'&&$('studio').hidden){
+    window.history.replaceState(null,'',location.pathname+location.search)
+    $('library').click()
+  }
+}
+window.addEventListener('hashchange',routeLibrary)
+routeLibrary()

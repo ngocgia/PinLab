@@ -34,7 +34,7 @@ export function pinPanel(p,m,issues,highlight){
   $('mode').value=cfg.mode??3
   $('i2ctag').hidden=spi
   $('i2ctag').textContent=def.badge||(cfg.screen?'I2C':'GPIO')
-  const alias=spi?{SCL:'SCK',SDA:'MOSI',RES:'RST'}:m.type==='gps'?{TXD:'RX1',RXD:'TX1'}:m.type==='inmp441'?{DOUT:'DOUT',BCLK:'BCLK'}:m.type==='max98357a'?{WS:'WS'}:{}
+  const alias=spi?{SCL:'SCK',SDA:'MOSI',RES:'RST'}:m.type==='gps'||m.spec?.bus==='uart'?{TXD:'RX1',RXD:'TX1'}:m.type==='inmp441'?{DOUT:'DOUT',BCLK:'BCLK'}:m.type==='max98357a'?{WS:'WS'}:{}
   $('pinRows').innerHTML=Object.entries(cfg.pins).map(([key,v])=>{
     const issue=issueFor(key)
     const slot=slots.find(s=>s.targets.includes(m)&&s.key===key)
@@ -63,7 +63,8 @@ export function pinPanel(p,m,issues,highlight){
   if(!def.simulation)extra+='<p class="codeOnly">'+icon('code',15)+' Cấu hình và sinh mã · Chưa mô phỏng</p>'
   const shared=p.modules.filter(other=>other.busId&&other.busId===m.busId).length
   if(shared>1)extra+='<p>Đổi tín hiệu chung sẽ cập nhật cả '+shared+' module cùng bus.</p>'
-  if(!spi)extra+='<p>'+catalog[m.type].note+' <a href="'+catalog[m.type].docs+'" target="_blank" rel="noopener">Tài liệu</a></p>'
+  if(def.spec)extra+='<p>'+esc(def.note)+'</p>'
+  else if(!spi)extra+='<p>'+catalog[m.type].note+' <a href="'+catalog[m.type].docs+'" target="_blank" rel="noopener">Tài liệu</a></p>'
   $('extra').innerHTML=extra
 }
 export function physical(p){

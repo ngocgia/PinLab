@@ -148,3 +148,6 @@ import './tests/legacy.mjs'
 import './tests/project.mjs'
 import './tests/simulation.mjs'
 import './tests/extensions.mjs'
+
+import './tests/library.mjs'
+import './tests/peripherals.mjs'

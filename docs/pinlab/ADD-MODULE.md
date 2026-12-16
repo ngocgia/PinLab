@@ -1,16 +1,20 @@
 # Thêm thiết bị cho PinLab
 
+## Tạo nhanh ngay trên web từ V3.2
+
+Mở [Thư viện cá nhân](https://pinlab-esp32-vn.ngocgia-82.chatgpt.site/#library), chọn **Tạo module**, **Từ datasheet** hoặc **Nhập JSON**. Cách này hỗ trợ sơ đồ, GPIO số, I2C, SPI, UART1 và mã khởi tạo. Không cần thay đổi kho mã. Xem [cách sử dụng và giới hạn](QA-V3.2.md) hoặc [mẫu JSON](fixtures/contacts.modules.json).
+
 ## Khi chỉ muốn lắp thêm vào mạch
 
 Mở **Thêm module**, tìm theo tên IC hoặc giao tiếp. Chọn **Thêm vào mạch** để giữ thiết bị hiện tại hoặc **Tạo mạch mới** để bắt đầu với một module. Danh sách **Module đang chọn** thay thế thiết bị đang chọn. PinLab giữ bản nháp khi thay dây.
 
 **Mô phỏng** cho phép chạy trong trình duyệt khi tất cả thiết bị trong dự án đều có mô hình. **Xuất mã** cho phép cấu hình, kiểm tra, sửa sketch và tải dự án. Khi mạch có ít nhất một thiết bị chưa mô phỏng, trình soạn thảo hiển thị bảng dây và nút tải ZIP.
 
-## Khi module chưa có trong danh mục
+## Thêm driver hoặc loại thiết bị vào danh mục tích hợp cho mọi người
 
 Cần biết mã linh kiện, phiên bản bo chuyển, tên chân, điện áp nguồn và logic, địa chỉ hoặc giao thức, thư viện và hành vi khởi động mong muốn. Ưu tiên datasheet và tài liệu của nhà sản xuất bo chuyển. Nếu chưa xác minh được tín hiệu, giữ ngoài danh mục phát hành và ghi phần còn thiếu. Ảnh hai mặt giúp nhận ra các phiên bản khác nhau.
 
-Với một module dùng loại bus và chân đã hỗ trợ, chỉ cần thêm tệp hồ sơ và đăng ký trong [dist/modules/index.mjs](../../dist/modules/index.mjs). Hệ thống dùng hồ sơ đó để tạo giao diện, bảng chân, sơ đồ, kiểm tra JSON, danh sách thư viện và mã. Cần triển khai lại website để thêm loại mới. Nhập JSON chỉ mở dự án dùng các loại đã đăng ký.
+Với một module dùng loại bus và chân đã hỗ trợ, chỉ cần thêm tệp hồ sơ và đăng ký trong [dist/modules/index.mjs](../../dist/modules/index.mjs). Hệ thống dùng hồ sơ đó để tạo giao diện, bảng chân, sơ đồ, kiểm tra JSON, danh sách thư viện và mã. Cần triển khai lại website để thêm loại mới. Tệp dự án có thể nhúng thông số cá nhân. Mọi hàm sinh mã vẫn xuất phát từ mã nguồn đã kiểm tra.
 
 ### Ví dụ chạy được
 
@@ -36,7 +40,7 @@ Chân tín hiệu mới cần thêm màu, mô tả và ràng buộc đúng hư�
 
 ### Mô phỏng là bước riêng
 
-Đọc [CONTRACTS.md](CONTRACTS.md) và [QA-V3.md](QA-V3.md). Bổ sung đầu vào trong `core/inputs.mjs`, cú pháp cho phép trong `language.mjs`, hành vi trong `sim/devices.mjs` và giao diện trong `ui/simulation.mjs`. Kiểm tra phát lại, dừng, mất tín hiệu và nhiều thiết bị trước khi mở cờ `simulation`. Tệp dự án không chứa mã JavaScript thực thi.
+Đọc [CONTRACTS.md](CONTRACTS.md) và [QA-V3.md](QA-V3.md). Bổ sung đầu vào trong `core/inputs.mjs`, cú pháp cho phép trong `language.mjs`, hành vi trong `sim/devices.mjs` và giao diện trong `ui/simulation.mjs`. Với thiết bị mở rộng V3.2, xem `expansionInputs`, `sim/peripherals.mjs` và `ui/peripheral-panel.mjs`. Kiểm tra phát lại, dừng, mất tín hiệu và nhiều thiết bị trước khi mở cờ `simulation`. Tệp dự án không chứa mã JavaScript thực thi.
 
 ### Lời giao việc cho AI khác
 

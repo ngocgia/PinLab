@@ -3,6 +3,7 @@ import {parse,problem,types} from './language.mjs'
 import {fromLegacy} from './core/project.mjs'
 import {validate} from './core/validate.mjs'
 import {defaultInputs} from './core/inputs.mjs'
+import {adaptHardware} from './sim/adapter.mjs'
 import {hardware} from './sim/devices.mjs'
 
 const binary=(op,a,b,l)=>{
@@ -29,7 +30,7 @@ const binary=(op,a,b,l)=>{
 }
 const cast=(t,x)=>{
   if(t==='String')return String(x)
-  if(t==='auto'||t==='void'||t.startsWith('Adafruit_'))return x
+  if(t==='DateTime'||t==='File'||t==='auto'||t==='void'||t.startsWith('Adafruit_'))return x
   if(t==='bool'||t==='boolean')return +!!x
   if(t==='float'||t==='double')return Number(x)
   if(['uint8_t','byte','unsigned char'].includes(t))return x&255
@@ -51,7 +52,7 @@ class Scope{
     this.data.set(id,cell)
   }
 }
-const constants={DHT22:22,NAN:NaN,true:1,false:0,HIGH:1,LOW:0,INPUT:0,OUTPUT:1,INPUT_PULLUP:2,INPUT_PULLDOWN:3,HEX:16,DEC:10,OCT:8,BIN:2,PI:Math.PI,TWO_PI:2*Math.PI,HALF_PI:Math.PI/2,
+const constants={SERIAL_8N1:1,WIFI_STA:1,WL_CONNECTED:3,FILE_WRITE:'w',FILE_READ:'r',FILE_APPEND:'a',I2S_NUM_0:0,ESP_OK:0,DHT22:22,NAN:NaN,true:1,false:0,HIGH:1,LOW:0,INPUT:0,OUTPUT:1,INPUT_PULLUP:2,INPUT_PULLDOWN:3,HEX:16,DEC:10,OCT:8,BIN:2,PI:Math.PI,TWO_PI:2*Math.PI,HALF_PI:Math.PI/2,
   SSD1306_SWITCHCAPVCC:2,SSD1306_WHITE:1,SSD1306_BLACK:0,SSD1306_INVERSE:2,WHITE:1,BLACK:0,
   SPI_MODE0:0,SPI_MODE1:1,SPI_MODE2:2,SPI_MODE3:3,LED_BUILTIN:undefined}
 for(const [key,value] of Object.entries({BLACK:0,WHITE:65535,RED:0xf800,GREEN:0x07e0,BLUE:31,CYAN:0x7ff,YELLOW:0xffe0,MAGENTA:0xf81f,ORANGE:0xfc00})){
@@ -68,11 +69,11 @@ export function* simulateProject(text,project,send,now=()=>0,inputs=defaultInput
   const error=validate(project).find(i=>i.level==='error')
   if(error)problem(0,error.title+' · '+error.message)
   if(!isSimulatable(project))problem(0,'Mạch có module chỉ hỗ trợ cấu hình và sinh mã.')
-  const {globals,funcs}=parse(text)
+  const {globals,funcs}=parse(adaptHardware(text,project))
   const root=new Scope(),statics=new Map()
   for(const [id,value] of Object.entries(constants))if(value!==undefined)root.add(id,{value,lock:true})
-  for(const id of ['SPI','Wire','Serial'])root.add(id,{value:{device:id},lock:true})
-  const {h,screen}=hardware(project,send,now,inputs)
+  for(const id of ['SPI','Wire','Serial','Serial1','SD','WiFi'])root.add(id,{value:{device:id},lock:true})
+  const {h,screen,refresh,expanded}=hardware(project,send,now,inputs)
   let budget=0,depth=0
   const step=l=>{if(++budget>3500000)problem(l,'Quá nhiều lệnh liên tiếp. Thêm delay() hoặc kiểm tra điều kiện dừng.')}
 
@@ -133,6 +134,10 @@ export function* simulateProject(text,project,send,now=()=>0,inputs=defaultInput
       return v
     }
     if(k==='ternary')return yield* value((yield* value(n.test,s))?n.yes:n.no,s)
+    if(k==='member'&&n.id==='location'){
+      const gps=yield* value(n.base,s)
+      if(gps?.kind==='TinyGPSPlus')return {kind:'Location',args:gps.args}
+    }
     if(k==='call'){
       const fn=n.fn
       if(fn.id==='sizeof'&&n.args.length===1){
@@ -151,6 +156,7 @@ export function* simulateProject(text,project,send,now=()=>0,inputs=defaultInput
       if(name==='delay'||name==='delayMicroseconds'||name==='yield'){
         const ms=name==='yield'?0:args[0]/(name==='delay'?1:1000)
         if(!Number.isFinite(ms)||ms<0||ms>2147483647)problem(l,'Thời gian chờ không hợp lệ.')
+        if(expanded)refresh()
         budget=0;yield ms;return 0
       }
       if(h.has(name))return h.get(name)(args,l)??0
@@ -173,8 +179,9 @@ export function* simulateProject(text,project,send,now=()=>0,inputs=defaultInput
           if(statics.has(item)){s.add(id,statics.get(item),n.l);continue}
           const args=ctor?yield* many(ctor,s):[]
           let v=item.value?yield* value(item.value,s):args[0]??(n.t==='String'?'':0)
-          if(n.t==='DHT'||n.t.startsWith('Adafruit_'))v={kind:n.t,args}
+          if(['TinyGPSPlus','RTC_DS3231','RTC_DS1307','DHT'].includes(n.t)||n.t.startsWith('Adafruit_'))v={kind:n.t,args}
           else if(array){
+            if(n.t==='char'&&typeof v==='string')v=Array.from(v+'\0',c=>c.charCodeAt(0))
             const size=item.size?yield* value(item.size,s):v.length
             if(!Number.isInteger(size)||size<0||size>65000)problem(n.l,'Kích thước mảng phải từ 0 đến 65000.')
             if(item.value&&!Array.isArray(v))problem(n.l,'Cần danh sách phần tử trong dấu { }.')
@@ -211,10 +218,12 @@ export function* simulateProject(text,project,send,now=()=>0,inputs=defaultInput
   }
   for(const g of globals)yield* execute(g,root)
   yield* call('setup',[],1)
-  if(!funcs.get('loop').body.items.length)return
+  const empty=!funcs.get('loop').body.items.length
+  if(empty&&!expanded)return
   for(;;){
     budget=0
     yield* call('loop',[],1)
-    yield -1
+    if(expanded)refresh()
+    yield empty?50:-1
   }
 }

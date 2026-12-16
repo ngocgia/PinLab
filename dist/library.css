@@ -1,0 +1,48 @@
+#library{color:#9bcaff;background:#172434;border-color:#2b4864}
+#library:hover{background:#1a3148}
+.libAccess,.shelfTop,.libTools,.libItem>div{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.libAccess{color:var(--muted);font-size:.9rem;margin:14px 0}
+.libAccess button{color:var(--mint)}
+dialog.libraryModal{width:min(710px,95vw)}
+.libraryModal #content{display:grid;gap:13px}
+#content .libGrid,#content .libSignal{display:grid;gap:12px;align-items:end;grid-template-columns:repeat(2,minmax(0,1fr))}
+#content .libSignal{grid-template-columns:minmax(90px,.8fr) minmax(135px,1.3fr) auto;margin-bottom:10px}
+#content .libSignal button{height:44px;padding:0 11px}
+#content .libSignal input{text-transform:uppercase}
+.libraryModal label{display:grid;gap:6px;color:#cbdaeb;font-size:.92rem}
+.libraryModal #content input:not([type=checkbox]),.libraryModal #content .select{margin:0}
+.libraryModal #content select{height:45px;padding-right:32px;font-size:1rem}
+.libraryModal #content input:not([type=checkbox]),.libraryModal textarea{font:1rem/1.4 Inter,sans-serif;min-width:0}
+.libraryModal textarea{border:1px solid #3c4654;border-radius:9px;resize:vertical;width:100%;min-height:120px;background:#0e1319;color:var(--text);padding:12px}
+.libraryModal #content .review{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px}
+.review input{flex:none}
+.libraryModal #content .busPreview,.libraryModal #content .success{color:var(--mint);padding:10px 14px;background:#102b26;border-radius:8px}
+.shelfTop{justify-content:space-between}
+.shelfTop button{font-size:.88rem}
+.libItem,.libEmpty{border:1px solid #34404e;background:#12171f;padding:16px;border-radius:12px;overflow-wrap:anywhere}
+.libItem>div{margin-top:12px}
+.libItem strong{font-size:1.04rem}
+.libItem button,.libTools button{padding:0 12px;font-size:.89rem}
+.libItem button:last-child{color:#fb9191}
+.libEmpty{text-align:center;padding:24px 9%}
+.libEmpty svg{color:var(--mint)}
+.libEmpty button{margin-top:16px}
+.libMessage:empty,#libPins:empty,#libPreview:empty{display:none}
+.libMessage{color:#ffc788;background:#332516;padding:12px;border-radius:9px}
+.libEvidence{color:var(--amber)}
+.libEvidence summary{cursor:pointer}
+.libEvidence pre{white-space:pre-wrap;max-height:120px;overflow:auto}
+.libraryModal .buttons{margin:0;position:sticky;bottom:0;padding:10px 0;background:var(--panel);border-top:1px solid var(--line);justify-content:space-between}
+#libPreview .libItem{margin-bottom:8px}
+@media(max-width:1000px){#library span{display:none}#library{padding:0;width:36px;flex:none}#projects{min-width:0}}
+@media(max-width:540px){
+ #content .libGrid{grid-template-columns:minmax(0,1fr)}
+ #content .libSignal{gap:6px;grid-template-columns:minmax(65px,.76fr) minmax(114px,1.5fr) auto}
+ #content .libSignal button{padding:0 7px}
+ .libraryModal #content select{padding-left:8px}
+ .libTools button,.libItem button{flex:auto}
+ #demo{display:none}
+ #library{min-height:35px}
+ .libraryModal #content{grid-template-columns:minmax(0,1fr)}
+ .libraryModal #content .libSignal input{padding-inline:7px}
+}

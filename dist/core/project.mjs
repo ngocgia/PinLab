@@ -1,6 +1,6 @@
 import {extensions,validParameters,isFixedPin} from '../modules/index.mjs'
 import {preset, boards, gpio} from './boards.mjs'
-import {catalog, busLabels, typeOf, addrHex, MAX_MODULES} from './catalog.mjs'
+import {catalog, registerPersonal, busLabels, typeOf, addrHex, MAX_MODULES} from './catalog.mjs'
 
 export const newId = () => 'p'+crypto.randomUUID()
 export const newCode = () => ({source:'generated',text:null,baseHash:null})
@@ -98,8 +98,9 @@ export function addModule(p,type,copy=null){
   if(type==='ssd1306'){
     props.address=[60,61].find(n=>!p.modules.some(m=>m.params.address===n))??60
   }
-  const m={id:nextId(p,type),type,version:1,busId:bus?.id??null,params:props,
+  const m={id:nextId(p,def.spec?'custom':type),type,version:1,busId:bus?.id??null,params:props,
     pins:{...def.pins},position:{x:420,y:40}}
+  if(def.spec)m.spec=structuredClone(def.spec)
   while(p.modules.some(o=>Math.abs(o.position.y-m.position.y)<170))m.position.y+=250
   if(copy) m.name=((copy.name||def.title).slice(0,35)+' · sao')
   p.modules.push(m)
@@ -142,6 +143,12 @@ export function assertProject(p){
     requireValue(identifier(obj?.id)&&!ids.has(obj.id),'ID trùng hoặc không hợp lệ')
     ids.add(obj.id)
   }
+  for(const m of p.modules){
+    if(Object.hasOwn(m,'spec')){
+      requireValue(typeof m.type==='string'&&/^user[a-f0-9]{16}$/.test(m.type),'mã hồ sơ cá nhân')
+      registerPersonal(m.spec,m.type)
+    }else requireValue(!String(m.type).startsWith('user'),'thiếu hồ sơ cá nhân')
+  }
   for(const b of p.buses){
     shape(b,['id','kind','lines'],'bus')
     requireValue(Object.hasOwn(busLabels,b.kind)&&typeof b.kind==='string'&&!kinds.has(b.kind)&&p.modules.some(m=>m.busId===b.id),'PinLab hỗ trợ một bus đang dùng mỗi loại')
@@ -152,7 +159,7 @@ export function assertProject(p){
     requireValue(fields.every(k=>pin(b.lines[k])),'chân bus')
   }
   for(const m of p.modules){
-    shape(m,['id','type','version','name','busId','position','params','pins'],'module')
+    shape(m,['id','type','version','name','busId','position','params','pins','spec'],'module')
     requireValue(typeof m.type==='string'&&Object.hasOwn(catalog,m.type)&&m.version===1&&validName(m.name),'module hoặc phiên bản chưa hỗ trợ')
     const def=catalog[m.type]
     requireValue(def.bus?busFor(p,m)?.kind===def.bus:m.busId===null,'thiếu hoặc sai bus')
@@ -164,7 +171,7 @@ export function assertProject(p){
       requireValue(isFixedPin(m,k)?v===defaultValue:pin(v)||(m.type==='st7789'&&({BLK:['omit','logic'],CS:['omit','gnd']}[k]||[]).includes(v)),'chân '+k)
     }
     shape(m.params,Object.keys(def.params),'tham số')
-    if(extensions[m.type])requireValue(validParameters(def,m.params),'tham số '+def.title)
+    if(extensions[m.type]||def.spec)requireValue(validParameters(def,m.params),'tham số '+def.title)
     const a=m.params
     if(m.type==='st7789')requireValue(a.width===240&&a.height===240&&[0,3].includes(a.mode)&&['HIGH','LOW'].includes(a.polarity),'ST7789')
     if(m.type==='ssd1306')requireValue(a.width===128&&[32,64].includes(a.height)&&[60,61].includes(a.address),'địa chỉ hoặc kích thước OLED')

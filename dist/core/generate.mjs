@@ -46,7 +46,7 @@ export function generate(p,art=''){
   return {issues,ino,cpp:ino,ini:config,baseHash:signature(ino+'\n'+config)}
 }
 
-const symbol=m=>'pl_'+m.id.replaceAll('_','_u').replaceAll('-','_h')
+export const symbol=m=>'pl_'+m.id.replaceAll('_','_u').replaceAll('-','_h')
 function combined(p,issues){
   const includes=new Set(['Arduino']),globals=[],init=[],start=[],loop=[],buttons=[],leds=[]
   const sensors=[],outputs=[],displays=[]
@@ -78,7 +78,7 @@ function combined(p,issues){
     const constant=(key,n)=>globals.push(`constexpr int ${name}_${key} = ${n};`)
     const profile=catalog[m.type]
     if(profile.emit){
-      for(const [key,pin] of Object.entries(g))if(Number.isInteger(pin))constant(key,pin)
+      for(const [key,pin] of Object.entries(g))if(Number.isInteger(pin))constant(profile.spec?profile.labels[key]??key:key,pin)
       profile.emit(context,m,name)
       continue
     }

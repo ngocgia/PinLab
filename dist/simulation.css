@@ -95,3 +95,18 @@
  #screenStage.deviceGrid{grid-template-columns:1fr}
  .deviceCard h3 small{display:inline;margin-left:8px}
 }
+.deviceCard.virtual{justify-content:flex-start;gap:10px}
+.deviceCard.virtual h3{gap:7px}
+.virtual h3 span{margin-right:auto}
+.virtual h3 svg{color:var(--mint)}
+.deviceValue{background:#0c141b;color:#71f4cf;padding:9px 10px;border-radius:7px;overflow-wrap:anywhere}
+.deviceValue strong{font:550 .96rem/1.5 var(--mono)}
+.deviceValue meter{width:100%;display:block;accent-color:var(--mint)}
+.virtual small{font-size:.81rem;color:#aebfd1}
+.virtual label{min-width:0;font-size:.88rem;color:#cad7e7;overflow-wrap:anywhere}
+.virtual .fault input{flex:none}
+.virtual input:is([type=number],[type=datetime-local]){display:block;width:100%;min-width:0;font-size:.88rem;border:1px solid #344354;border-radius:7px;background:#111923;color:#fff;padding:7px 5px;margin-top:4px}
+.virtual input:invalid{border-color:var(--red)}
+.simCoords{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#screenStage.deviceGrid:has(.virtual){grid-template-columns:repeat(auto-fit,minmax(min(216px,100%),1fr));align-content:start}
+@media(max-width:520px){#screenStage.deviceGrid:has(.virtual){grid-template-columns:minmax(0,1fr)}}

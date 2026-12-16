@@ -34,7 +34,7 @@ export function validate(p){
   const issues=resourceIssues(p.modules.map(m=>({...catalog[m.type],id:m.id})),limits)
   for(const m of p.modules){
     const d=catalog[m.type]
-    if(d.warning)issues.push(issue('EXTERNAL_POWER',d.title+' · Lưu ý đấu nối',d.warning,[{id:m.id,key:'VCC'}],'warn'))
+    if(d.warning)issues.push(issue('EXTERNAL_POWER',(d.spec?'Module cá nhân':d.title)+' · Lưu ý đấu nối',d.warning,[{id:m.id,key:'VCC'}],'warn'))
   }
   const busy=new Map(),groups=new Map()
   const uart=board==='s3' && (p.buses.some(b=>b.kind==='i2c')||p.modules.some(m=>m.type==='dht22'||catalog[m.type].emit))

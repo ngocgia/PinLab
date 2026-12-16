@@ -1042,7 +1042,7 @@
       "priority": "P1",
       "size": "M",
       "title": "Đồng hồ DS3231 và DS1307",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-021",
         "PL-022"
@@ -1053,15 +1053,19 @@
         "dist/sim/devices.mjs",
         "dist/ui/simulation.mjs",
         "tests/extensions.mjs",
-        "tests/simulation.mjs"
+        "tests/simulation.mjs",
+        "dist/sim/peripherals.mjs",
+        "dist/ui/peripheral-panel.mjs",
+        "tests/peripherals.mjs"
       ],
-      "scope": "V3.1 đã có phần cấu hình và sinh mã. Tiếp tục phần mô phỏng. Dùng giờ khởi tạo do người dùng đặt và đồng hồ mô phỏng, tách thông tin nguồn dự phòng của từng module.",
+      "scope": "V3.2 · Dùng giờ khởi tạo do người dùng đặt và đồng hồ mô phỏng, tách thông tin nguồn dự phòng của từng module.",
       "acceptance": [
         "Thử qua nửa đêm, ngày nhuận và tạm dừng. Chạy lại cùng kịch bản ra cùng mốc thời gian.",
         "Mất trạng thái hoặc thiết bị không phản hồi trả lỗi rõ ràng. Không dùng ngầm giờ máy thật."
       ],
       "evidence": [
-        "2026-12-16 · V3.1 đã cấu hình, kiểm tra và sinh mã. RTC DS3231 và DS1307 có mã đọc giờ và kiểm tra trùng 0x68. Xem QA-V3.1.md. Việc còn lại là mô phỏng và nghiệm thu đủ tiêu chí."
+        "2026-12-16 · V3.1 đã cấu hình, kiểm tra và sinh mã. RTC DS3231 và DS1307 có mã đọc giờ và kiểm tra trùng 0x68. Xem QA-V3.1.md. Việc còn lại là mô phỏng và nghiệm thu đủ tiêu chí.",
+        "2026-12-16 · V3.2 kiểm thử hành vi mô phỏng của Đồng hồ DS3231 và DS1307 trong tests/peripherals.mjs và tests/extensions.mjs. Xem QA-V3.2.md để tái lập và đối chiếu giới hạn."
       ],
       "blocker": null
     },
@@ -1095,7 +1099,7 @@
       "priority": "P1",
       "size": "M",
       "title": "Servo SG90 và PWM",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-008",
         "PL-020",
@@ -1107,15 +1111,19 @@
         "dist/sim/devices.mjs",
         "dist/ui/simulation.mjs",
         "tests/extensions.mjs",
-        "tests/simulation.mjs"
+        "tests/simulation.mjs",
+        "dist/sim/peripherals.mjs",
+        "dist/ui/peripheral-panel.mjs",
+        "tests/peripherals.mjs"
       ],
-      "scope": "V3.1 đã có phần cấu hình và sinh mã. Tiếp tục phần mô phỏng. Khai báo tài nguyên PWM và yêu cầu nguồn theo hồ sơ. Hiển thị góc lệnh mô phỏng và trạng thái ngắt điều khiển.",
+      "scope": "V3.2 · Khai báo tài nguyên PWM và yêu cầu nguồn theo hồ sơ. Hiển thị góc lệnh mô phỏng và trạng thái ngắt điều khiển.",
       "acceptance": [
         "Thử hai servo độc lập, hai đầu khoảng, giá trị ngoài khoảng và hết kênh PWM.",
         "Không coi góc lệnh là góc đo. Thiếu hồ sơ nguồn thì không đưa hướng dẫn cấp tải từ bo."
       ],
       "evidence": [
-        "2026-12-16 · V3.1 đã cấu hình, kiểm tra và sinh mã. SG90 có giới hạn kênh LEDC và lựa chọn độ rộng xung. Xem QA-V3.1.md. Việc còn lại là mô phỏng và nghiệm thu đủ tiêu chí."
+        "2026-12-16 · V3.1 đã cấu hình, kiểm tra và sinh mã. SG90 có giới hạn kênh LEDC và lựa chọn độ rộng xung. Xem QA-V3.1.md. Việc còn lại là mô phỏng và nghiệm thu đủ tiêu chí.",
+        "2026-12-16 · V3.2 kiểm thử hành vi mô phỏng của Servo SG90 và PWM trong tests/peripherals.mjs và tests/extensions.mjs. Xem QA-V3.2.md để tái lập và đối chiếu giới hạn."
       ],
       "blocker": null
     },
@@ -1125,7 +1133,7 @@
       "priority": "P2",
       "size": "M",
       "title": "Động cơ bước qua driver",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-008",
         "PL-020",
@@ -1137,15 +1145,19 @@
         "dist/sim/devices.mjs",
         "dist/ui/simulation.mjs",
         "tests/extensions.mjs",
-        "tests/simulation.mjs"
+        "tests/simulation.mjs",
+        "dist/sim/peripherals.mjs",
+        "dist/ui/peripheral-panel.mjs",
+        "tests/peripherals.mjs"
       ],
-      "scope": "V3.1 đã có phần cấu hình và sinh mã. Tiếp tục phần mô phỏng. Chọn một driver đã xác minh, mô phỏng tín hiệu bước, hướng và cho phép chạy. Ghi riêng cấu hình cấp nguồn.",
+      "scope": "V3.2 · Chọn một driver đã xác minh, mô phỏng tín hiệu bước, hướng và cho phép chạy. Ghi riêng cấu hình cấp nguồn.",
       "acceptance": [
         "Thử đổi chiều, dừng, vô hiệu hóa và đếm bước theo thời gian ảo.",
         "Chặn cấu hình thiếu driver và xung đột chân. Không khẳng định kết quả tải cơ học từ số xung."
       ],
       "evidence": [
-        "2026-12-16 · V3.1 đã cấu hình, kiểm tra và sinh mã. A4988 có STEP, DIR và EN. Không tự phát bước. Xem QA-V3.1.md. Việc còn lại là mô phỏng và nghiệm thu đủ tiêu chí."
+        "2026-12-16 · V3.1 đã cấu hình, kiểm tra và sinh mã. A4988 có STEP, DIR và EN. Không tự phát bước. Xem QA-V3.1.md. Việc còn lại là mô phỏng và nghiệm thu đủ tiêu chí.",
+        "2026-12-16 · V3.2 kiểm thử hành vi mô phỏng của Động cơ bước qua driver trong tests/peripherals.mjs và tests/extensions.mjs. Xem QA-V3.2.md để tái lập và đối chiếu giới hạn."
       ],
       "blocker": null
     },
@@ -1155,7 +1167,7 @@
       "priority": "P1",
       "size": "M",
       "title": "Thẻ microSD qua SPI",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-007",
         "PL-021",
@@ -1167,15 +1179,19 @@
         "dist/sim/devices.mjs",
         "dist/ui/simulation.mjs",
         "tests/extensions.mjs",
-        "tests/simulation.mjs"
+        "tests/simulation.mjs",
+        "dist/sim/peripherals.mjs",
+        "dist/ui/peripheral-panel.mjs",
+        "tests/peripherals.mjs"
       ],
-      "scope": "V3.1 đã có phần cấu hình và sinh mã. Tiếp tục phần mô phỏng. Bổ sung CS, đường đọc và thao tác tệp ảo trong bộ nhớ riêng từng dự án. Giới hạn kích thước, chỉ dùng tệp được chọn.",
+      "scope": "V3.2 · Bổ sung CS, đường đọc và thao tác tệp ảo trong bộ nhớ riêng từng dự án. Giới hạn kích thước, chỉ dùng tệp được chọn.",
       "acceptance": [
         "Thử tạo, đọc lại, đầy thẻ, tháo thẻ. ST7789 không CS chung bus phải báo lỗi trước khi chạy.",
         "Hai thiết bị có CS hợp lệ không đọc nhầm dữ liệu. Không tự truy cập hệ thống tệp máy người dùng."
       ],
       "evidence": [
-        "2026-12-16 · V3.1 đã cấu hình, kiểm tra và sinh mã. SPI cấp phát MISO, kiểm tra CS, mount thẻ trước TFT và đọc dung lượng. Xem QA-V3.1.md. Việc còn lại là mô phỏng và nghiệm thu đủ tiêu chí."
+        "2026-12-16 · V3.1 đã cấu hình, kiểm tra và sinh mã. SPI cấp phát MISO, kiểm tra CS, mount thẻ trước TFT và đọc dung lượng. Xem QA-V3.1.md. Việc còn lại là mô phỏng và nghiệm thu đủ tiêu chí.",
+        "2026-12-16 · V3.2 kiểm thử hành vi mô phỏng của Thẻ microSD qua SPI trong tests/peripherals.mjs và tests/extensions.mjs. Xem QA-V3.2.md để tái lập và đối chiếu giới hạn."
       ],
       "blocker": null
     },
@@ -1210,7 +1226,7 @@
       "priority": "P1",
       "size": "M",
       "title": "GPS NEO-6M qua UART",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-008",
         "PL-020",
@@ -1222,15 +1238,19 @@
         "dist/sim/devices.mjs",
         "dist/ui/simulation.mjs",
         "tests/extensions.mjs",
-        "tests/simulation.mjs"
+        "tests/simulation.mjs",
+        "dist/sim/peripherals.mjs",
+        "dist/ui/peripheral-panel.mjs",
+        "tests/peripherals.mjs"
       ],
-      "scope": "V3.1 đã có phần cấu hình và sinh mã. Tiếp tục phần mô phỏng. Bổ sung cổng UART theo khả năng bo, tốc độ và luồng NMEA mẫu tổng hợp. Hiển thị trạng thái có hoặc mất định vị.",
+      "scope": "V3.2 · Bổ sung cổng UART theo khả năng bo, tốc độ và luồng NMEA mẫu tổng hợp. Hiển thị trạng thái có hoặc mất định vị.",
       "acceptance": [
         "Thử bản tin hợp lệ, sai checksum, chưa có vị trí và xung đột cổng Serial.",
         "Không truy cập vị trí người dùng. Chỉ công bố sơ đồ khi đã xác minh đúng bo chuyển và hướng TX/RX."
       ],
       "evidence": [
-        "2026-12-16 · V3.1 đã cấu hình, kiểm tra và sinh mã. Hồ sơ Waveshare, Serial1 và TinyGPSPlus. Xem QA-V3.1.md. Việc còn lại là mô phỏng và nghiệm thu đủ tiêu chí."
+        "2026-12-16 · V3.1 đã cấu hình, kiểm tra và sinh mã. Hồ sơ Waveshare, Serial1 và TinyGPSPlus. Xem QA-V3.1.md. Việc còn lại là mô phỏng và nghiệm thu đủ tiêu chí.",
+        "2026-12-16 · V3.2 kiểm thử hành vi mô phỏng của GPS NEO-6M qua UART trong tests/peripherals.mjs và tests/extensions.mjs. Xem QA-V3.2.md để tái lập và đối chiếu giới hạn."
       ],
       "blocker": null
     },
@@ -1240,7 +1260,7 @@
       "priority": "P2",
       "size": "L",
       "title": "Âm thanh I2S với INMP441 và MAX98357A",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-008",
         "PL-020",
@@ -1252,15 +1272,19 @@
         "dist/sim/devices.mjs",
         "dist/ui/simulation.mjs",
         "tests/extensions.mjs",
-        "tests/simulation.mjs"
+        "tests/simulation.mjs",
+        "dist/sim/peripherals.mjs",
+        "dist/ui/peripheral-panel.mjs",
+        "tests/peripherals.mjs"
       ],
-      "scope": "V3.1 đã có phần cấu hình và sinh mã. Tiếp tục phần mô phỏng. Tách nguồn và đích âm thanh. Dùng mẫu tổng hợp để kiểm tra định dạng, đồng hồ và tranh chấp tài nguyên.",
+      "scope": "V3.2 · Tách nguồn và đích âm thanh. Dùng mẫu tổng hợp để kiểm tra định dạng, đồng hồ và tranh chấp tài nguyên.",
       "acceptance": [
         "Thử tín hiệu im lặng, tín hiệu chuẩn, sai định dạng và thiếu kênh. Cho xem biên độ.",
         "Không bật mic hay phát tiếng mặc định. Ghi riêng mức hỗ trợ mô phỏng và bằng chứng phần cứng."
       ],
       "evidence": [
-        "2026-12-16 · V3.1 đã cấu hình, kiểm tra và sinh mã. INMP441 và MAX98357A dùng chung xung, đã kiểm tra hướng dữ liệu và tần số. Xem QA-V3.1.md. Việc còn lại là mô phỏng và nghiệm thu đủ tiêu chí."
+        "2026-12-16 · V3.1 đã cấu hình, kiểm tra và sinh mã. INMP441 và MAX98357A dùng chung xung, đã kiểm tra hướng dữ liệu và tần số. Xem QA-V3.1.md. Việc còn lại là mô phỏng và nghiệm thu đủ tiêu chí.",
+        "2026-12-16 · V3.2 kiểm thử hành vi mô phỏng của Âm thanh I2S với INMP441 và MAX98357A trong tests/peripherals.mjs và tests/extensions.mjs. Xem QA-V3.2.md để tái lập và đối chiếu giới hạn."
       ],
       "blocker": null
     },
@@ -1270,7 +1294,7 @@
       "priority": "P2",
       "size": "L",
       "title": "Wi-Fi và Bluetooth LE ảo",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-020",
         "PL-022"
@@ -1281,15 +1305,46 @@
         "dist/sim/devices.mjs",
         "dist/ui/simulation.mjs",
         "tests/extensions.mjs",
-        "tests/simulation.mjs"
+        "tests/simulation.mjs",
+        "dist/sim/peripherals.mjs",
+        "dist/ui/peripheral-panel.mjs",
+        "tests/peripherals.mjs"
       ],
-      "scope": "V3.1 đã có phần cấu hình và sinh mã. Tiếp tục phần mô phỏng. Mô phỏng kết nối, ngắt, thời gian chờ, dữ liệu mạng và đặc tính BLE trong tập ví dụ được công bố. Dùng thông tin giả.",
+      "scope": "V3.2 · Mô phỏng kết nối, ngắt, thời gian chờ, dữ liệu mạng và đặc tính BLE trong tập ví dụ được công bố. Dùng thông tin giả.",
       "acceptance": [
         "Chạy ngoại tuyến vẫn tái hiện kết nối thành công, từ chối và kết nối lại. Không phát sinh truy cập mạng hoặc Bluetooth thật.",
         "Tệp mẫu không có mật khẩu, token, định danh riêng hay mạng của người dùng. Lệnh ngoài phạm vi trả lỗi rõ ràng."
       ],
       "evidence": [
-        "2026-12-16 · V3.1 đã cấu hình, kiểm tra và sinh mã. Wi-Fi STA và BLE GATT tích hợp, mẫu không có thông tin đăng nhập. Xem QA-V3.1.md. Việc còn lại là mô phỏng và nghiệm thu đủ tiêu chí."
+        "2026-12-16 · V3.1 đã cấu hình, kiểm tra và sinh mã. Wi-Fi STA và BLE GATT tích hợp, mẫu không có thông tin đăng nhập. Xem QA-V3.1.md. Việc còn lại là mô phỏng và nghiệm thu đủ tiêu chí.",
+        "2026-12-16 · V3.2 kiểm thử hành vi mô phỏng của Wi-Fi và Bluetooth LE ảo trong tests/peripherals.mjs và tests/extensions.mjs. Xem QA-V3.2.md để tái lập và đối chiếu giới hạn."
+      ],
+      "blocker": null
+    },
+    {
+      "id": "PL-049",
+      "milestone": "MX",
+      "priority": "P1",
+      "size": "L",
+      "title": "Quản lý thư viện cá nhân và hỗ trợ datasheet",
+      "status": "done",
+      "dependsOn": [
+        "PL-008",
+        "PL-020"
+      ],
+      "paths": [
+        "dist/core/personal.mjs",
+        "dist/core/datasheet.mjs",
+        "dist/ui/library.mjs",
+        "tests/library.mjs"
+      ],
+      "scope": "V3.2 · Tạo, sửa, tìm kiếm, xóa và nhập xuất hồ sơ GPIO, SPI, I2C, UART1. Chuẩn bị nháp từ trích đoạn với mô hình sẵn có hoặc quy tắc và trao đổi JSON thủ công.",
+      "acceptance": [
+        "Mở được dự án trên máy chưa có thư viện, kiểm tra JSON và chặn trường mã thực thi, giữ bản trong mạch khi xóa.",
+        "Cho kiểm tra nháp trước khi lưu, xử lý rõ khi thiếu mô hình và không tự gửi trích đoạn đi."
+      ],
+      "evidence": [
+        "2026-12-16 · tests/library.mjs đạt 10/10. Chrome thử tạo, khôi phục, nhập xuất và chế độ thiếu AI. Mô hình sẵn sàng được kiểm tra bằng API giả. Xem QA-V3.2.md."
       ],
       "blocker": null
     }

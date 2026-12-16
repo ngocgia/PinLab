@@ -2,6 +2,8 @@
 
 **Trạng thái**　Ngày 16/12/2026, [V3.1](QA-V3.1.md) có hồ sơ trong [dist/modules/](../../dist/modules/). Khi thêm loại mới, dùng [quy ước hiện hành](ADD-MODULE.md). Các ví dụ thiết kế cũ bên dưới cần đối chiếu với mã. V3 đọc ProjectV2 và chạy nhiều thiết bị qua worker. Định dạng hiện hành nằm ở `dist/core/project.mjs` và `dist/sim/protocol.mjs`. Các tệp fixtures là ví dụ thiết kế. Biên dịch firmware là đề xuất V4.
 
+**Bổ sung V3.2**　[Thư viện cá nhân](QA-V3.2.md) dùng định dạng thư viện phiên bản 1. Loại cá nhân có `modules[].spec` trong ProjectV2. Kiểm tra cấu trúc và đối chiếu định nghĩa chuẩn trước khi dùng. Tách danh mục tích hợp khỏi hồ sơ cá nhân, giữ bản trong mạch ngay cả khi thư viện đổi. Worker bổ sung sự kiện `["device", moduleId, text, percent]` với −1 khi không có thang đo. Đầu vào chỉ gồm số và cờ được khai báo theo module.
+
 ## 1. Một nguồn dữ liệu dùng chung
 
 `ProjectV2` → kiểm tra cấu trúc → lập bảng tài nguyên → kiểm tra phần cứng → sơ đồ, mã, mô phỏng. Ba đầu ra dùng cùng danh sách thiết bị và dây đã chuẩn hóa. Tránh sao chép trạng thái sang DOM hoặc tính gán chân lần nữa khi xuất mã.

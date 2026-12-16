@@ -1,0 +1,22 @@
+{
+  "format": "pinlab.modules",
+  "version": 1,
+  "modules": [
+    {
+      "name": "Công tắc thường hở",
+      "bus": "gpio",
+      "power": "passive",
+      "address": null,
+      "baud": null,
+      "miso": false,
+      "signals": [
+        {
+          "label": "IN",
+          "mode": "pullup"
+        }
+      ],
+      "source": "Sơ đồ logic PinLab · tiếp điểm khô thường hở giữa IN và GND",
+      "note": "Chỉ dùng tiếp điểm cách ly. Đóng tiếp điểm để đọc LOW."
+    }
+  ]
+}

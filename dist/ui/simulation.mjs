@@ -1,3 +1,4 @@
+import {peripheralCard,bindVirtual,showDevice} from './peripheral-panel.mjs'
 import {makeDisplay} from '../screen.mjs'
 import {defaultInputs,ranges} from '../core/inputs.mjs'
 import {titleOf,hasSingleDisplay,addrHex} from '../core/catalog.mjs'
@@ -13,6 +14,8 @@ function slider(key,name,unit){
 }
 function card(m,title){
   let html='',meta=''
+  const extra=peripheralCard(m,title)
+  if(extra)return extra
   const name=esc(title)
   switch(m.type){
     case 'st7789':case 'ssd1306':
@@ -91,6 +94,7 @@ export function simulationPanel(p,input){
     p.modules.forEach((m,i)=>{
       const node=stage.children[i]
       cards.set(m.id,node)
+      bindVirtual(node,m.id,change)
       const box=node.querySelector('input[type=checkbox]')
       if(m.type==='dht22'){
         for(const range of node.querySelectorAll('[data-value]')){
@@ -133,6 +137,7 @@ export function simulationPanel(p,input){
   function reset(){
     for(const id of outputs.keys())setOutput(id,false)
     for(const node of cards.values()){
+      showDevice(node,'Chờ chạy')
       const status=node.querySelector('.lastSample')
       if(status){status.textContent='Chờ đọc cảm biến';status.classList.remove('missing')}
     }
@@ -157,6 +162,7 @@ export function simulationPanel(p,input){
     draw(id,...cmd){screens.get(id)?.draw(...cmd)},
     flush(){for(const screen of screens.values())screen.flush()},
     pin:setOutput,
+    device(id,...args){showDevice(cards.get(id),...args)},
     sample(id,t,h){
       const node=cards.get(id)?.querySelector('.lastSample')
       if(!node)return

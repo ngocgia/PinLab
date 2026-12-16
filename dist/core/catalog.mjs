@@ -1,5 +1,6 @@
+import {makeProfile,typeKey} from './personal.mjs'
 import {extensions} from '../modules/index.mjs'
-// Only reviewed definitions live here. Project files reference these by type and version.
+// Enumerated entries are reviewed profiles. Personal entries have validated, embedded specs.
 const power = {GND:'GND', VCC:'3V3'}
 const display = {pins:power, voltage:3.3, simulation:true}
 const gpioDocs = 'https://docs.espressif.com/projects/arduino-esp32/en/latest/api/gpio.html'
@@ -43,4 +44,13 @@ export function titleOf(p,m){
 export const addrHex = a => '0x'+a.toString(16).toUpperCase()
 
 // Keep canonical storage keys stable while matching labels on each breakout.
-export const terminal=(m,key)=>extensions[m.type]?.labels?.[key]??key
+export const terminal=(m,key)=>catalog[m.type]?.labels?.[key]??key
+
+export function registerPersonal(spec,expected){
+  const type=typeKey(spec)
+  if(expected!==undefined&&expected!==type)throw Error('Hồ sơ cá nhân không khớp mã module.')
+  const profile=makeProfile(spec)
+  if(!Object.hasOwn(catalog,type))Object.defineProperty(catalog,type,{value:profile,enumerable:false})
+  else if(JSON.stringify(catalog[type].spec)!==JSON.stringify(profile.spec))throw Error('Trùng mã hồ sơ cá nhân.')
+  return type
+}

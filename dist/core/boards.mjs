@@ -18,7 +18,7 @@ export const boards = {
   }
 }
 export const colors={TXD:'#62daff',RXD:'#ffb368',MISO:'#bda4ff',PWM:'#ffa082',STEP:'#65cdfa',DIR:'#ffa367',EN:'#de9bff',BCLK:'#ffbf50',WS:'#59d6ac',DOUT:'#c594ff',DIN:'#77bffd',LR:'#a3b2c7',DATA:'#53dfbd',SIG:'#ffbd6a',IN:'#74cafc',OUT:'#ff91ac',GND:'#acb7c7',VCC:'#ff626e',SCL:'#ffc34e',SDA:'#37d9a2',RES:'#5ca5ff',DC:'#b18aff',BLK:'#f68dcc',CS:'#fe955e'}
-export const signals={TXD:'GPS TXD → ESP32 RX1',RXD:'GPS RXD ← ESP32 TX1',MISO:'Dữ liệu thẻ → ESP32',PWM:'Xung điều khiển servo',STEP:'Xung bước',DIR:'Chiều quay',EN:'Cho phép mức thấp',BCLK:'Xung bit I2S',WS:'Chọn kênh I2S',DOUT:'SD của mic → ESP32',DIN:'ESP32 → DIN của bộ khuếch đại',LR:'L/R chọn kênh trái',DATA:'Dữ liệu DHT22',SIG:'Điều khiển còi qua tầng đệm',IN:'Ngõ vào kéo lên',OUT:'Ngõ ra cho LED',GND:'Mass chung',VCC:'Nguồn 3,3 V',SCL:'Xung nhịp',SDA:'Dữ liệu',RES:'Đặt lại màn hình',DC:'Dữ liệu / lệnh',BLK:'Điều khiển đèn nền',CS:'Chọn thiết bị'}
+export const signals={TXD:'TXD → ESP32 RX1',RXD:'RXD ← ESP32 TX1',MISO:'Dữ liệu SPI → ESP32',PWM:'Xung điều khiển servo',STEP:'Xung bước',DIR:'Chiều quay',EN:'Cho phép mức thấp',BCLK:'Xung bit I2S',WS:'Chọn kênh I2S',DOUT:'SD của mic → ESP32',DIN:'ESP32 → DIN của bộ khuếch đại',LR:'L/R chọn kênh trái',DATA:'Dữ liệu DHT22',SIG:'Điều khiển còi qua tầng đệm',IN:'Ngõ vào kéo lên',OUT:'Ngõ ra cho LED',GND:'Mass chung',VCC:'Nguồn 3,3 V',SCL:'Xung nhịp',SDA:'Dữ liệu',RES:'Đặt lại màn hình',DC:'Dữ liệu / lệnh',BLK:'Điều khiển đèn nền',CS:'Chọn thiết bị'}
 export const names={spi:'ST7789 SPI · 240×240',i2c:'Màn hình I2C · 4 chân'}
 export function preset(board='s3',screen='spi') {
   return {board,screen,pins:{GND:'GND',VCC:'3V3',...boards[board][screen]},mode:3,driver:'wire',address:'0x3C',polarity:'HIGH'}
@@ -37,4 +37,9 @@ export function pinInfo(id,p,revision='unknown'){
   if(s && [38,48].includes(p) && (revision==='unknown'||p===(revision==='v11'?38:48)))return ['warn','rgb','LED RGB dùng GPIO38 trên v1.1 và GPIO48 trên bản đầu. Kiểm tra phiên bản bo.']
   if(b.jtag.includes(p))return ['note','jtag','Chỉ dùng khi không gỡ lỗi qua các chân JTAG ngoài.']
   return ['ok','','']
+}
+
+for(let i=0;i<6;i++){
+  colors['P'+i]=['#69d5ff','#efb964','#beacff','#7fdf9d','#ff8ba6','#79e6d6'][i]
+  signals['P'+i]='Tín hiệu riêng · Xem hướng ở ghi chú module'
 }

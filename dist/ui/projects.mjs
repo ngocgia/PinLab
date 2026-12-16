@@ -1,3 +1,4 @@
+import {choices,install} from './library.mjs'
 import {thermometer,dualOled,buttonDemo,fieldKit,audioKit,radioKit,kit} from '../core/examples.mjs'
 import {$,all,esc,glyph,modal,popup,confirmChange,download,notify} from './common.mjs'
 import {icon} from '../icons.mjs'
@@ -53,10 +54,10 @@ export function projectMenu(p,store,start,commit){
 }
 export function presets(start){
   const rows=[
-    ['GPS + microSD + RTC','S3 · UART1, SPI và I2C · Xuất mã',()=>fieldKit()],
-    ['Micro và loa I2S','S3 · INMP441 và MAX98357A · Xuất mã',()=>audioKit()],
-    ['Wi-Fi + BLE','C3 · Kết nối tích hợp · Xuất mã',()=>radioKit()],
-    ['Servo và động cơ bước','S3 · SG90 và A4988 · Xuất mã',()=>kit('s3','Động cơ',['sg90','a4988'])],
+    ['GPS + microSD + RTC','S3 · UART1, SPI và I2C · Mô phỏng',()=>fieldKit()],
+    ['Micro và loa I2S','S3 · INMP441 và MAX98357A · Mô phỏng',()=>audioKit()],
+    ['Wi-Fi + BLE','C3 · Kết nối tích hợp · Mô phỏng',()=>radioKit()],
+    ['Servo và động cơ bước','S3 · SG90 và A4988 · Mô phỏng',()=>kit('s3','Động cơ',['sg90','a4988'])],
     ['Nhiệt kế DHT22 · S3','ST7789 · Còi và nút tắt tiếng · Ngưỡng 30 °C',()=>thermometer()],
     ['Nhiệt kế DHT22 · C3','OLED SSD1306 · Còi và nút tắt tiếng',()=>thermometer('c3')],
     ['ST7789 + 2 LED + nút nhấn','S3 · Nhấn nút để bật hai LED',()=>buttonDemo()],
@@ -83,10 +84,12 @@ export function modulePicker(p,commit,start){
     <input id="search" placeholder="Tìm thiết bị hoặc giao tiếp" aria-label="Tìm module">
     <span class="select"><select id="addMode" aria-label="Đích thêm module"><option value="add" ${full?'disabled':''}>Thêm vào mạch</option><option value="new" ${full?'selected':''}>Tạo mạch mới</option></select></span>
     </div>
+    <div class="libAccess"><button id="openLibrary">${icon('layers')}Thư viện cá nhân</button><span>Tạo từ biểu mẫu, datasheet hoặc JSON</span></div>
     <p class="note">Chọn thiết bị cho ${boards[p.board.id].name}. Nhãn “Xuất mã” cho biết thiết bị chưa có mô phỏng.</p>
-    <div class="choices">${Object.entries(catalog).map(([type,d])=>
+    <div class="choices">${choices(p).map(([type,d])=>
       choice('data-type="'+type+'"',glyph(type),d.title,d.subtitle,'<em class="'+(d.simulation?'sim':'firmware')+'">'+(d.simulation?'Mô phỏng':'Xuất mã')+'</em>')).join('')}</div>
     <p id="noResult" hidden>Chưa hỗ trợ loại module này.</p>`,'pickerModal')
+  $('openLibrary').onclick=()=>$('library').click()
   const simplify=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[Đđ]/g,'d').toLowerCase().replace(/[^a-z0-9]/g,'')
   $('search').oninput=e=>{
     const query=simplify(e.target.value)
@@ -95,20 +98,13 @@ export function modulePicker(p,commit,start){
   }
   all('[data-type]').forEach(b=>b.onclick=()=>{
     const type=b.dataset.type
-    if($('addMode').value==='new'){
-      const next=kit(p.board.id,catalog[type].title,[type])
-      next.board.revision=p.board.revision
-      layout(next);modal.close();start(next);return
-    }
-    const next=structuredClone(p),m=addModule(next,type)
-    layout(next)
-    modal.close();commit(next,m.id)
+    install(p,type,$('addMode').value==='new',commit,start)
   })
 }
 export function moduleOptions(p,m,commit){
   const def=catalog[m.type]
   popup('Tùy chọn module',glyph(m.type),`<label>Tên hiển thị<input id="moduleName" maxlength="48" value="${esc(m.name||def.title)}"></label>
-    <p>${def.subtitle} · ${def.note} <a href="${def.docs}" target="_blank" rel="noopener">Tài liệu</a></p>
+    <p>${esc(def.subtitle)} · ${esc(def.note)} ${def.docs?'<a href="'+esc(def.docs)+'" target="_blank" rel="noopener">Tài liệu</a>':''}</p>
     <div class="buttons"><button id="renameModule" class="primary">Lưu tên</button>
     <button id="duplicate" ${p.modules.length>=MAX_MODULES?'disabled':''}>${icon('copy')}Nhân bản</button>
     <button id="remove" class="danger" ${p.modules.length===1?'disabled':''}>${icon('trash')}Xóa</button></div>

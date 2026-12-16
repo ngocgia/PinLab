@@ -1,3 +1,4 @@
+import {peripherals} from './peripherals.mjs'
 import {problem} from '../language.mjs'
 import {gpio,pinInfo} from '../core/boards.mjs'
 import {endpoints} from '../core/project.mjs'
@@ -35,13 +36,14 @@ export function hardware(p,send,now,inputs){
   const warn=(line,msg,id=null)=>{
     if(!alerts.has(msg)){send('note',id,'Dòng '+line+' · '+msg);alerts.add(msg)}
   }
+  const {extendedCall,edge,refresh,expanded}=peripherals({p,send,now,inputs,pins,h,byType,match,spiReady:()=>spiStarted,i2cReady:()=>i2cStarted})
   function checkPin(n,l){
     if(!gpio(board).includes(n))problem(l,'GPIO '+n+' không có trên bo tham chiếu.')
     const [level,,msg]=pinInfo(board,n,p.board.revision)
     if(level==='error')problem(l,'GPIO '+n+' · '+msg)
     if(level==='warn')warn(l,'GPIO '+n+' · '+msg)
     const slot=points.find(e=>e.value===n)
-    if(slot&&!['OUT','IN','DATA','SIG','CS','BLK'].includes(slot.key)){
+    if(slot&&!['OUT','IN','DATA','SIG','CS','BLK','PWM','STEP','DIR','EN'].includes(slot.key)){
       warn(l,'GPIO '+n+' đang nối '+slot.key+' trên sơ đồ.',slot.targets[0].id)
     }
     return slot?.targets[0]
@@ -52,6 +54,7 @@ export function hardware(p,send,now,inputs){
   function setPin(n,v,m){
     const value=+!!v
     if(pins.get(n)!==value)send('pin',m?.id??null,n,value,modes.get(n))
+    if(pins.get(n)!==value)edge(m,n,value)
     pins.set(n,value)
   }
   h.set('millis',()=>Math.trunc(now())>>>0)
@@ -101,15 +104,16 @@ export function hardware(p,send,now,inputs){
   })
   h.set('Wire.endTransmission',()=>{
     const ok=slave>=8&&slave<=119&&p.modules.some(m=>m.busId===i2c?.id&&
-      (m.type==='ssd1306'?m.params.address===slave:inputs.get(m.id)?.address===slave))
+      (m.params.address!=null?m.params.address===slave&&!inputs.get(m.id)?.offline:inputs.get(m.id)?.address===slave))
     slave=-1
     return ok?0:2
   })
   h.set('SPI.begin',([clock,miso,data,select=-1],l)=>{
     if(!spi)problem(l,'Chưa có bus SPI trên sơ đồ.')
     match(clock,spi.lines.SCK,'SCL (SCK)',l)
+    if('MISO' in spi.lines)match(miso,spi.lines.MISO,'MISO',l)
     match(data,spi.lines.MOSI,'SDA (MOSI)',l)
-    if(select!==-1&&!byType('st7789').some(m=>m.pins.CS===select))problem(l,'CS không khớp sơ đồ.')
+    if(select!==-1&&!p.modules.some(m=>m.busId===spi.id&&m.pins.CS===select))problem(l,'CS không khớp sơ đồ.')
     spiStarted=true
   })
 
@@ -133,6 +137,7 @@ export function hardware(p,send,now,inputs){
 
   function screen(kind,ctor,m,args,l){
     if(kind==='DHT')return dht(ctor,m,args,l)
+    if(!kind.startsWith('Adafruit_'))return extendedCall(kind,ctor,m,args,l)
     const oled=kind==='Adafruit_SSD1306'
     if(m==='init'&&!oled){
       if(!spiStarted)problem(l,'Gọi SPI.begin() trước tft.init().')
@@ -173,5 +178,5 @@ export function hardware(p,send,now,inputs){
       draw(m,...args.map(x=>Math.max(-4096,Math.min(65535,Math.trunc(x)))))
     }
   }
-  return {h,screen}
+  return {h,screen,refresh,expanded}
 }
