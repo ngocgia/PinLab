@@ -6,6 +6,8 @@
 
 Đã triển khai PL-001 đến PL-024. Xem [nghiệm thu V2](QA-V2.md), [V3](QA-V3.md) và [V3.1](QA-V3.1.md). [V3.2](QA-V3.2.md) hoàn thành mô phỏng bảy nhóm PL-040, PL-042 đến 044, PL-046 đến 048, cùng PL-049 về thư viện cá nhân. V4 tạm dừng. Dùng `node docs/pinlab/next.mjs` để xem trạng thái mới nhất.
 
+**Đề xuất sau V3.2** · [Nhập và thử firmware từ BIN, GitHub và ZIP](FIRMWARE-PLAYGROUND.md) có 11 việc PL-050–060 và [18 kịch bản nghiệm thu](fixtures/firmware-cases.json). Chưa triển khai các việc mới. PL-050 là điểm vào khi chọn nhánh này. PL-055 thử ảnh flash gộp độc lập với bộ biên dịch V4.
+
 ## Mục tiêu V2.0 khi lập kế hoạch
 
 Người dùng có thể chọn một ESP32, thêm nhiều module, nhìn dây nối của từng thiết bị, sửa xung đột và xuất **một** chương trình cho toàn mạch. Bản đầu tiên cần chứng minh luồng này với ST7789, hai LED và một nút. Khi người dùng thay chân, PinLab phải giữ nguyên mã họ đã viết.
@@ -39,7 +41,8 @@ Mốc đối chiếu là `a5d75777698bee8fe139a62ea7421e0fb0dd805c`. Đã chạy
 | M3 · V2.0 | PL-010–014 | Lắp, kéo, sửa, hoàn tác, xuất dự án JSON rồi mở lại |
 | M4 · V2.0 | PL-015–018 | Xuất một bộ Arduino và PlatformIO từ toàn sơ đồ mà vẫn còn nháp |
 | M5 · V3.0 | PL-019–024 | Viết và chạy ví dụ nhiệt kế, đổi nhiệt độ trực tiếp, thấy cảnh báo bật và tắt |
-| MX · V3.x+ | PL-035–048 | Thêm từng nhóm cảm biến, chuyển động, lưu trữ, âm thanh và kết nối theo nhu cầu |
+| MX · V3.x+ | PL-035–049 | Thêm từng nhóm cảm biến, chuyển động, lưu trữ, âm thanh và kết nối theo nhu cầu |
+| FP · V3.3–V4.1 đề xuất | PL-050–060 | Nhập BIN, GitHub và ZIP. Thử chip ảo theo bằng chứng riêng từng đích |
 | M6 · V4.0 | PL-025–028 | Biên dịch thật, xem lỗi theo dòng, tải gói firmware đã kiểm tra |
 | M7 · V5.0 | PL-029–031 | Xem Serial thật, chọn cổng, xác nhận đúng bo rồi mới nạp |
 | M8 · V6.0 | PL-032–034 | Hỏi về lỗi, xem bản sửa và quyết định có áp dụng hay không |
@@ -654,6 +657,131 @@ V3.2 · Tạo, sửa, tìm kiếm, xóa và nhập xuất hồ sơ GPIO, SPI, I2
 
 - Mở được dự án trên máy chưa có thư viện, kiểm tra JSON và chặn trường mã thực thi, giữ bản trong mạch khi xóa.
 - Cho kiểm tra nháp trước khi lưu, xử lý rõ khi thiếu mô hình và không tự gửi trích đoạn đi.
+
+## FP · Nhập và thử firmware từ BIN, GitHub và ZIP (V3.3–V4.1 đề xuất)
+
+Xem FIRMWARE-PLAYGROUND.md. Thử trước hai ảnh merged bằng ESP-EMU song song với nhập mã nguồn. Các công việc mới đều ở mức đề xuất.
+
+### PL-050 · Phiên nhập chỉ đọc và ba lựa chọn
+
+**P0 · M**　Cần hoàn thành trước PL-018, PL-049
+
+Mở BIN, GitHub hoặc ZIP trong phiên tạm độc lập với ProjectV2. Tính lại quyền thao tác dựa trên dữ liệu đã xác thực.
+
+**Tệp dự kiến**　`dist/import/session.mjs`, `dist/ui/firmware-import.mjs`, `tests/firmware/`
+
+- Hủy, lỗi hoặc tệp không hỗ trợ đều giữ nguyên nháp, khóa chân, thư viện cá nhân và lịch sử.
+- Không chạy, tải lên, build hoặc chạm USB khi vừa nhập. Mỗi nút bị khóa có lý do.
+
+### PL-051 · Đọc ZIP và chọn thư mục dự án
+
+**P0 · M**　Cần hoàn thành trước PL-050
+
+Đọc có giới hạn trong Worker, liệt kê gốc Arduino, PlatformIO, ESP-IDF và gói ảnh.
+
+**Tệp dự kiến**　`dist/import/zip.mjs`, `dist/import/detect.mjs`, `tests/firmware/`
+
+- ZIP V3.2 cho chọn Arduino hoặc PlatformIO. Không ghép hai bản chương trình.
+- Dừng khi quá hạn mức thực hoặc gặp đường dẫn không hợp lệ. Dọn phiên tạm và giữ dữ liệu cũ.
+
+### PL-052 · Nhận dạng BIN và kiểm tra bộ ảnh flash
+
+**P0 · L**　Cần hoàn thành trước PL-050
+
+Phân biệt ảnh ứng dụng, ảnh gộp, thành phần rời, dữ liệu chưa rõ. Gắn bằng chứng cho từng trường.
+
+**Tệp dự kiến**　`dist/import/image.mjs`, `dist/import/manifest.mjs`, `tests/firmware/`
+
+- Đối chiếu hai chip với mẫu đã biết và esptool. Thiếu layout thì liệt kê phần thiếu, không đoán offset hay bo.
+- Chặn sai chip, sai hash đối chiếu, thiếu vùng, vượt giới hạn hoặc vùng chồng lấn. Không nhận lệnh trong manifest.
+
+### PL-053 · Nhập kho GitHub công khai tại commit cố định
+
+**P1 · M**　Cần hoàn thành trước PL-051
+
+Nhận kho công khai và ref riêng, chọn commit SHA, tải ZIP qua API được phép, dùng lại PL-051.
+
+**Tệp dự kiến**　`dist/import/github.mjs`, `tests/firmware/`
+
+- Hai lần nhập cùng commit có cây nội dung tương ứng. Di chuyển nhánh không đổi phiên cũ.
+- Có hướng nhập ZIP khi gặp CORS, giới hạn API, kho riêng hoặc thiếu submodule. Không lưu token.
+
+### PL-054 · Báo cáo đầu vào và chọn môi trường
+
+**P1 · M**　Cần hoàn thành trước PL-051, PL-052, PL-053
+
+Hợp nhất báo cáo A, B, C. Chọn cấu hình khi có nhiều thư mục, nhiều môi trường hoặc cả nguồn và BIN.
+
+**Tệp dự kiến**　`dist/import/report.mjs`, `dist/ui/firmware-import.mjs`, `tests/firmware/`
+
+- Đổi môi trường cập nhật kết luận và hủy trạng thái sẵn sàng cũ. Tách chip khỏi bo cụ thể.
+- Khi chưa đủ dữ liệu, giữ được báo cáo và danh sách bổ sung. Không tự nhận kết quả của tệp khác.
+
+### PL-055 · Đo khả năng chạy ESP-EMU trên trình duyệt
+
+**P0 · M**　Cần hoàn thành trước PL-052
+
+Thử nghiệm độc lập với V4 bằng hai mẫu merged tin cậy, một C3 và một S3. Chọn phiên bản và kiểm tra điều kiện tích hợp.
+
+**Tệp dự kiến**　`docs/pinlab/decisions/`, `tests/firmware/emulator/`, `tests/firmware/`
+
+- Ghi riêng hash, log ứng dụng, hai lần chạy, khởi động lại, dừng, thời gian, RAM, hạn chế, quyền phân phối và quyết định từng chip.
+- Có kết quả âm cho ảnh sai đích, thiếu vùng hoặc chỉ có log ROM. Không tuyên bố ngoại vi hay bo đã hoạt động khi chưa có bằng chứng.
+
+### PL-056 · Trình soạn thảo nhiều tệp và chạy nhanh sketch
+
+**P1 · L**　Cần hoàn thành trước PL-054, PL-024
+
+Giữ cây nguồn và bản sửa riêng, ánh xạ lỗi về đúng tệp. Chỉ chạy sketch trong khả năng của V3.2.
+
+**Tệp dự kiến**　`dist/studio.mjs`, `dist/import/workspace.mjs`, `tests/firmware/`
+
+- Đóng mở, sửa header và xuất bản sao giữ đúng đường dẫn. Không sửa nguồn gốc.
+- Từ chối chạy nhanh nếu không hiểu cấu hình, thư viện, cú pháp hoặc giới hạn dung lượng. Mã tương thích chạy được với log.
+
+### PL-057 · Đề xuất GPIO theo bằng chứng trong nguồn
+
+**P1 · L**　Cần hoàn thành trước PL-054, PL-011
+
+Phân tích hằng, chân ngoại vi, constructor, điều kiện build. Xác nhận đề xuất rồi tạo mạch mới.
+
+**Tệp dự kiến**　`dist/analysis/pins.mjs`, `dist/core/validate.mjs`, `tests/firmware/`
+
+- Mỗi đề xuất có tệp và dòng. Mâu thuẫn giữ nguyên để xem xét, không tự điền bằng preset.
+- Kiểm thử GPIO0, biến thể S3/C3, SPI_MODE3, ST7789 thiếu CS và thẻ nhớ. Không tạo dây từ BIN đơn độc.
+
+### PL-058 · Chạy thử ảnh đã xác minh trên chip ảo
+
+**P1 · L**　Cần hoàn thành trước PL-054, PL-055
+
+Tách trình chạy firmware khỏi trình thông dịch. Chỉ bật chip có quyết định cho phép từ PL-055 và có môi trường cô lập.
+
+**Tệp dự kiến**　`dist/emulation/`, `dist/ui/run.mjs`, `tests/firmware/`
+
+- Dừng, chạy lại và từ chối log của phiên cũ. Tách log ROM khỏi log ứng dụng và báo hết thời gian.
+- Không có lưu lượng mạng của firmware, truy cập dữ liệu dự án khác hoặc USB thật. Nếu không đủ điều kiện giữ chế độ báo cáo.
+
+### PL-059 · Nối nguồn nhập với bộ build V4
+
+**P1 · L**　Cần hoàn thành trước PL-028, PL-056
+
+Chỉ sau khi V4 được mở lại. Dùng cấu hình đã duyệt, xuất gói và đưa lại qua PL-052.
+
+**Tệp dự kiến**　`builder/`, `dist/import/manifest.mjs`, `tests/firmware/`
+
+- Thử hai bo với cấu hình đã khóa. Khi mã, thư viện, bo hoặc cờ thay đổi, kết quả trước bị đánh dấu cũ.
+- Không chạy hook ngoài danh sách. Hủy hoặc lỗi không để lại tệp tạm và vẫn giữ nháp nguồn.
+
+### PL-060 · Kiểm chứng ngoại vi với firmware đã biên dịch
+
+**P2 · L**　Cần hoàn thành trước PL-057, PL-058
+
+Đối chiếu theo từng chip, bo và phiên bản. Bắt đầu từ UART, GPIO, sau đó thử SPI với ST7789 và I2C.
+
+**Tệp dự kiến**　`dist/emulation/parts/`, `tests/firmware/hardware/`, `tests/firmware/`
+
+- Có bảng mức hỗ trợ từng tổ hợp, so sánh log, sự kiện bus và đầu ra với mẫu kỳ vọng.
+- Thử sai mode hoặc sai CS. Nếu cầu nối thiếu thì thông báo chưa hỗ trợ. Không dùng hình dựng sẵn làm bằng chứng.
 
 <!-- TASKS:END -->
 

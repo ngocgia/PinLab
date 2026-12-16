@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "purpose": "Kịch bản đề xuất cho kiểm thử, chưa phải bằng chứng đã thực hiện.",
+  "inputs": {
+    "A": "BIN",
+    "B": "GitHub",
+    "C": "ZIP"
+  },
+  "cases": [
+    {
+      "id": "FP-01",
+      "task": "PL-050",
+      "input": "C",
+      "setup": "Mở ZIP khi mạch đang có nháp rồi nhấn Hủy",
+      "expected": "Dự án, lịch sử và nháp không thay đổi. Không chạy mã khi vừa nhập."
+    },
+    {
+      "id": "FP-02",
+      "task": "PL-051",
+      "input": "C",
+      "setup": "Dùng ZIP từ dist/core/archive.mjs, có cả Arduino/PinLab và PlatformIO",
+      "expected": "Hai lựa chọn độc lập, chỉ một setup và loop cho gốc đã chọn."
+    },
+    {
+      "id": "FP-03",
+      "task": "PL-051",
+      "input": "C",
+      "setup": "ZIP có mục trùng sau chuẩn hóa, thoát gốc hoặc kích thước thực vượt hạn mức",
+      "expected": "Dừng, xóa dữ liệu tạm, không làm mất bản nháp."
+    },
+    {
+      "id": "FP-04",
+      "task": "PL-051",
+      "input": "C",
+      "setup": "ZIP chỉ có BIN và flasher_args.json, không có mã nguồn",
+      "expected": "Chuyển sang kiểm tra ảnh, không báo thiếu tệp INO."
+    },
+    {
+      "id": "FP-05",
+      "task": "PL-052",
+      "input": "A",
+      "setup": "Tệp tên merged.bin nhưng chỉ chứa app của C3",
+      "expected": "Giữ trạng thái chưa đủ, liệt kê bố cục, bootloader, bảng phân vùng còn thiếu."
+    },
+    {
+      "id": "FP-06",
+      "task": "PL-052",
+      "input": "A",
+      "setup": "Ảnh S3 chọn nhầm C3 hoặc manifest có vùng chồng lấn",
+      "expected": "Chặn chạy và nêu xung đột. Không tự chọn bo thay thế."
+    },
+    {
+      "id": "FP-07",
+      "task": "PL-052",
+      "input": "A",
+      "setup": "Tệp rút ngắn hoặc ảnh không xác định được nội dung",
+      "expected": "Nêu lý do chưa hỗ trợ. Không đề xuất GPIO hoặc offset từ tên tệp."
+    },
+    {
+      "id": "FP-08",
+      "task": "PL-053",
+      "input": "B",
+      "setup": "URL kho công khai tại ref cố định và ZIP đúng commit",
+      "expected": "Cùng gốc và hash cây đã chuẩn hóa. Ghi rõ SHA và đường dẫn gốc."
+    },
+    {
+      "id": "FP-09",
+      "task": "PL-053",
+      "input": "B",
+      "setup": "Không tải được ZIP do CORS hoặc hạn mức",
+      "expected": "Hiện cách nhập thủ công tại SHA đã chốt. Phiên cũ không đổi."
+    },
+    {
+      "id": "FP-10",
+      "task": "PL-054",
+      "input": "C",
+      "setup": "Hai môi trường PlatformIO, một S3 và một C3, có extra_scripts",
+      "expected": "Yêu cầu chọn môi trường. Hook chỉ được hiển thị dưới dạng dữ liệu."
+    },
+    {
+      "id": "FP-11",
+      "task": "PL-055",
+      "input": "A",
+      "setup": "Hai mẫu merged chuẩn, chạy riêng C3 và S3, mỗi mẫu hai lượt",
+      "expected": "Ghi log setup và hai lần tăng bộ đếm, hash, phiên bản engine, thời gian và kết quả từng chip."
+    },
+    {
+      "id": "FP-12",
+      "task": "PL-055",
+      "input": "A",
+      "setup": "Có log ROM và lặp reset nhưng không thấy dấu hiệu ứng dụng",
+      "expected": "Không ghi thành công ứng dụng, cung cấp log và cho phép dừng."
+    },
+    {
+      "id": "FP-13",
+      "task": "PL-056",
+      "input": "C",
+      "setup": "Một sketch tương thích và một dự án đa tệp cần thư viện chưa hỗ trợ",
+      "expected": "Sketch chạy bằng V3.2. Dự án còn lại mở được cây tệp và chỉ rõ lý do chặn chạy nhanh."
+    },
+    {
+      "id": "FP-14",
+      "task": "PL-057",
+      "input": "B",
+      "setup": "Mẫu S3 với SCK 42, MOSI 41, SPI_MODE3 và không có constructor màn",
+      "expected": "Giữ bằng chứng từng dòng. CS, RST, DC, BLK vẫn chưa rõ. Không dùng preset để suy diễn."
+    },
+    {
+      "id": "FP-15",
+      "task": "PL-057",
+      "input": "C",
+      "setup": "ESP32-C3 có GPIO0 trong nhánh đúng và GPIO khác trong nhánh loại trừ",
+      "expected": "Giữ giá trị 0, không hợp nhất hai nhánh. Nếu chưa chọn nhánh thì giữ chưa rõ."
+    },
+    {
+      "id": "FP-16",
+      "task": "PL-058",
+      "input": "A",
+      "setup": "Bắt đầu, dừng rồi mở ảnh khác, nhận frame từ lượt cũ",
+      "expected": "Bỏ qua frame cũ, không rò dữ liệu. Không bật relay hoặc USB."
+    },
+    {
+      "id": "FP-17",
+      "task": "PL-059",
+      "input": "B",
+      "setup": "Sửa nguồn hoặc đổi môi trường trong lúc build",
+      "expected": "Đánh dấu gói cũ, không gắn vào bản đang sửa. Lỗi trỏ về đúng tệp."
+    },
+    {
+      "id": "FP-18",
+      "task": "PL-060",
+      "input": "A",
+      "setup": "Ảnh in log đúng nhưng chưa có cầu nối ST7789",
+      "expected": "Chỉ xác nhận log, báo chưa xác minh màn hình. Không hiển thị khung ảnh giả."
+    }
+  ]
+}

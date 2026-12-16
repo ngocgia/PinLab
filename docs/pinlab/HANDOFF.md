@@ -4,6 +4,7 @@
 
 | Cần biết | Mở tệp |
 |---|---|
+| Hướng phát triển với BIN, GitHub và ZIP | [FIRMWARE-PLAYGROUND.md](FIRMWARE-PLAYGROUND.md) |
 | Phạm vi sản phẩm và các mốc V2–V6 | [PinLab-ROADMAP.md](PinLab-ROADMAP.md) |
 | Việc nào đang làm, phụ thuộc và bằng chứng nghiệm thu | [tasks.json](tasks.json) |
 | Cấu trúc dự án, giao tiếp worker, cách thêm module và ma trận A–K | [CONTRACTS.md](CONTRACTS.md) |
@@ -49,6 +50,9 @@ Mở [trang nối dây](http://127.0.0.1:8000/) và [trình soạn thảo](http:
 - **Phạm vi công khai**　Kho GitHub dùng để lưu mã và tài liệu. Việc đưa tài liệu lên kho độc lập với triển khai trang web. Không đưa khóa, nháp thật, nhật ký cổng thật hay thông tin truy cập riêng vào kho.
 
 ## 3. Giao việc tiếp theo
+
+**Nếu được giao nhánh firmware** · Đọc [định hướng](FIRMWARE-PLAYGROUND.md) và [18 kịch bản dự kiến](fixtures/firmware-cases.json). Chạy `node docs/pinlab/next.mjs PL-050`. PL-050–060 đều ở trạng thái `proposed`, chưa có bằng chứng triển khai. Khi bắt đầu, chỉ chuyển việc được chọn sang `todo` rồi `doing`. PL-051 đọc ZIP và PL-052 đọc ảnh có thể làm độc lập sau PL-050. PL-055 cần mẫu kiểm chứng của hai chip. Giữ PL-025–028 ở trạng thái đề xuất đến khi có yêu cầu triển khai V4.
+
 
 > Đọc QA-V3.2.md, ADD-MODULE.md và CONTRACTS.md. Chạy node --test test.mjs và node docs/pinlab/next.mjs --check. PL-040, PL-042 đến 044 và PL-046 đến 049 đã có kiểm thử. V4 vẫn tạm dừng. Nếu tiếp tục nhánh MX, ưu tiên yêu cầu mới của người dùng. PL-041 và PL-045 vẫn là đề xuất. Chưa xác minh kết quả Prompt API với mô hình thật hoặc kiểm thử trên bo vật lý.
 

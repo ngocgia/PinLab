@@ -55,6 +55,12 @@
       "title": "Danh mục mở rộng theo nhu cầu",
       "release": "V3.x+",
       "goal": "Thêm từng loại bằng cùng quy trình. Mỗi dòng là một gói độc lập, không chặn phát hành các nhánh khác."
+    },
+    {
+      "id": "FP",
+      "title": "Nhập và thử firmware từ BIN, GitHub và ZIP",
+      "release": "V3.3–V4.1 đề xuất",
+      "goal": "Xem FIRMWARE-PLAYGROUND.md. Thử trước hai ảnh merged bằng ESP-EMU song song với nhập mã nguồn. Các công việc mới đều ở mức đề xuất."
     }
   ],
   "tasks": [
@@ -1346,6 +1352,266 @@
       "evidence": [
         "2026-12-16 · tests/library.mjs đạt 10/10. Chrome thử tạo, khôi phục, nhập xuất và chế độ thiếu AI. Mô hình sẵn sàng được kiểm tra bằng API giả. Xem QA-V3.2.md."
       ],
+      "blocker": null
+    },
+    {
+      "id": "PL-050",
+      "milestone": "FP",
+      "priority": "P0",
+      "size": "M",
+      "title": "Phiên nhập chỉ đọc và ba lựa chọn",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-018",
+        "PL-049"
+      ],
+      "paths": [
+        "dist/import/session.mjs",
+        "dist/ui/firmware-import.mjs",
+        "tests/firmware/"
+      ],
+      "scope": "Mở BIN, GitHub hoặc ZIP trong phiên tạm độc lập với ProjectV2. Tính lại quyền thao tác dựa trên dữ liệu đã xác thực.",
+      "acceptance": [
+        "Hủy, lỗi hoặc tệp không hỗ trợ đều giữ nguyên nháp, khóa chân, thư viện cá nhân và lịch sử.",
+        "Không chạy, tải lên, build hoặc chạm USB khi vừa nhập. Mỗi nút bị khóa có lý do."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-051",
+      "milestone": "FP",
+      "priority": "P0",
+      "size": "M",
+      "title": "Đọc ZIP và chọn thư mục dự án",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-050"
+      ],
+      "paths": [
+        "dist/import/zip.mjs",
+        "dist/import/detect.mjs",
+        "tests/firmware/"
+      ],
+      "scope": "Đọc có giới hạn trong Worker, liệt kê gốc Arduino, PlatformIO, ESP-IDF và gói ảnh.",
+      "acceptance": [
+        "ZIP V3.2 cho chọn Arduino hoặc PlatformIO. Không ghép hai bản chương trình.",
+        "Dừng khi quá hạn mức thực hoặc gặp đường dẫn không hợp lệ. Dọn phiên tạm và giữ dữ liệu cũ."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-052",
+      "milestone": "FP",
+      "priority": "P0",
+      "size": "L",
+      "title": "Nhận dạng BIN và kiểm tra bộ ảnh flash",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-050"
+      ],
+      "paths": [
+        "dist/import/image.mjs",
+        "dist/import/manifest.mjs",
+        "tests/firmware/"
+      ],
+      "scope": "Phân biệt ảnh ứng dụng, ảnh gộp, thành phần rời, dữ liệu chưa rõ. Gắn bằng chứng cho từng trường.",
+      "acceptance": [
+        "Đối chiếu hai chip với mẫu đã biết và esptool. Thiếu layout thì liệt kê phần thiếu, không đoán offset hay bo.",
+        "Chặn sai chip, sai hash đối chiếu, thiếu vùng, vượt giới hạn hoặc vùng chồng lấn. Không nhận lệnh trong manifest."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-053",
+      "milestone": "FP",
+      "priority": "P1",
+      "size": "M",
+      "title": "Nhập kho GitHub công khai tại commit cố định",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-051"
+      ],
+      "paths": [
+        "dist/import/github.mjs",
+        "tests/firmware/"
+      ],
+      "scope": "Nhận kho công khai và ref riêng, chọn commit SHA, tải ZIP qua API được phép, dùng lại PL-051.",
+      "acceptance": [
+        "Hai lần nhập cùng commit có cây nội dung tương ứng. Di chuyển nhánh không đổi phiên cũ.",
+        "Có hướng nhập ZIP khi gặp CORS, giới hạn API, kho riêng hoặc thiếu submodule. Không lưu token."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-054",
+      "milestone": "FP",
+      "priority": "P1",
+      "size": "M",
+      "title": "Báo cáo đầu vào và chọn môi trường",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-051",
+        "PL-052",
+        "PL-053"
+      ],
+      "paths": [
+        "dist/import/report.mjs",
+        "dist/ui/firmware-import.mjs",
+        "tests/firmware/"
+      ],
+      "scope": "Hợp nhất báo cáo A, B, C. Chọn cấu hình khi có nhiều thư mục, nhiều môi trường hoặc cả nguồn và BIN.",
+      "acceptance": [
+        "Đổi môi trường cập nhật kết luận và hủy trạng thái sẵn sàng cũ. Tách chip khỏi bo cụ thể.",
+        "Khi chưa đủ dữ liệu, giữ được báo cáo và danh sách bổ sung. Không tự nhận kết quả của tệp khác."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-055",
+      "milestone": "FP",
+      "priority": "P0",
+      "size": "M",
+      "title": "Đo khả năng chạy ESP-EMU trên trình duyệt",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-052"
+      ],
+      "paths": [
+        "docs/pinlab/decisions/",
+        "tests/firmware/emulator/",
+        "tests/firmware/"
+      ],
+      "scope": "Thử nghiệm độc lập với V4 bằng hai mẫu merged tin cậy, một C3 và một S3. Chọn phiên bản và kiểm tra điều kiện tích hợp.",
+      "acceptance": [
+        "Ghi riêng hash, log ứng dụng, hai lần chạy, khởi động lại, dừng, thời gian, RAM, hạn chế, quyền phân phối và quyết định từng chip.",
+        "Có kết quả âm cho ảnh sai đích, thiếu vùng hoặc chỉ có log ROM. Không tuyên bố ngoại vi hay bo đã hoạt động khi chưa có bằng chứng."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-056",
+      "milestone": "FP",
+      "priority": "P1",
+      "size": "L",
+      "title": "Trình soạn thảo nhiều tệp và chạy nhanh sketch",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-054",
+        "PL-024"
+      ],
+      "paths": [
+        "dist/studio.mjs",
+        "dist/import/workspace.mjs",
+        "tests/firmware/"
+      ],
+      "scope": "Giữ cây nguồn và bản sửa riêng, ánh xạ lỗi về đúng tệp. Chỉ chạy sketch trong khả năng của V3.2.",
+      "acceptance": [
+        "Đóng mở, sửa header và xuất bản sao giữ đúng đường dẫn. Không sửa nguồn gốc.",
+        "Từ chối chạy nhanh nếu không hiểu cấu hình, thư viện, cú pháp hoặc giới hạn dung lượng. Mã tương thích chạy được với log."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-057",
+      "milestone": "FP",
+      "priority": "P1",
+      "size": "L",
+      "title": "Đề xuất GPIO theo bằng chứng trong nguồn",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-054",
+        "PL-011"
+      ],
+      "paths": [
+        "dist/analysis/pins.mjs",
+        "dist/core/validate.mjs",
+        "tests/firmware/"
+      ],
+      "scope": "Phân tích hằng, chân ngoại vi, constructor, điều kiện build. Xác nhận đề xuất rồi tạo mạch mới.",
+      "acceptance": [
+        "Mỗi đề xuất có tệp và dòng. Mâu thuẫn giữ nguyên để xem xét, không tự điền bằng preset.",
+        "Kiểm thử GPIO0, biến thể S3/C3, SPI_MODE3, ST7789 thiếu CS và thẻ nhớ. Không tạo dây từ BIN đơn độc."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-058",
+      "milestone": "FP",
+      "priority": "P1",
+      "size": "L",
+      "title": "Chạy thử ảnh đã xác minh trên chip ảo",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-054",
+        "PL-055"
+      ],
+      "paths": [
+        "dist/emulation/",
+        "dist/ui/run.mjs",
+        "tests/firmware/"
+      ],
+      "scope": "Tách trình chạy firmware khỏi trình thông dịch. Chỉ bật chip có quyết định cho phép từ PL-055 và có môi trường cô lập.",
+      "acceptance": [
+        "Dừng, chạy lại và từ chối log của phiên cũ. Tách log ROM khỏi log ứng dụng và báo hết thời gian.",
+        "Không có lưu lượng mạng của firmware, truy cập dữ liệu dự án khác hoặc USB thật. Nếu không đủ điều kiện giữ chế độ báo cáo."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-059",
+      "milestone": "FP",
+      "priority": "P1",
+      "size": "L",
+      "title": "Nối nguồn nhập với bộ build V4",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-028",
+        "PL-056"
+      ],
+      "paths": [
+        "builder/",
+        "dist/import/manifest.mjs",
+        "tests/firmware/"
+      ],
+      "scope": "Chỉ sau khi V4 được mở lại. Dùng cấu hình đã duyệt, xuất gói và đưa lại qua PL-052.",
+      "acceptance": [
+        "Thử hai bo với cấu hình đã khóa. Khi mã, thư viện, bo hoặc cờ thay đổi, kết quả trước bị đánh dấu cũ.",
+        "Không chạy hook ngoài danh sách. Hủy hoặc lỗi không để lại tệp tạm và vẫn giữ nháp nguồn."
+      ],
+      "evidence": [],
+      "blocker": null
+    },
+    {
+      "id": "PL-060",
+      "milestone": "FP",
+      "priority": "P2",
+      "size": "L",
+      "title": "Kiểm chứng ngoại vi với firmware đã biên dịch",
+      "status": "proposed",
+      "dependsOn": [
+        "PL-057",
+        "PL-058"
+      ],
+      "paths": [
+        "dist/emulation/parts/",
+        "tests/firmware/hardware/",
+        "tests/firmware/"
+      ],
+      "scope": "Đối chiếu theo từng chip, bo và phiên bản. Bắt đầu từ UART, GPIO, sau đó thử SPI với ST7789 và I2C.",
+      "acceptance": [
+        "Có bảng mức hỗ trợ từng tổ hợp, so sánh log, sự kiện bus và đầu ra với mẫu kỳ vọng.",
+        "Thử sai mode hoặc sai CS. Nếu cầu nối thiếu thì thông báo chưa hỗ trợ. Không dùng hình dựng sẵn làm bằng chứng."
+      ],
+      "evidence": [],
       "blocker": null
     }
   ]

@@ -20,6 +20,10 @@ Vào **Thêm module**, tìm theo tên IC hoặc giao tiếp. Chọn **Thêm vào
 
 V3.1 thêm GPS NEO-6M, microSD, DS3231, DS1307, SG90, A4988, INMP441, MAX98357A, Wi-Fi và Bluetooth LE. V3.2 bổ sung mô phỏng cho cả 10 cấu hình, gồm đầu vào ảo và các API trong ví dụ. Chức năng chạy thử chỉ mở khi mọi thiết bị của mạch đều có nhãn **Mô phỏng**. Mẫu Wi-Fi để trống thông tin mạng. Chỉ điền bí mật trên máy riêng sau khi tải mã.
 
+## Hướng phát triển cho BIN, GitHub và ZIP
+
+[Đề xuất Firmware Playground](docs/pinlab/FIRMWARE-PLAYGROUND.md) trình bày ba luồng nhập, cách phân biệt ảnh ứng dụng với ảnh flash đầy đủ và phương án kiểm chứng ESP-EMU cho C3 và S3. Xem [18 kịch bản nghiệm thu dự kiến](docs/pinlab/fixtures/firmware-cases.json). Đây là tài liệu thiết kế cho các phiên bản tiếp theo. V3.2 vẫn là phiên bản đang triển khai.
+
 ## Kế hoạch phát triển và bàn giao
 
 Để tiếp tục dự án, đọc [hướng dẫn bàn giao](docs/pinlab/HANDOFF.md), [lộ trình từng chức năng](docs/pinlab/PinLab-ROADMAP.md) và [quy ước kỹ thuật](docs/pinlab/CONTRACTS.md). PL-001 đến PL-024 đã hoàn thành. V3.2 hoàn thành bảy việc MX đã chọn và PL-049 về thư viện cá nhân. V4 tạm dừng. Xem việc tiếp theo bằng Node.js từ thư mục gốc.
