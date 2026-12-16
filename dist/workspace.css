@@ -1,0 +1,82 @@
+/* Project actions, independent from the code editor toolbar */
+main{grid-template-rows:auto 1fr;row-gap:14px;padding-top:14px}
+.projectBar,.modulePick,.buttons,#modules{display:flex;align-items:center;gap:9px;min-width:0}
+.projectBar{grid-column:1/-1}
+#projects{border:0;background:none;font-weight:620;font-size:1rem;padding-left:0;max-width:48%}
+#projects>svg:first-child{color:var(--mint)}
+#projectName,.moduleField,#modules button{min-width:0}
+#projectName{overflow:hidden;text-overflow:ellipsis}
+#saved{margin-right:auto;color:var(--muted);font-size:.84rem}
+#saved.unsaved{cursor:pointer;color:var(--amber)}
+.projectBar .square{min-height:32px}
+.add{color:var(--mint);background:#143128;border-color:#295449}
+.add:hover{background:#1a4236}
+.modulePick .device{flex:1;min-width:0}
+.modulePick>button{margin-top:7px;padding:0;width:40px;height:46px}
+#moduleLabel{color:#bfc8d3;font-size:.91rem}
+#modules{flex:none;gap:7px;border-bottom:1px solid var(--line);padding:9px 14px;overflow-x:auto;scrollbar-width:thin}
+#modules button{font-size:.875rem;padding:0 11px;flex:none;min-height:34px}
+#modules [aria-pressed=true]{background:#143128;color:var(--mint);border-color:#377e6c}
+#arrange{margin-left:auto}
+.unit{cursor:grab;pointer-events:auto;touch-action:none}
+.unit:active{cursor:grabbing}
+#stage:has(.unit){touch-action:none}
+#pinRows .protect{width:21px;padding:0;min-height:28px;color:#8592a3;opacity:.67}
+#pinRows .protect[aria-pressed=true],#pinRows .protect:hover{opacity:1;color:var(--mint)}
+.signal{gap:6px}
+.alert .target{display:inline;border:0;border-radius:4px;white-space:normal;min-height:0;font:inherit;text-align:left;padding:0;margin:0}
+.alert .target:hover{text-decoration:underline;background:none}
+#extra a{color:var(--mint)}
+.pair>div{flex-wrap:wrap}
+.pair b{overflow-wrap:anywhere}
+.buttons{flex-wrap:wrap;margin:16px 0}
+#content input:not([type=checkbox]){display:block;background:var(--base);color:var(--text);border-radius:9px;padding:11px 13px;width:100%;border:1px solid #3c4654;margin:7px 0 15px}
+.danger{color:var(--red)}
+.choice span,#content p{overflow-wrap:anywhere}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.compare pre{font-size:.88rem;max-height:45vh;overflow:auto;background:#0c121b;padding:14px}
+#screenStage.offline{display:grid;place-items:center;text-align:center;color:var(--muted);padding:24px}
+#screenStage.offline h3{color:var(--text);margin:10px 0}
+#screenStage.offline svg{color:var(--mint)}
+@media(min-width:901px){
+ .fields{padding-block:15px;gap:12px}
+ .map{padding-top:16px}
+ #pinRows{margin-top:13px;gap:9px}
+ .settings{min-width:0}
+ .work:has(.alert:nth-child(3)) .view{flex:none;height:clamp(510px,68vh,840px)}
+}
+@media(max-width:1120px){.mast h1{display:none}}
+@media(max-width:900px){
+ .projectBar{order:-1}
+ #modules button{min-height:31px;font-size:.84rem}
+ .view:not(.expanded):has(.unit){height:clamp(405px,87vw,690px)}
+}
+@media(max-width:700px){
+ #saved{display:none}
+ .projectBar{gap:3px}
+ #projects{margin-right:auto;max-width:47%;font-size:.92rem;gap:6px;padding-right:4px}
+ .projectBar .square{width:29px}
+ #add{font-size:.85rem;min-height:36px;padding:0 10px;gap:4px}
+ .modulePick>button{margin-top:0;height:39px;width:35px}
+ .modulePick .device{margin:0}
+ .compare{grid-template-columns:1fr}
+ .compare pre{max-height:24vh}
+ .codeBar .actions{flex-wrap:wrap}
+ .buttons button{white-space:normal}
+}
+@media(max-width:520px){
+ main{padding-top:8px;row-gap:10px}
+ #projects{flex:1;justify-content:flex-start}
+ #projects>svg:last-child{display:none}
+ #moduleLabel{font-size:.83rem}
+ .moduleField{display:grid;grid-template-columns:82px minmax(0,1fr);align-items:center}
+ .modulePick{gap:6px}
+ .modulePick .device select{padding-left:32px}
+ .device select{font-size:.85rem}
+ #modules{padding:7px}
+ .mast nav{gap:6px}
+ .mast nav button:not(.primary){width:32px}
+ .brand{font-size:1.25rem}
+ #openStudio{padding-inline:9px}
+}
+@media(max-width:370px){#openStudio svg,.brand img{display:none}.mast nav{gap:4px}}

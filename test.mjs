@@ -143,3 +143,6 @@ test('Giới hạn thực thi, kiểm tra dòng lỗi và hàm ngoài phạm vi'
   assert.throws(()=>run('void setup(){fetch("test");}void loop(){}'),/chưa hỗ trợ/)
   assert.throws(()=>run('void setup(){while(1){}}void loop(){}'),/Quá nhiều lệnh/)
 })
+
+import './tests/legacy.mjs'
+import './tests/project.mjs'

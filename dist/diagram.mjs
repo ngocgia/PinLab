@@ -137,3 +137,5 @@ export function circuit(cfg,img,issues=[],compact=false){
   ${txt(730,437,spi?'SPI · 240 × 240 px':cfg.driver==='wire'?'I2C · 4 chân':'I2C · 128 × '+(cfg.driver==='oled64'?64:32)+' px',14,'#96a4b7',490)}
   </svg>`
 }
+
+export {defs, s3, c3, display}

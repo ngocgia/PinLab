@@ -1,0 +1,49 @@
+{
+  "cfg": {
+    "board": "c3",
+    "screen": "spi",
+    "pins": {
+      "GND": "GND",
+      "VCC": "3V3",
+      "SCL": 6,
+      "SDA": 7,
+      "RES": 3,
+      "DC": 1,
+      "BLK": "omit",
+      "CS": "omit"
+    },
+    "mode": 3,
+    "driver": "wire",
+    "address": "0x3C",
+    "polarity": "HIGH"
+  },
+  "wires": [
+    [
+      "GND",
+      "GND"
+    ],
+    [
+      "VCC",
+      "3V3"
+    ],
+    [
+      "SCL",
+      6
+    ],
+    [
+      "SDA",
+      7
+    ],
+    [
+      "RES",
+      3
+    ],
+    [
+      "DC",
+      1
+    ]
+  ],
+  "issues": [],
+  "sketch": "// ESP32-C3 Super Mini | ST7789 SPI · 240×240\n#include <Arduino.h>\n#include <SPI.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_ST7789.h>\n\nconstexpr int TFT_SCK  = 6;  // SCL trên màn SPI\nconstexpr int TFT_MOSI = 7;  // SDA trên màn SPI\nconstexpr int TFT_RST  = 3;\nconstexpr int TFT_DC   = 1;\nconstexpr int TFT_CS   = -1;  // Mô-đun không đưa CS ra chân\n// Chưa gán BLK. Kiểm tra mạch đèn nền của mô-đun.\n\nAdafruit_ST7789 tft(&SPI, TFT_CS, TFT_DC, TFT_RST);\n\nvoid setup() {\n  SPI.begin(TFT_SCK, -1, TFT_MOSI, TFT_CS);\n  tft.init(240, 240, SPI_MODE3);\n  tft.setRotation(0);\n  tft.fillScreen(ST77XX_BLACK);\n  tft.setTextColor(ST77XX_CYAN);\n  tft.setTextSize(3);\n  tft.setCursor(66, 107);\n  tft.print(\"PinLab\");\n}\n\nvoid loop() {}\n",
+  "ini": "[env:esp32c3-supermini]\nplatform = espressif32\nframework = arduino\nboard = esp32-c3-devkitm-1\nmonitor_speed = 115200\n\n; Super Mini 4 MB, USB-C tích hợp\nboard_upload.flash_size = 4MB\nbuild_flags =\n    -DARDUINO_USB_MODE=1\n    -DARDUINO_USB_CDC_ON_BOOT=1\n\nlib_deps =\n    adafruit/Adafruit GFX Library\n    adafruit/Adafruit BusIO\n    adafruit/Adafruit ST7735 and ST7789 Library\n"
+}

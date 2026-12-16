@@ -1,11 +1,10 @@
 import {icon} from './icons.mjs'
-import {boards,check,ini,sketch} from './model.mjs'
+import {boards,sketch} from './model.mjs'
 import {makeDisplay} from './screen.mjs'
 import {patternCode,landscape} from './pattern.mjs'
 
 const $=id=>document.getElementById(id)
 const button=(id,symbol,title)=>'<button class="square" id="'+id+'" title="'+title+'" aria-label="'+title+'">'+icon(symbol)+'</button>'
-const ramDrafts=new Map()
 let dispose=null
 export function leaveStudio(){
   if(dispose)dispose()
@@ -115,13 +114,13 @@ void loop() {
 `])
   return samples
 }
-export function enterStudio({cfg,revision,imported,download,syntax,notify,onExit}){
+export function enterStudio({cfg,revision,download,syntax,notify,onExit,project,generated,canRun,saveDraft,preview=false}){
   if(dispose)return true
   const studio=$('studio'),spi=cfg.screen==='spi',scan=!spi&&cfg.driver==='wire'
-  const base=sketch(cfg,revision),config=ini(cfg),samples=examples(cfg,revision)
-  const key='PinLab:code:2:'+JSON.stringify([cfg,revision])
-  let cached=ramDrafts.get(key),canSave=true
-  try{cached??=localStorage.getItem(key)}catch{canSave=false}
+  const {ino:base,ini:config}=generated
+  const cached=project.code.text
+  const samples=canRun?examples(cfg,revision):new Map([['base',['Mã từ sơ đồ',()=>base]]])
+  let canSave=true
   const title=spi?'ST7789':scan?'Bus I2C':'OLED SSD1306'
   const detail=spi?'240 × 240 · SPI_MODE'+cfg.mode:scan?'Thiết bị ảo':'128 × '+(cfg.driver==='oled32'?32:64)+' · '+cfg.address
   document.querySelector('.mast').hidden=true
@@ -182,16 +181,15 @@ export function enterStudio({cfg,revision,imported,download,syntax,notify,onExit
     <li><code>Wire.begin()</code>, beginTransmission và endTransmission trên bus ảo. Với SSD1306, gọi <code>oled.display()</code> sau khi vẽ. Địa chỉ ảo do bạn chọn, không phải kết quả dò bo thật.</li></ul>
     <h3>Phạm vi kiểm tra</h3>
     <p>PinLab đối chiếu chân trong mã với sơ đồ. Giả lập này không đo điện áp, tốc độ bus, tín hiệu BLK, bộ nhớ hay trạng thái khởi động. Phông chữ, phép tính và thời gian có thể khác phần cứng. Chưa hỗ trợ con trỏ tổng quát, lớp tự tạo, thư viện ngoài danh sách, Wi-Fi, Bluetooth hay FreeRTOS.</p>
-    <p>Bản nháp được lưu trên trình duyệt này theo từng cấu hình. Khi đổi sơ đồ, quay lại đúng cấu hình cũ để mở bản nháp tương ứng. Dùng nút tải tệp để lưu lâu dài.</p></div>
+    <p>Bản nháp được lưu trên trình duyệt này theo dự án. Khi đổi dây, mã tự viết được giữ lại. Dùng nút tải tệp để lưu lâu dài.</p></div>
   </dialog>`
   window.scrollTo(0,0)
   const input=$('editorText'),pre=$('highlight'),gutter=$('gutter'),log=$('log')
-  let draft=imported??cached??base,last=imported!=null&&cached!=null&&cached!==imported?cached:null
+  let draft=cached??base,last=null
   let worker=null,timer,watchdog,ino=true,selection=[0,0,0,0],lastLine=0,error=0
   let display=makeDisplay($('pixels'),cfg)
   function save(){
-    ramDrafts.set(key,draft)
-    try{localStorage.setItem(key,draft);canSave=true}catch{canSave=false}
+    canSave=saveDraft(draft)
     $('saveNote').textContent=canSave?'Đã lưu trên máy':'Lưu tạm trong thẻ'
   }
   function sync(){
@@ -296,6 +294,7 @@ export function enterStudio({cfg,revision,imported,download,syntax,notify,onExit
     el.className=value?'high':'low';el.textContent='GPIO '+pin+' · '+(value?'HIGH':'LOW')
   }
   function run(preview=false){
+    if(!canRun){notify('V2 hỗ trợ mô phỏng một màn hình. Bạn có thể tải mã và chạy qua PlatformIO.');return}
     preview=preview===true
     end();clearError()
     if(!ino)selectTab(true)
@@ -330,7 +329,7 @@ export function enterStudio({cfg,revision,imported,download,syntax,notify,onExit
             end();state(preview?'Xem trước':'Đã chạy xong',preview?'':'live')
             if(preview){
               append('Bấm Chạy thử để xem dữ liệu Serial.','runNote')
-              if(check(cfg,revision).length)append('\n'+check(cfg,revision).map(i=>i.title).join(' · '),'runNote')
+              if(generated.issues.length)append('\n'+generated.issues.map(i=>i.title).join(' · '),'runNote')
             }
             if(!log.textContent)append('Đã thực hiện setup(). Không có dữ liệu Serial.','runNote')
           }
@@ -350,6 +349,7 @@ export function enterStudio({cfg,revision,imported,download,syntax,notify,onExit
     const row=samples.get(e.target.value)
     if(!row)return
     e.target.value=''
+    if(draft!==base && draft!==row[1]() && !confirm('Thay bản nháp bằng ví dụ đã chọn? Có thể hoàn tác ngay trong trình soạn thảo.'))return
     replaceCode(row[1]())
     notify('Đã mở ví dụ “'+row[0]+'”')
   }
@@ -376,7 +376,7 @@ export function enterStudio({cfg,revision,imported,download,syntax,notify,onExit
     if($('guideStudio').open)return
     if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}
     if(e.key==='Escape'&&worker)stop()
-    if(e.key.toLowerCase()==='s'&&(e.ctrlKey||e.metaKey)){e.preventDefault();save();notify('Đã lưu bản nháp trên trình duyệt')}
+    if(e.key.toLowerCase()==='s'&&(e.ctrlKey||e.metaKey)){e.preventDefault();save();notify(canSave?'Đã lưu bản nháp trên trình duyệt':'Đang lưu tạm. Hãy tải mã trước khi đóng thẻ.')}
   }
   window.addEventListener('keydown',shortcut)
   window.addEventListener('pagehide',save)
@@ -388,8 +388,15 @@ export function enterStudio({cfg,revision,imported,download,syntax,notify,onExit
   selectTab(true)
   $('saveNote').textContent=cached!=null?'Đã mở bản nháp':'Mã từ sơ đồ'
   append('Bấm Chạy thử để xem dữ liệu Serial.','runNote')
-  if(check(cfg,revision).length)append('\n'+check(cfg,revision).map(i=>i.title).join(' · '),'runNote')
-  if(imported!==undefined){save();run()}
-  else if(spi&&draft===base)run(true)
+  if(generated.issues.length)append('\n'+generated.issues.map(i=>i.title).join(' · '),'runNote')
+  if(!canRun){
+    $('start').disabled=true
+    $('start').title='Mô phỏng chỉ hỗ trợ một màn hình'
+    $('screenStage').className='offline'
+    $('screenStage').innerHTML='<div>'+icon('layers',36)+'<h3>Mạch '+project.modules.length+' module</h3><p>V2 hỗ trợ viết và xuất mã cho mạch này. Mô phỏng hiện dùng được với một màn hình SPI hoặc I2C.</p></div>'
+    state('Chỉ soạn mã')
+    $('log').textContent='Dùng Xuất mã ở sơ đồ để tải dự án PlatformIO.'
+  }else if(preview)run()
+  else if(spi&&cached===null)run(true)
   return true
 }

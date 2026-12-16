@@ -64,7 +64,7 @@
       "priority": "P0",
       "size": "S",
       "title": "Chốt dữ liệu và kết quả hiện hành",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [],
       "paths": [
         "test.mjs",
@@ -75,7 +75,9 @@
         "Giữ 12 bài gốc và thêm phép so sánh với kết quả cố định cho 8 tổ hợp. Xác nhận đúng SPI_MODE3, CS = -1, sáu dây, cảnh báo UART và GPIO0.",
         "Chạy bằng node --test test.mjs. Đổi thử một giá trị kỳ vọng phải làm bài tương ứng thất bại. Hoàn tác thay đổi thử và xác nhận dist/ nguyên vẹn."
       ],
-      "evidence": [],
+      "evidence": [
+        "2026-12-16 · 8 bộ dữ liệu cố định ở tests/legacy và kiểm tra khóa nháp, revision trong tests/legacy.mjs. Cố tình đổi SPI_MODE3 làm đúng một bài lỗi. Phục hồi đạt 21/21 trước khi refactor."
+      ],
       "blocker": null
     },
     {
@@ -84,7 +86,7 @@
       "priority": "P0",
       "size": "M",
       "title": "Một dự án chứa nhiều thiết bị",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-001"
       ],
@@ -98,7 +100,9 @@
         "Kiểm tra dữ liệu mẫu trong fixtures. Chuyển đi và đọc lại một màn hình cho kết quả chức năng như PL-001, kể cả SDA = 0 và CS nối GND.",
         "Từ chối phiên bản lạ, ID lặp và bus không tồn tại. Đầu vào và bản nháp gốc vẫn nguyên vẹn."
       ],
-      "evidence": [],
+      "evidence": [
+        "2026-12-16 · core/project.mjs · chuyển cấu hình cũ, GPIO0, CS, BLK, revision và kiểm tra JSON. Đối chiếu 4 fixtures trong tests/project.mjs."
+      ],
       "blocker": null
     },
     {
@@ -107,7 +111,7 @@
       "priority": "P0",
       "size": "M",
       "title": "Nâng cấp bản nháp có thể khôi phục",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-002"
       ],
@@ -120,7 +124,9 @@
         "Đổi GPIO hoặc kéo thiết bị không làm mất nháp. Hai dự án cùng chân có nội dung độc lập, mở lại không tạo thêm bản sao.",
         "Mô phỏng hết dung lượng, dữ liệu hỏng và hai tab cùng sửa. Cảnh báo thay vì ghi đè. Vẫn mở được bản cũ."
       ],
-      "evidence": [],
+      "evidence": [
+        "2026-12-16 · core/storage.mjs · thử nháp rỗng, khóa cũ, lỗi ở ba lần ghi, hai tab, dự án hỏng và bản sao. Đã thấy nháp V1 khi mở giao diện."
+      ],
       "blocker": null
     },
     {
@@ -129,7 +135,7 @@
       "priority": "P0",
       "size": "M",
       "title": "Danh mục bo và định nghĩa module",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-002"
       ],
@@ -143,7 +149,9 @@
         "Một loại tạo được hai thiết bị có ID khác nhau. Màn hình I2C chưa xác định chỉ có chế độ quét. Sai phiên bản phải hiện lý do.",
         "Mỗi tuyên bố về phần cứng truy được tới tài liệu đúng biến thể. Thiếu nguồn thì giữ trạng thái chưa xác minh."
       ],
-      "evidence": [],
+      "evidence": [
+        "2026-12-16 · core/catalog.mjs và core/boards.mjs · 5 loại module, hồ sơ bo, IC chưa rõ chỉ quét. Kiểm tra lặp loại trong tests/project.mjs."
+      ],
       "blocker": null
     },
     {
@@ -152,7 +160,7 @@
       "priority": "P0",
       "size": "M",
       "title": "Báo lỗi GPIO theo từng thiết bị",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-002",
         "PL-004"
@@ -167,7 +175,9 @@
         "Hai đầu ra chung GPIO tạo một lỗi chỉ rõ cả hai ID và chân. Đổi sang chân hợp lệ thì lỗi biến mất. GPIO0 vẫn là số hợp lệ.",
         "Giữ cảnh báo 43/44 của mẫu cũ. Chặn trường hợp cùng chiếm UART0 khi tính năng này được bật. Thử cả ba trạng thái revision S3."
       ],
-      "evidence": [],
+      "evidence": [
+        "2026-12-16 · core/validate.mjs · tests/project.mjs kiểm tra USB, PSRAM, UART, RGB, chân ngoài header và hai LED. Thử chặn trùng GPIO11 qua giao diện."
+      ],
       "blocker": null
     },
     {
@@ -176,7 +186,7 @@
       "priority": "P0",
       "size": "M",
       "title": "Nhiều thiết bị cùng bus I2C",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-005"
       ],
@@ -189,7 +199,9 @@
         "Hai địa chỉ 0x3C và 0x3D cùng bus hợp lệ trong mô hình. Đổi thứ hai thành 60 phải báo trùng 0x3C.",
         "Chặn SDA trùng SCL, dây bị chiếm riêng, địa chỉ ngoài phạm vi và bus ảo trùng dây. Quét bus không chiếm địa chỉ."
       ],
-      "evidence": [],
+      "evidence": [
+        "2026-12-16 · Kiểm tra hai OLED, SDA 0, thay dây chung, xung đột địa chỉ 60 và quét. Đã tái hiện trùng 0x3D và hoàn tác trên trình duyệt."
+      ],
       "blocker": null
     },
     {
@@ -198,7 +210,7 @@
       "priority": "P0",
       "size": "M",
       "title": "Quản lý SPI và chân CS",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-005"
       ],
@@ -211,7 +223,9 @@
         "Mẫu ST7789 một mình không CS vẫn hợp lệ. Thêm thiết bị SPI thứ hai vào bus này phải bị chặn cả khi CS bỏ trống lẫn khi nối GND.",
         "Kiểm thử hai thiết bị mô hình có CS riêng, CS trùng, thiếu MISO khi cần đọc và trùng DC. Không tự biến chân không có thành CS."
       ],
-      "evidence": [],
+      "evidence": [
+        "2026-12-16 · Kiểm tra CS bỏ nối, GND, CS trùng và riêng, DC trùng, yêu cầu MISO bằng hồ sơ giả. Các màn SPI hiện chỉ ghi."
+      ],
       "blocker": null
     },
     {
@@ -220,7 +234,7 @@
       "priority": "P0",
       "size": "M",
       "title": "Nguồn, mức tín hiệu và tài nguyên ngoại vi",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-005"
       ],
@@ -234,7 +248,9 @@
         "Ca mô hình sai mức logic hoặc thiếu mạch điều khiển bắt buộc phải bị chặn. Ca thiếu thông số không được gắn nhãn an toàn.",
         "Kiểm thử hết kênh và thiếu dữ liệu tài nguyên. Không tính tổng dòng nếu thiếu tải hoặc giới hạn nguồn."
       ],
-      "evidence": [],
+      "evidence": [
+        "2026-12-16 · resourceIssues có kiểm thử mức logic, thiếu driver, giới hạn ADC/PWM/UART và thiếu dữ liệu. Danh mục V2 chưa có thiết bị ADC/PWM và chưa tính dòng tổng."
+      ],
       "blocker": null
     },
     {
@@ -243,7 +259,7 @@
       "priority": "P1",
       "size": "M",
       "title": "Gợi ý chân có xem trước",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-006",
         "PL-007",
@@ -258,7 +274,9 @@
         "Với mẫu S3 và đủ chỗ, giữ SCK/MOSI và đề xuất RES 16, DC 17. Hủy thì dữ liệu không đổi.",
         "Hết chân trên C3 trả danh sách chưa xử lý, không sinh undefined hoặc tự đẩy thiết bị khác sang chân rủi ro."
       ],
-      "evidence": [],
+      "evidence": [
+        "2026-12-16 · Kiểm thử đề xuất RES 16, DC 17, khóa chân, hết chân C3. Xem trước và áp dụng cho LED nhân bản trên trình duyệt."
+      ],
       "blocker": null
     },
     {
@@ -267,7 +285,7 @@
       "priority": "P0",
       "size": "M",
       "title": "Thêm, nhân bản và xóa module",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-003",
         "PL-004",
@@ -283,7 +301,9 @@
         "Hai LED hiển thị và cấu hình độc lập. Xóa một chiếc giữ nguyên chiếc còn lại, màn hình, nháp và bus có người dùng.",
         "Chuyển S3 sang C3 phải xem trước chân bị mất, cho hủy và để chân chưa hợp lệ chờ gán lại khi đồng ý."
       ],
-      "evidence": [],
+      "evidence": [
+        "2026-12-16 · Thử thêm, nhân bản, xóa LED rồi tải lại. Kiểm thử chuyển S3 sang C3, giữ hai thiết bị cùng loại độc lập."
+      ],
       "blocker": null
     },
     {
@@ -292,7 +312,7 @@
       "priority": "P0",
       "size": "M",
       "title": "Bảng chân và danh sách lỗi tương tác",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-006",
         "PL-007",
@@ -309,7 +329,9 @@
         "Đổi SDA chung cập nhật mọi thành viên bus. Mỗi lỗi có tên module, chân, lý do và hướng sửa bằng tiếng Việt.",
         "Lỗi chặn sinh mã và chạy cấu hình sai. Vẫn lưu được bản nháp để sửa. Cảnh báo đơn thuần không chặn mẫu đang hoạt động."
       ],
-      "evidence": [],
+      "evidence": [
+        "2026-12-16 · ui/pins.mjs và app.mjs · thử sửa GPIO11 bị trùng, chặn xuất, sửa sang GPIO13. Kiểm tra I2C chia sẻ bằng tests/project.mjs."
+      ],
       "blocker": null
     },
     {
@@ -318,7 +340,7 @@
       "priority": "P0",
       "size": "L",
       "title": "Sơ đồ SVG nhiều thiết bị",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-011"
       ],
@@ -332,7 +354,9 @@
         "Đổi GPIO chỉ di chuyển đầu dây liên quan. Bấm vào một dây tô đúng chân, kể cả bus chia sẻ. Bỏ nối không vẽ dây giả.",
         "Ở 390 px và 1366 px vẫn chọn được module, chỉnh chân bằng bàn phím và đọc lỗi bằng chữ. Kéo không đổi mã."
       ],
-      "evidence": [],
+      "evidence": [
+        "2026-12-16 · ui/wiring.mjs · thử kéo LED trên trình duyệt, kiểm tra bố cục 390 và 1366 px. SVG có kiểm thử nhãn và dây GPIO0."
+      ],
       "blocker": null
     },
     {
@@ -341,7 +365,7 @@
       "priority": "P1",
       "size": "M",
       "title": "Hoàn tác và khôi phục thao tác",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-010",
         "PL-011"
@@ -355,7 +379,9 @@
         "Xóa một module rồi hoàn tác phục hồi ID, dây, tham số và tọa độ. Làm lại khớp kết quả ban đầu.",
         "Thay đổi mới sau hoàn tác xóa nhánh làm lại. Không xóa bản nháp khi quay lui hoặc mở dự án khác."
       ],
-      "evidence": [],
+      "evidence": [
+        "2026-12-16 · core/history.mjs · kiểm thử xóa, hoàn tác, làm lại, giữ nháp và cắt nhánh. Hoàn tác địa chỉ I2C qua giao diện."
+      ],
       "blocker": null
     },
     {
@@ -364,7 +390,7 @@
       "priority": "P0",
       "size": "M",
       "title": "Lưu, nhập và xuất dự án JSON",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-003",
         "PL-010",
@@ -380,7 +406,9 @@
         "Xuất rồi nhập giữ nguyên dây, tham số, bố cục, nội dung mã và revision. Trùng ID thì cho tạo bản sao độc lập.",
         "JSON hỏng, loại không hỗ trợ, khóa nguy hiểm và tệp quá giới hạn không làm hỏng dự án đang mở. Tên chứa HTML hiển thị như chữ."
       ],
-      "evidence": [],
+      "evidence": [
+        "2026-12-16 · Thử đối tượng File UTF-8 bằng exportJSON/importFile, JSON lỗi và quá 1 MB, đổi ID bản sao. Vòng chọn lại tệp từ cửa sổ hệ điều hành chưa được xác nhận."
+      ],
       "blocker": null
     },
     {
@@ -389,7 +417,7 @@
       "priority": "P0",
       "size": "L",
       "title": "Ghép mã Arduino theo dự án",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-006",
         "PL-007",
@@ -406,7 +434,9 @@
         "Hai LED có biến riêng, hai OLED cùng bus chỉ khởi tạo Wire một lần. Một ST7789 vẫn dùng đúng SPI_MODE3. Kéo đổi vị trí không đổi mã.",
         "Cấu hình lỗi hoặc module thiếu bộ sinh mã phải hiển thị nguyên nhân. Không được bỏ qua thiết bị mà không báo cho người dùng. Kiểm tra tên trùng và ký tự lạ."
       ],
-      "evidence": [],
+      "evidence": [
+        "2026-12-16 · Kiểm tra mã tách tên LED, hai OLED, hai SPI và ST7789 + 2 OLED. So sánh 8 mẫu gốc. Một lần khởi tạo mỗi bus."
+      ],
       "blocker": null
     },
     {
@@ -415,7 +445,7 @@
       "priority": "P0",
       "size": "M",
       "title": "Xuất Arduino và PlatformIO đồng bộ",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-015"
       ],
@@ -429,7 +459,9 @@
         "So sánh nội dung clipboard và tệp trên S3 và C3. Giữ cấu hình bộ nhớ đúng theo hồ sơ mẫu. Mỗi thư viện chỉ xuất hiện một lần.",
         "Xung đột phiên bản hiển thị hai nguồn phụ thuộc. Khi clipboard bị chặn vẫn tải tệp hoặc chọn văn bản được."
       ],
-      "evidence": [],
+      "evidence": [
+        "2026-12-16 · Kiểm tra sao chép Arduino và PlatformIO trên trình duyệt, mergeLibraries, đối chiếu nội dung ZIP bằng node:test và unzip -t."
+      ],
       "blocker": null
     },
     {
@@ -438,7 +470,7 @@
       "priority": "P0",
       "size": "M",
       "title": "Bảo vệ mã tự viết khi đổi dây",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-003",
         "PL-014",
@@ -454,7 +486,9 @@
         "Sửa một dòng, đổi GPIO rồi trở lại trình soạn thảo vẫn còn dòng đó. Cảnh báo nháp lệch dây, hủy thay thế không mất dữ liệu.",
         "Đưa bản mới vào sau xác nhận và phục hồi được bản sao. Mạch chưa hỗ trợ mô phỏng vẫn sửa và tải mã được, nút chạy giải thích giới hạn."
       ],
-      "evidence": [],
+      "evidence": [
+        "2026-12-16 · Đã sửa nháp, đổi GPIO, so sánh rồi giữ nháp trên trình duyệt. Kiểm thử mã băm và ngoại lệ nháp. Editor nhiều module chặn chạy."
+      ],
       "blocker": null
     },
     {
@@ -463,7 +497,7 @@
       "priority": "P0",
       "size": "M",
       "title": "Nghiệm thu V2.0",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-009",
         "PL-012",
@@ -482,7 +516,9 @@
         "S3 + ST7789 + hai LED + một nút đi hết luồng tạo, sửa lỗi, lưu, mở lại, xuất. C3 + OLED giữ GPIO0 và phát hiện trùng địa chỉ.",
         "Bộ thử cũ vẫn đạt, luồng một màn hình vẫn chạy thử. Ghi rõ các tổ hợp chỉ mới sinh mã, chưa biên dịch hoặc thử bo."
       ],
-      "evidence": [],
+      "evidence": [
+        "2026-12-16 · Ma trận A–F ghi tại QA-V2.md. 42/42 bài Node đạt, thử giao diện ở 390/1366 px và chạy mẫu một màn hình. Các giới hạn kiểm chứng ghi riêng."
+      ],
       "blocker": null
     },
     {

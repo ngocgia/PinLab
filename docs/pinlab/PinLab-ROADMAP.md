@@ -2,11 +2,15 @@
 
 **Bản kế hoạch ngày 15/12/2026** · [Mã nguồn gốc a5d7577](https://github.com/ngocgia/PinLab/tree/a5d75777698bee8fe139a62ea7421e0fb0dd805c) · [Bộ bàn giao trên GitHub](https://github.com/ngocgia/PinLab/tree/main/docs/pinlab)
 
-## Mục tiêu của bản kế tiếp
+## Tiến độ ngày 16/12/2026
+
+V2.0 đã có trong kho. Xem [bằng chứng và giới hạn kiểm thử](QA-V2.md). Việc tiếp theo là **PL-019**, giao thức giữa trình soạn thảo và worker cho mô phỏng nhiều module. Dùng `node docs/pinlab/next.mjs` để kiểm tra trạng thái mới nhất.
+
+## Mục tiêu V2.0 khi lập kế hoạch
 
 Người dùng có thể chọn một ESP32, thêm nhiều module, nhìn dây nối của từng thiết bị, sửa xung đột và xuất **một** chương trình cho toàn mạch. Bản đầu tiên cần chứng minh luồng này với ST7789, hai LED và một nút. Khi người dùng thay chân, PinLab phải giữ nguyên mã họ đã viết.
 
-**Bắt đầu tại PL-001.** Khóa hành vi hiện tại bằng kiểm thử trước khi đổi cấu trúc dự án. Khi nhận lại tài liệu ở một phiên sau, lấy việc đang làm hoặc việc đủ điều kiện từ `tasks.json` qua `next.mjs`, vì trạng thái có thể đã thay đổi.
+**Phương án ban đầu bắt đầu từ PL-001.** Khóa hành vi hiện tại bằng kiểm thử trước khi đổi cấu trúc dự án. Khi nhận lại tài liệu ở một phiên sau, lấy việc đang làm hoặc việc đủ điều kiện từ `tasks.json` qua `next.mjs`, vì trạng thái có thể đã thay đổi.
 
 ### Giao việc cho AI
 
@@ -14,7 +18,7 @@ Người dùng có thể chọn một ESP32, thêm nhiều module, nhìn dây n�
 
 ## PinLab đang có gì
 
-Mốc đối chiếu là `a5d75777698bee8fe139a62ea7421e0fb0dd805c`. Đã chạy `node --test test.mjs` trên Node.js 24.24.0, đạt **12/12** bài hiện có. Con số này đo bản gốc. Những việc PL-001 đến PL-048 bên dưới là kế hoạch phát triển.
+Mốc đối chiếu là `a5d75777698bee8fe139a62ea7421e0fb0dd805c`. Đã chạy `node --test test.mjs` trên Node.js 24.24.0, đạt **12/12** bài hiện có. Con số này đo bản gốc. Tiến độ từng việc nằm trong `tasks.json`.
 
 | Khu vực | Đã có ở mốc đối chiếu | Cần bổ sung |
 |---|---|---|

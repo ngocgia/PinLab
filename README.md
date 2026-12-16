@@ -1,10 +1,12 @@
-# PinLab
+# PinLab V2.0
 
 Công cụ tiếng Việt để cấu hình GPIO và chạy thử mã Arduino cho ESP32-S3 N16R8 và ESP32-C3 Super Mini. Ứng dụng tĩnh, dùng HTML, CSS và JavaScript thuần. Tất cả mã chạy trên trình duyệt. Không cần tài khoản dịch vụ hay khóa API khi chạy cục bộ.
 
+[Mở PinLab](https://pinlab-esp32-vn.ngocgia-82.chatgpt.site) · Chọn **Cấu hình mẫu** để thử ST7789 với hai LED và một nút, hoặc hai OLED chia sẻ I2C trên C3.
+
 ## Kế hoạch phát triển và bàn giao
 
-Để tiếp tục dự án, đọc [hướng dẫn bàn giao](docs/pinlab/HANDOFF.md), [lộ trình từng chức năng](docs/pinlab/PinLab-ROADMAP.md) và [quy ước kỹ thuật](docs/pinlab/CONTRACTS.md). Các phiên bản trong lộ trình là kế hoạch đề xuất. Xem việc tiếp theo bằng Node.js từ thư mục gốc.
+Để tiếp tục dự án, đọc [hướng dẫn bàn giao](docs/pinlab/HANDOFF.md), [lộ trình từng chức năng](docs/pinlab/PinLab-ROADMAP.md) và [quy ước kỹ thuật](docs/pinlab/CONTRACTS.md). V2 đã triển khai các việc PL-001 đến PL-018. V3 trở đi là kế hoạch đề xuất. Xem việc tiếp theo bằng Node.js từ thư mục gốc.
 
 ```sh
 node docs/pinlab/next.mjs
@@ -30,11 +32,13 @@ Mở [trang nối dây](http://127.0.0.1:8000/) hoặc [trình soạn thảo](ht
 
 ## Cách sử dụng
 
-1. Chọn bo mạch, màn hình và GPIO. Xem cảnh báo, kiểm tra nhãn chân thực tế trong **Vị trí chân** và xem nguồn kỹ thuật trong **Tài liệu**.
-2. Bấm **Viết & chạy**. Sửa `PinLab.ino` hoặc chọn một ví dụ như bóng nảy, màu TFT, ảnh RGB565, GPIO và Serial, bộ đếm OLED.
-3. Bấm **Chạy thử** hoặc Ctrl + Enter. Theo dõi màn hình và Serial Monitor. Bấm vào thông báo lỗi để chọn dòng liên quan. Bấm **Dừng** hoặc Esc để ngắt chương trình.
-4. Bản nháp nằm trong bộ nhớ trình duyệt theo cấu hình. Chuyển về đúng cấu hình để mở lại bản nháp. Tải bản đã sửa từ trình soạn thảo. Nút **Xuất mã** ở trang nối dây luôn sinh mã mới từ sơ đồ.
-5. Với PlatformIO, đặt mã đã sửa vào `src/main.cpp` và đặt `platformio.ini` ở thư mục gốc dự án. Thêm thư viện vào cấu hình nếu tự thay đổi các phụ thuộc. Với Arduino IDE, dùng tệp `.ino` và cài các thư viện tương ứng.
+1. Chọn bo mạch và loại module đầu tiên. Dùng **Thêm module** để thêm thiết bị. Danh mục V2 có ST7789, SSD1306, quét I2C, LED có điện trở hạn dòng và nút nhấn thường hở. Giới hạn hiện tại là 16 module, một bus SPI và một bus I2C.
+2. Chọn module trên sơ đồ hoặc thanh tên. Đổi GPIO, địa chỉ, chế độ SPI. Khóa chân cần giữ khi sử dụng **Gợi ý chân**. Bấm vào tên lỗi để đến vị trí cần sửa. Chỉ áp dụng sau khi kiểm tra gợi ý. Phân biệt chân theo từng phiên bản trong **Vị trí chân** và **Tài liệu**.
+3. Dùng nút **⋯** cạnh danh sách loại module để đặt tên, nhân bản hoặc xóa. Trên sơ đồ nhiều module, kéo từng khối hoặc dùng phím mũi tên khi khối đang có tiêu điểm. **Xếp gọn** căn lại vị trí. Ctrl+Z và Ctrl+Shift+Z hoàn tác và làm lại thay đổi nối dây.
+4. Bấm vào tên dự án phía trên để đổi tên, mở bản cũ, lưu bản sao hoặc chuyển máy bằng JSON. V2 tự lưu theo ID dự án trên trình duyệt này. Nhập JSON tạo bản sao, giữ nguyên dự án cũ. Chỉ chia sẻ tệp sau khi xem lại mã nháp. Bản nháp V1 vẫn nằm dưới khóa cũ và có thể mở từ mục **Bản nháp trước V2**.
+5. Dùng **Viết & chạy** cho một màn hình hoặc chế độ quét I2C. Ctrl+Enter chạy thử, Esc dừng. Với nhiều module hoặc chỉ LED, nút nhấn, dùng **Viết mã** để chỉnh sửa và tải về. Khi mã nháp lệch sơ đồ, có thể so sánh, giữ nháp hoặc lưu bản sao trước khi thay thế.
+6. **Xuất mã** cho phép chọn mã từ sơ đồ hoặc bản nháp. Sao chép Arduino, platformio.ini, hoặc tải ZIP gồm `Arduino/PinLab/PinLab.ino`, `PlatformIO/src/main.cpp` và `PlatformIO/platformio.ini`. Mở đúng thư mục PlatformIO nếu dùng VS Code. Thư viện bổ sung do người dùng tự thêm vào mã nháp cần được khai báo thủ công.
+7. Đường SCL/SDA của ST7789 là SCK/MOSI. Chỉ dùng chung SPI nếu mỗi thiết bị có chân CS điều khiển riêng. Đối với I2C, đổi dây bus tác động đến mọi thành viên, mỗi OLED cần địa chỉ thực khác nhau. Không tự đổi địa chỉ trên module bằng cách đổi giá trị trong PinLab.
 
 ## Phạm vi mô phỏng
 
@@ -54,14 +58,20 @@ Dùng Node.js 22 trở lên, không cần cài thêm gói.
 
 ```sh
 node --test test.mjs
+node docs/pinlab/next.mjs --check
 ```
 
 ## Mã nguồn
 
 | Tệp trong dist | Chức năng |
 | --- | --- |
-| index.html, style.css, app.mjs | Giao diện và thao tác nối dây |
-| model.mjs, guide.mjs | Dữ liệu bo, kiểm tra GPIO, sinh mã và nguồn tham khảo |
+| app.mjs, index.html, style.css, workspace.css | Kết nối các thao tác, trạng thái và bố cục |
+| core/boards.mjs, core/catalog.mjs | Hồ sơ bo, chân, loại thiết bị và nguồn kỹ thuật |
+| core/project.mjs, core/storage.mjs, core/history.mjs | Dữ liệu dự án V2, chuyển V1, lưu nháp và hoàn tác |
+| core/validate.mjs | Tài nguyên, chẩn đoán và gợi ý |
+| core/generate.mjs, core/archive.mjs | Sinh mã và đóng gói ZIP |
+| ui/ | Sơ đồ, bảng chân, dự án, xuất mã và kết nối trình soạn thảo |
+| model.mjs, guide.mjs | API tương thích và mẫu mã một màn hình, hướng dẫn |
 | diagram.mjs, pattern.mjs | Sơ đồ SVG và ảnh thử RGB565 |
 | studio.mjs, studio.css | Trình soạn thảo và các ví dụ |
 | language.mjs, runtime.mjs, worker.mjs | Phân tích cú pháp và thông dịch trong worker |

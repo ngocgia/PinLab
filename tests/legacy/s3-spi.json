@@ -1,0 +1,64 @@
+{
+  "cfg": {
+    "board": "s3",
+    "screen": "spi",
+    "pins": {
+      "GND": "GND",
+      "VCC": "3V3",
+      "SCL": 42,
+      "SDA": 41,
+      "RES": 44,
+      "DC": 43,
+      "BLK": "omit",
+      "CS": "omit"
+    },
+    "mode": 3,
+    "driver": "wire",
+    "address": "0x3C",
+    "polarity": "HIGH"
+  },
+  "wires": [
+    [
+      "GND",
+      "GND"
+    ],
+    [
+      "VCC",
+      "3V3"
+    ],
+    [
+      "SCL",
+      42
+    ],
+    [
+      "SDA",
+      41
+    ],
+    [
+      "RES",
+      44
+    ],
+    [
+      "DC",
+      43
+    ]
+  ],
+  "issues": [
+    {
+      "level": "warn",
+      "type": "uart",
+      "keys": [
+        "RES",
+        "DC"
+      ],
+      "title": "GPIO 43 và GPIO 44 dùng chung UART0",
+      "message": "Dùng chung với cầu USB–UART. Đổi chân để tránh tranh chấp tín hiệu khi nạp hoặc ghi log.",
+      "nums": [
+        43,
+        44
+      ]
+    }
+  ],
+  "sketch": "// ESP32-S3 N16R8 | ST7789 SPI · 240×240\n// Lưu ý: GPIO 43 và GPIO 44 dùng chung UART0. Dùng chung với cầu USB–UART. Đổi chân để tránh tranh chấp tín hiệu khi nạp hoặc ghi log.\n#include <Arduino.h>\n#include <SPI.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_ST7789.h>\n\nconstexpr int TFT_SCK  = 42;  // SCL trên màn SPI\nconstexpr int TFT_MOSI = 41;  // SDA trên màn SPI\nconstexpr int TFT_RST  = 44;\nconstexpr int TFT_DC   = 43;\nconstexpr int TFT_CS   = -1;  // Mô-đun không đưa CS ra chân\n// Chưa gán BLK. Kiểm tra mạch đèn nền của mô-đun.\n\nAdafruit_ST7789 tft(&SPI, TFT_CS, TFT_DC, TFT_RST);\n\nvoid setup() {\n  SPI.begin(TFT_SCK, -1, TFT_MOSI, TFT_CS);\n  tft.init(240, 240, SPI_MODE3);\n  tft.setRotation(0);\n  tft.fillScreen(ST77XX_BLACK);\n  tft.setTextColor(ST77XX_CYAN);\n  tft.setTextSize(3);\n  tft.setCursor(66, 107);\n  tft.print(\"PinLab\");\n}\n\nvoid loop() {}\n",
+  "ini": "[env:esp32s3-n16r8]\nplatform = espressif32\nframework = arduino\nboard = esp32-s3-devkitc-1\nmonitor_speed = 115200\n\n; ESP32-S3-WROOM-1-N16R8\nboard_upload.flash_size = 16MB\nboard_build.flash_mode = qio\nboard_build.arduino.memory_type = qio_opi\nboard_build.partitions = default_16MB.csv\nbuild_flags =\n    -DBOARD_HAS_PSRAM\n\nlib_deps =\n    adafruit/Adafruit GFX Library\n    adafruit/Adafruit BusIO\n    adafruit/Adafruit ST7735 and ST7789 Library\n"
+}

@@ -1,0 +1,37 @@
+{
+  "cfg": {
+    "board": "s3",
+    "screen": "i2c",
+    "pins": {
+      "GND": "GND",
+      "VCC": "3V3",
+      "SCL": 9,
+      "SDA": 8
+    },
+    "mode": 3,
+    "driver": "oled32",
+    "address": "0x3C",
+    "polarity": "HIGH"
+  },
+  "wires": [
+    [
+      "GND",
+      "GND"
+    ],
+    [
+      "VCC",
+      "3V3"
+    ],
+    [
+      "SCL",
+      9
+    ],
+    [
+      "SDA",
+      8
+    ]
+  ],
+  "issues": [],
+  "sketch": "// ESP32-S3 N16R8 | Màn hình I2C · 4 chân\n#include <Arduino.h>\n#include <Wire.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_SSD1306.h>\n\nconstexpr int PIN_SDA = 8;\nconstexpr int PIN_SCL = 9;\nconstexpr uint8_t OLED_ADDR = 0x3C;\nAdafruit_SSD1306 oled(128, 32, &Wire, -1, 100000UL, 100000UL);\n\nvoid setup() {\n  Serial.begin(115200);\n  delay(1000);\n  if (!Wire.begin(PIN_SDA, PIN_SCL, 100000)) {\n    Serial.println(\"Loi khoi tao I2C\");\n    return;\n  }\n  Wire.beginTransmission(OLED_ADDR);\n  if (Wire.endTransmission() != 0) {\n    Serial.println(\"Kiem tra dia chi I2C va day noi\");\n    return;\n  }\n  // Wire đã dùng chân tùy chọn, không khởi tạo lại bus.\n  if (!oled.begin(SSD1306_SWITCHCAPVCC, OLED_ADDR, false, false)) {\n    Serial.println(\"Loi khoi tao SSD1306\");\n    return;\n  }\n  oled.clearDisplay();\n  oled.setTextColor(SSD1306_WHITE);\n  oled.setTextSize(2);\n  oled.setCursor(28, 8);\n  oled.print(\"PinLab\");\n  oled.display();\n}\n\nvoid loop() {}\n",
+  "ini": "[env:esp32s3-n16r8]\nplatform = espressif32\nframework = arduino\nboard = esp32-s3-devkitc-1\nmonitor_speed = 115200\n\n; ESP32-S3-WROOM-1-N16R8\nboard_upload.flash_size = 16MB\nboard_build.flash_mode = qio\nboard_build.arduino.memory_type = qio_opi\nboard_build.partitions = default_16MB.csv\nbuild_flags =\n    -DBOARD_HAS_PSRAM\n\nlib_deps =\n    adafruit/Adafruit GFX Library\n    adafruit/Adafruit BusIO\n    adafruit/Adafruit SSD1306\n"
+}

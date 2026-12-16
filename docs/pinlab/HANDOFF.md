@@ -1,6 +1,6 @@
 # Bắt đầu tại đây · Bàn giao PinLab cho AI và lập trình viên
 
-**Mục tiêu gần nhất**　Một bo có nhiều module. Bắt đầu với màn hình, hai LED và một nút. Giữ nguyên đường chạy của ứng dụng hiện tại trong khi chuyển đổi.
+**Mục tiêu gần nhất**　V2.0 đã hỗ trợ ghép nhiều thiết bị. Tiếp theo là PL-019 của V3. Đọc [hồ sơ V2](QA-V2.md) và [bản đồ mã nguồn hiện tại](../../README.md) trước khi sửa. Thông tin ở mục 2 và 4 dưới đây mô tả mốc lịch sử V1.
 
 | Cần biết | Mở tệp |
 |---|---|
@@ -48,21 +48,11 @@ Mở [trang nối dây](http://127.0.0.1:8000/) và [trình soạn thảo](http:
 - **Việc kế tiếp lúc lập kế hoạch**　PL-001. Chưa có thay đổi nào của V2–V6 trong bản bàn giao này. Trạng thái hiện hành luôn xem trong `tasks.json`.
 - **Phạm vi công khai**　Kho GitHub dùng để lưu mã và tài liệu. Việc đưa tài liệu lên kho độc lập với triển khai trang web. Không đưa khóa, nháp thật, nhật ký cổng thật hay thông tin truy cập riêng vào kho.
 
-## 3. Đề bài có thể sao chép cho AI đầu tiên
+## 3. Giao việc tiếp theo
 
-> Hãy thực hiện riêng PL-001 trong kho ngocgia/PinLab. Đọc docs/pinlab/HANDOFF.md, CONTRACTS.md và mục PL-001 của tasks.json. Xem git status và chạy node --test test.mjs trước khi sửa. Tạo phép thử hồi quy cho hai bo nhân bốn chế độ bằng dữ liệu cố định đã đối chiếu. Giữ các bài hiện có, chạy bài mới bằng cùng lệnh, không chỉnh logic trong dist/. Chứng minh một kỳ vọng sai làm bài thử thất bại rồi phục hồi. Cập nhật tasks.json và ghi kết quả vào HANDOFF.md, chạy node docs/pinlab/next.mjs --check và node docs/pinlab/next.mjs. Báo tệp thay đổi, số test thật, điểm chưa thử và việc tiếp theo. Dừng trước PL-002.
+> Mở nhánh main của ngocgia/PinLab. Đọc docs/pinlab/HANDOFF.md, CONTRACTS.md và QA-V2.md. Chạy node --test test.mjs và node docs/pinlab/next.mjs. Nếu PL-019 còn là việc tiếp theo, thực hiện giao thức start, input, stop, runId và seq cho worker. Viết kiểm thử chặn sự kiện cũ và xác nhận input không chạy lại setup. Duy trì giới hạn thời gian, dung lượng hàng đợi, cách dừng và các ví dụ một màn. Chưa bật mô phỏng nhiều thiết bị trước khi có khả năng tương ứng. Cập nhật tasks.json và nhật ký kèm kết quả thực tế.
 
-**Phạm vi chính xác của PL-001**
-
-| Bo | SPI | I2C quét | I2C OLED 32 | I2C OLED 64 |
-|---|---|---|---|---|
-| `s3` | `preset('s3','spi')` | `preset('s3','i2c')` với `wire` | `driver='oled32'` | `driver='oled64'` |
-| `c3` | `preset('c3','spi')` | `preset('c3','i2c')` với `wire` | `driver='oled32'` | `driver='oled64'` |
-
-1. Với mỗi tổ hợp, lưu dữ liệu kỳ vọng riêng của `preset` sau khi chọn driver, `activeWires`, chẩn đoán `check`, `sketch` và `ini`. Dùng revision `unknown` làm chuẩn. Thử thêm `v10` và `v11` ở phần chân RGB. Tách trường hợp màn I2C chưa xác định khỏi OLED thật.
-2. So sánh đầu ra ổn định và các giá trị quan trọng. Không tính lại giá trị kỳ vọng bằng chính hàm đang kiểm tra trong mỗi lần chạy. Không lấy nguyên mã nháp từ người dùng để làm mẫu.
-3. Kiểm tra khóa cũ theo [legacy-s3.json](fixtures/legacy-s3.json). Vì khóa nằm trong `enterStudio`, nếu chưa có kiểm thử trình duyệt thì ghi rõ phần nào chỉ được đối chiếu theo mã nguồn. Thử lưu và mở lại thật khi thực hiện PL-003.
-4. Giữ `test.mjs` là điểm chạy. Nếu tách bài mới ra tệp khác, import từ điểm này hoặc cập nhật rõ lệnh kiểm thử. Lần chạy cuối phải không lỗi, `git diff -- dist` không phát sinh thay đổi từ PL-001.
+**Điểm nối sau refactor**　`dist/app.mjs` giữ dự án đang chọn. Dữ liệu điện và kiểm tra nằm trong `dist/core/`. Từ `dist/ui/editor.mjs` sang `dist/studio.mjs` đã truyền project, generated, canRun và hàm lưu nháp. `dist/worker.mjs` và `dist/runtime.mjs` vẫn dùng hợp đồng một cấu hình của V1. Khi đổi giao thức, cập nhật cả bên gửi lẫn bên nhận. Giữ `dist/model.mjs` làm lớp tương thích với các ví dụ cũ.
 
 ## 4. Bản đồ mã nguồn ở mốc đối chiếu
 
@@ -114,4 +104,9 @@ Thêm một bản ghi bên dưới, dùng ngày thực hiện và kết quả th
 
 ## Nhật ký triển khai
 
-Chưa bắt đầu việc phát triển nào trong danh sách mới tại thời điểm tạo tài liệu. Thêm bản ghi mới ngay dưới dòng này.
+### 2026-12-16 · PL-001 đến PL-018 · done
+
+- Hoàn thành refactor và V2.0 trên nền GitHub `ce9630b`. Có 8 mẫu đối chiếu cố định và bộ thử dự án nhiều module.
+- Đạt 42/42 bài bằng `node --test test.mjs`. Xem kết quả trình duyệt và giới hạn còn lại ở [QA-V2.md](QA-V2.md).
+- Tệp dữ liệu gốc vẫn giữ nguyên khóa cũ. Nếu cần dùng lại bản V1, tải JSON và nháp trước, sau đó chạy bản gốc trên bản sao kho. Bản V1 không mở được JSON V2.
+- Bắt đầu V3 với PL-019. Các nhánh tùy chọn giữ trạng thái proposed.

@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c1015">
-<meta name="description" content="Công cụ tiếng Việt để kiểm tra GPIO, nối màn hình SPI hoặc I2C và tạo mã Arduino, PlatformIO cho ESP32.">
+<meta name="description" content="Công cụ tiếng Việt để kiểm tra GPIO, nối nhiều module SPI, I2C, LED và nút nhấn và tạo mã Arduino, PlatformIO cho ESP32.">
 <link rel="icon" href="mark.svg"><link rel="preload" href="Inter.woff2" as="font" type="font/woff2" crossorigin>
 <title>PinLab · Cấu hình chân ESP32</title>
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="workspace.css">
 <script type="module" src="app.mjs"></script>
 </head>
 <body>
 <header class="mast">
   <div class="bar">
     <div class="brand"><img src="mark.svg" height="36" width="36" alt="">Pin<span>Lab</span></div>
-    <h1>Cấu hình chân ESP32</h1>
+    <h1>Thiết kế mạch ESP32</h1>
     <nav>
       <button id="docs" class="subtle" title="Tài liệu kỹ thuật" aria-label="Tài liệu kỹ thuật"><i data-i="book"></i><span>Tài liệu</span></button>
       <button id="presets" title="Cấu hình mẫu" aria-label="Cấu hình mẫu"><i data-i="layers"></i><span>Cấu hình mẫu</span></button>
@@ -24,11 +24,21 @@
   </div>
 </header>
 <main id="configPage">
+  <div class="projectBar">
+    <button id="projects" title="Lưu, mở và nhập dự án"><i data-i="folder"></i><span id="projectName"></span><i data-i="down"></i></button>
+    <span id="saved" role="status"></span>
+    <button id="undo" class="square" title="Hoàn tác nối dây" aria-label="Hoàn tác"><i data-i="undo"></i></button>
+    <button id="redo" class="square" title="Làm lại nối dây" aria-label="Làm lại"><i data-i="redo"></i></button>
+    <button id="add" class="add"><i data-i="plus"></i>Thêm module</button>
+  </div>
   <section class="panel settings" aria-label="Thiết lập thiết bị">
-    <div class="heading"><h2><i data-i="sliders"></i>Cấu hình</h2><button id="reset" class="subtle" title="Đặt lại bộ chân của hai thiết bị đang chọn"><i data-i="reset"></i>Đặt lại</button></div>
+    <div class="heading"><h2><i data-i="sliders"></i>Cấu hình</h2><button id="reset" class="subtle" title="Đặt lại chân của module đang chọn"><i data-i="reset"></i>Đặt lại</button></div>
     <div class="fields">
       <label>Bo mạch<span class="select device"><i data-i="chip"></i><select id="board" aria-label="Bo mạch"><option value="s3">ESP32-S3 N16R8</option><option value="c3">ESP32-C3 Super Mini</option></select></span></label>
-      <label>Màn hình<span class="select device"><i data-i="display"></i><select id="screen" aria-label="Màn hình"><option value="spi">ST7789 SPI · 240×240</option><option value="i2c">Màn hình I2C · 4 chân</option></select></span></label>
+      <div class="moduleField"><label for="screen" id="moduleLabel">Module</label><div class="modulePick">
+        <span class="select device"><i data-i="display"></i><select id="screen" aria-label="Module đang chọn"></select></span>
+        <button id="editModule" title="Đổi tên, nhân bản hoặc xóa module" aria-label="Tùy chọn module"><i data-i="more"></i></button>
+      </div></div>
     </div>
     <div class="map">
       <div class="heading"><h2><i data-i="connector"></i>Gán chân GPIO</h2><span class="select mode"><select id="mode" aria-label="Chế độ SPI"><option value="3">SPI_MODE3</option><option value="0">SPI_MODE0</option></select></span><span id="i2ctag" hidden>I2C</span></div>
@@ -52,6 +62,7 @@
           <button id="expand" title="Mở rộng sơ đồ" aria-label="Mở rộng sơ đồ"><i data-i="expand"></i></button>
         </div>
       </div>
+      <div id="modules" hidden></div>
       <div id="stage">
         <div id="artboard"></div>
         <div class="canvasFoot">

@@ -1,6 +1,6 @@
 # Giao ước kỹ thuật và cách kiểm thử PinLab
 
-**Trạng thái**　Đề xuất cho PL-002 trở đi. Các tệp mẫu mô tả dữ liệu mục tiêu và kết quả mong đợi. Bản gốc `a5d7577` chỉ hiểu cấu hình một màn hình. Chưa có bộ đọc ProjectV2 trong ứng dụng.
+**Trạng thái**　ProjectV2 đã được triển khai ngày 16/12/2026. Đối chiếu định dạng thực với `dist/core/project.mjs`. Các mục worker và build vẫn là đề xuất. Các tệp mẫu mô tả dữ liệu mục tiêu và kết quả mong đợi. Bản gốc `a5d7577` chỉ hiểu cấu hình một màn hình. Chưa có bộ đọc ProjectV2 trong ứng dụng.
 
 ## 1. Một nguồn dữ liệu dùng chung
 
@@ -68,7 +68,7 @@ Khi nguồn mâu thuẫn, hiển thị rõ hồ sơ tham chiếu và phần chư
 
 ## 3. Kiểm tra toàn dự án
 
-Giao diện hàm đề xuất để các phần có thể được triển khai độc lập.
+Tên hàm ban đầu dưới đây là đề xuất. V2 dùng `fromLegacy`, `validate`, `suggestPins` và `generate`. Mỗi lỗi trả về `level` và mảng đích `{id,key}`. `locked` trên dự án lưu ID tín hiệu được khóa khi gợi ý. `name` là tên hiển thị tùy chọn.
 
 ```js
 migrateLegacy(cfg, revision, draft, createId) // ProjectV2
