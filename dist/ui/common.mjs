@@ -1,3 +1,4 @@
+import {extensions} from '../modules/index.mjs'
 import {icon} from '../icons.mjs'
 export const $=id=>globalThis.document?.getElementById(id)
 export const all=q=>[...document.querySelectorAll(q)]
@@ -29,7 +30,7 @@ export function download(name,file,type='text/plain;charset=utf-8'){
   document.body.append(a);a.click();a.remove()
   setTimeout(()=>URL.revokeObjectURL(a.href),10000)
 }
-export const glyph = type=>({dht22:'thermometer',buzzer:'speaker',led:'led',button:'button','i2c-scan':'connector'})[type]||'display'
+export const glyph = type=>extensions[type]?.icon||({dht22:'thermometer',buzzer:'speaker',led:'led',button:'button','i2c-scan':'connector'})[type]||'display'
 export function confirmChange(title,html,action,label='Áp dụng'){
   popup(title,'info',html+'<div class="buttons"><button id="cancel">Hủy</button><button id="apply" class="primary">'+esc(label)+'</button></div>')
   $('cancel').onclick=()=>modal.close()

@@ -1,3 +1,4 @@
+import {isSimulatable} from './core/catalog.mjs'
 import {parse,problem,types} from './language.mjs'
 import {fromLegacy} from './core/project.mjs'
 import {validate} from './core/validate.mjs'
@@ -66,6 +67,7 @@ export function* simulate(text,cfg,send,now=()=>0,address=Number(cfg.address),re
 export function* simulateProject(text,project,send,now=()=>0,inputs=defaultInputs(project)){
   const error=validate(project).find(i=>i.level==='error')
   if(error)problem(0,error.title+' · '+error.message)
+  if(!isSimulatable(project))problem(0,'Mạch có module chỉ hỗ trợ cấu hình và sinh mã.')
   const {globals,funcs}=parse(text)
   const root=new Scope(),statics=new Map()
   for(const [id,value] of Object.entries(constants))if(value!==undefined)root.add(id,{value,lock:true})

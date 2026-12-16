@@ -1,6 +1,6 @@
 # Giao ước kỹ thuật và cách kiểm thử PinLab
 
-**Trạng thái**　Ngày 16/12/2026, V3 đọc ProjectV2 và chạy nhiều thiết bị qua worker. Định dạng hiện hành nằm ở `dist/core/project.mjs` và `dist/sim/protocol.mjs`. Các tệp fixtures là ví dụ thiết kế. Biên dịch firmware là đề xuất V4.
+**Trạng thái**　Ngày 16/12/2026, [V3.1](QA-V3.1.md) có hồ sơ trong [dist/modules/](../../dist/modules/). Khi thêm loại mới, dùng [quy ước hiện hành](ADD-MODULE.md). Các ví dụ thiết kế cũ bên dưới cần đối chiếu với mã. V3 đọc ProjectV2 và chạy nhiều thiết bị qua worker. Định dạng hiện hành nằm ở `dist/core/project.mjs` và `dist/sim/protocol.mjs`. Các tệp fixtures là ví dụ thiết kế. Biên dịch firmware là đề xuất V4.
 
 ## 1. Một nguồn dữ liệu dùng chung
 
@@ -10,7 +10,7 @@
 |---|---|---|
 | `schemaVersion`, `projectId` | Phiên bản số 2. ID ổn định suốt vòng đời dự án, bản sao có ID mới | Chưa hỗ trợ phiên bản thì dừng nhập và giữ nguyên bản gốc |
 | `board` | `id` là `s3` hoặc `c3`. `revision` của S3 là `unknown`, `v10` hoặc `v11`. C3 dùng `unknown` với hồ sơ tham chiếu V1601 | Không lấy chân của bo gần giống để lấp chỗ trống |
-| `buses[]` | Mỗi bus có `id`, `kind` và `lines`. I2C có SDA/SCL. SPI có SCK/MOSI và MISO nếu cần. Tên bus trong ví dụ là ID phần mềm | Lỗi nếu thiếu đường cần thiết, đường trùng GPIO hoặc ID trùng |
+| `buses[]` | Mỗi bus có `id`, `kind` và `lines`. I2C có SDA/SCL. SPI có SCK/MOSI và thêm MISO khi có thiết bị đọc. I2S có BCLK/WS chung. Mỗi loại một bus. Tên bus trong ví dụ là ID phần mềm | Lỗi nếu thiếu đường cần thiết, đường trùng GPIO hoặc ID trùng |
 | `modules[]` | Mỗi thiết bị có `id`, `type`, `version`, `busId` hoặc null, `params`, `pins` và `position`. Tên hiển thị tùy chọn, không phải ID | ID duy nhất, kiểu có trong danh mục, phiên bản phù hợp, tham chiếu bus tồn tại và đúng loại |
 | `params` | Theo loại module. Địa chỉ lưu số nguyên, độ phân giải và mode theo danh mục. Kiểm tra giới hạn ngay cả khi tham số đến từ JSON | Báo chính xác đường dẫn đến giá trị sai |
 | `pins` | Chỉ nguồn và chân riêng. Số nguyên GPIO kể cả 0. `3V3` và `GND` cho nguồn. `omit` bỏ dây, `gnd` kéo CS xuống mass, `logic` giữ BLK ở 3V3 nếu hồ sơ cho phép, `none` chưa gán | Chỉ cho phép những giá trị phù hợp với vai trò từng chân. `none` được giữ trong nháp và chặn xuất nếu bắt buộc |

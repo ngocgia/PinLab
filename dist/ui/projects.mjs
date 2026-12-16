@@ -1,4 +1,4 @@
-import {thermometer,dualOled,buttonDemo} from '../core/examples.mjs'
+import {thermometer,dualOled,buttonDemo,fieldKit,audioKit,radioKit,kit} from '../core/examples.mjs'
 import {$,all,esc,glyph,modal,popup,confirmChange,download,notify} from './common.mjs'
 import {icon} from '../icons.mjs'
 import {boards,preset} from '../core/boards.mjs'
@@ -10,7 +10,7 @@ import {validate} from '../core/validate.mjs'
 import {layout} from './wiring.mjs'
 
 const fail=error=>{modal.close();notify(error.message||'Không thể mở dự án')}
-const choice=(attr,ico,title,detail)=>`<button class="choice" ${attr}>${icon(ico,22)}<span>${esc(title)}<small>${esc(detail)}</small></span></button>`
+const choice=(attr,ico,title,detail,badge='')=>`<button class="choice" ${attr}>${icon(ico,22)}<span>${esc(title)}<small>${esc(detail)}</small></span>${badge}</button>`
 
 export function projectMenu(p,store,start,commit){
   let list=[],old=[]
@@ -53,6 +53,10 @@ export function projectMenu(p,store,start,commit){
 }
 export function presets(start){
   const rows=[
+    ['GPS + microSD + RTC','S3 · UART1, SPI và I2C · Xuất mã',()=>fieldKit()],
+    ['Micro và loa I2S','S3 · INMP441 và MAX98357A · Xuất mã',()=>audioKit()],
+    ['Wi-Fi + BLE','C3 · Kết nối tích hợp · Xuất mã',()=>radioKit()],
+    ['Servo và động cơ bước','S3 · SG90 và A4988 · Xuất mã',()=>kit('s3','Động cơ',['sg90','a4988'])],
     ['Nhiệt kế DHT22 · S3','ST7789 · Còi và nút tắt tiếng · Ngưỡng 30 °C',()=>thermometer()],
     ['Nhiệt kế DHT22 · C3','OLED SSD1306 · Còi và nút tắt tiếng',()=>thermometer('c3')],
     ['ST7789 + 2 LED + nút nhấn','S3 · Nhấn nút để bật hai LED',()=>buttonDemo()],
@@ -64,7 +68,7 @@ export function presets(start){
     ['ESP32-C3 · Quét I2C','SDA 0 · SCL 1','c3','i2c']
   ]
   popup('Cấu hình mẫu','layers','<p>Mở thành dự án mới. Kiểm tra nhãn chân, nguồn và địa chỉ trên module thật trước khi nối.</p><div class="choices">'+
-    rows.map(([t,d],i)=>choice('data-preset="'+i+'"',i<2?'thermometer':i<4?'layers':'display',t,d)).join('')+'</div>')
+    rows.map(([t,d],i)=>choice('data-preset="'+i+'"',['gps','mic','wifi','motor','thermometer','thermometer','layers','layers'][i]||'display',t,d)).join('')+'</div>')
   all('[data-preset]').forEach(button=>button.onclick=()=>{
     const i=+button.dataset.preset,[title,,board,screen]=rows[i]
     const next=typeof board==='function'?board():fromLegacy(preset(board,screen))
@@ -73,19 +77,30 @@ export function presets(start){
     modal.close();start(next)
   })
 }
-export function modulePicker(p,commit){
-  if(p.modules.length>=MAX_MODULES)return notify('Đã đạt giới hạn '+MAX_MODULES+' module.')
-  popup('Thêm module','plus',`<input id="search" placeholder="Tìm tên hoặc giao tiếp…" aria-label="Tìm module">
+export function modulePicker(p,commit,start){
+  const full=p.modules.length>=MAX_MODULES
+  popup('Thêm module','plus',`<div class="pickerTop">
+    <input id="search" placeholder="Tìm thiết bị hoặc giao tiếp" aria-label="Tìm module">
+    <span class="select"><select id="addMode" aria-label="Đích thêm module"><option value="add" ${full?'disabled':''}>Thêm vào mạch</option><option value="new" ${full?'selected':''}>Tạo mạch mới</option></select></span>
+    </div>
+    <p class="note">Chọn thiết bị cho ${boards[p.board.id].name}. Nhãn “Xuất mã” cho biết thiết bị chưa có mô phỏng.</p>
     <div class="choices">${Object.entries(catalog).map(([type,d])=>
-      choice('data-type="'+type+'"',glyph(type),d.title,d.subtitle)).join('')}</div><p id="noResult" hidden>Chưa hỗ trợ loại module này.</p>
-    <p class="note">Các chân mới là gợi ý. Kiểm tra trước khi nối. Chọn Viết & chạy để điều khiển các module ảo.</p>`)
+      choice('data-type="'+type+'"',glyph(type),d.title,d.subtitle,'<em class="'+(d.simulation?'sim':'firmware')+'">'+(d.simulation?'Mô phỏng':'Xuất mã')+'</em>')).join('')}</div>
+    <p id="noResult" hidden>Chưa hỗ trợ loại module này.</p>`,'pickerModal')
+  const simplify=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[Đđ]/g,'d').toLowerCase().replace(/[^a-z0-9]/g,'')
   $('search').oninput=e=>{
-    const query=e.target.value.trim().toLocaleLowerCase()
-    for(const b of all('[data-type]'))b.hidden=!b.textContent.toLocaleLowerCase().includes(query)
+    const query=simplify(e.target.value)
+    for(const b of all('[data-type]'))b.hidden=!simplify(b.dataset.type+b.textContent).includes(query)
     $('noResult').hidden=all('[data-type]').some(b=>!b.hidden)
   }
   all('[data-type]').forEach(b=>b.onclick=()=>{
-    const next=structuredClone(p),m=addModule(next,b.dataset.type)
+    const type=b.dataset.type
+    if($('addMode').value==='new'){
+      const next=kit(p.board.id,catalog[type].title,[type])
+      next.board.revision=p.board.revision
+      layout(next);modal.close();start(next);return
+    }
+    const next=structuredClone(p),m=addModule(next,type)
     layout(next)
     modal.close();commit(next,m.id)
   })

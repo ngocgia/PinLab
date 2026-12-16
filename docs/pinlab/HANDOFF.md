@@ -1,6 +1,6 @@
 # Bắt đầu tại đây · Bàn giao PinLab cho AI và lập trình viên
 
-**Hiện trạng**　V3.0 đã hoàn thành PL-001 đến PL-024. Đọc [kiểm thử V3](QA-V3.md) và [bản đồ mã nguồn](../../README.md). Mục 2 và 4 dưới đây ghi mốc lịch sử V1. Đề xuất tiếp theo là PL-025 nghiên cứu biên dịch cục bộ.
+**Hiện trạng**　V3.1 đã cấu hình và sinh mã cho 7 nhóm mở rộng. Xem [QA-V3.1](QA-V3.1.md), [hướng dẫn thêm module](ADD-MODULE.md) và [kiểm thử mô phỏng V3](QA-V3.md). Mục 2 và 4 ghi mốc lịch sử V1.
 
 | Cần biết | Mở tệp |
 |---|---|
@@ -50,7 +50,7 @@ Mở [trang nối dây](http://127.0.0.1:8000/) và [trình soạn thảo](http:
 
 ## 3. Giao việc tiếp theo
 
-> Mở nhánh main của ngocgia/PinLab. Đọc docs/pinlab/HANDOFF.md, CONTRACTS.md và QA-V3.md. Chạy node --test test.mjs, node docs/pinlab/next.mjs --check và node docs/pinlab/next.mjs PL-025. Nếu được giao V4, bắt đầu từ PL-025. Ghi lại thử nghiệm PlatformIO Core với hai dự án xuất từ PinLab, phiên bản công cụ, cách cô lập, chi phí và giới hạn. Nếu thiếu toolchain, ghi rõ bước bị chặn. Giữ bản web tĩnh hoạt động độc lập, không mở dịch vụ build công khai hoặc nạp bo trong bước nghiên cứu. Cập nhật tasks.json cùng bằng chứng thực tế.
+> Đọc QA-V3.1.md, ADD-MODULE.md, CONTRACTS.md và chạy node --test test.mjs cùng node docs/pinlab/next.mjs. V4 đang tạm dừng. Với nhánh MX, bảy việc đã có cấu hình và sinh mã, còn thiếu mô phỏng. Bắt đầu từ PL-040 nếu người dùng không chọn module khác. Tái sử dụng hồ sơ RTC có sẵn, dùng giờ ảo xác định, kiểm tra năm nhuận, mất nguồn và tạm dừng. Chỉ đánh dấu done khi đã nghiệm thu cả phần mô phỏng. Cập nhật bằng chứng theo từng việc.
 
 **Điểm nối sau refactor**　`dist/app.mjs` giữ dự án. Các quy tắc nằm trong `dist/core/`. Bộ sinh mã `generate.mjs` và `archive.mjs` cung cấp đầu vào cho thử nghiệm biên dịch. `dist/studio.mjs` gọi `ui/run.mjs` để điều khiển worker qua `sim/protocol.mjs`. Tách phần cứng mô phỏng trong `sim/devices.mjs` khỏi giao diện `ui/simulation.mjs`. Giữ API cũ của `dist/model.mjs` và `simulate` khi sửa.
 
@@ -117,3 +117,9 @@ Thêm một bản ghi bên dưới, dùng ngày thực hiện và kết quả th
 - Mốc trước V3 là `a1add0e`. Có phiên chạy độc lập, thời gian ảo, nhiều màn hình, DHT22, còi, nút và LED. [QA-V3.md](QA-V3.md) ghi bằng chứng G–H, 61/61 bài Node.js, thao tác trình duyệt, lỗi bộ hẹn giờ đã sửa và giới hạn kiểm chứng.
 - Giữ `schemaVersion: 2` và khóa lưu cũ. V2 chưa biết DHT22 và còi. Khi cần quay về V2, giữ bản JSON đầy đủ và nháp, tạo bản sao bỏ hai loại mới trước khi chuyển. Không ghi đè dữ liệu gốc.
 - V4 và danh mục mở rộng là đề xuất. Chưa có máy chủ biên dịch, firmware, kết nối USB hoặc kiểm chứng phần cứng thật.
+
+### 2026-12-16 · V3.1 · Phần cấu hình và sinh mã của MX
+
+- 10 hồ sơ trong `dist/modules/`. Đã kiểm tra 79/79 bài và liên kết 30/30 dự án C++ cho hai bo. Xem [QA-V3.1.md](QA-V3.1.md) để biết môi trường, giới hạn và thao tác trên Chrome.
+- Giữ schemaVersion 2, thêm một bus I2S và MISO có điều kiện trên SPI. Giữ bản sao JSON trước khi quay về V3.0 vì phiên bản cũ chưa biết các kiểu mới.
+- Bảy việc MX chuyển sang todo để thực hiện phần mô phỏng sau. Việc PL-025 chưa bắt đầu. Việc kiểm tra trình biên dịch cục bộ phục vụ nghiệm thu mã mẫu V3.1.

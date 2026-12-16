@@ -1,0 +1,33 @@
+dialog.pickerModal{width:min(810px,95vw)}
+.pickerTop{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) auto}
+.pickerTop .select select{height:100%;padding-right:37px}
+.pickerModal #content .choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pickerModal .choice{gap:10px;min-width:0;padding:14px 12px;align-items:center}
+.pickerModal .choice span{overflow-wrap:anywhere}
+.pickerModal .choice em{font-weight:530;white-space:nowrap;flex:none;font-size:.74rem;font-style:normal;background:#222e42;color:#a8cbff;border-radius:6px;padding:4px 6px;margin-left:auto}
+.pickerModal .choice .sim{background:#16342d;color:#83ebcb}
+.internalNote,#extra .codeOnly{display:flex;align-items:center;gap:8px;font-size:.86rem;color:#99c9ff}
+.internalNote{color:#80e7ce;margin-top:14px}
+#extra .select select{max-width:100%}
+#extra a{white-space:nowrap}
+#studio .results[hidden],#studio button[hidden]{display:none!important}
+#studio #firmwareZip{display:flex;align-items:center;gap:8px;padding:0 17px;width:auto}
+.hardwareSummary{display:flex;flex-direction:column;min-height:0;min-width:0}
+.hardwareBody{padding:20px;min-height:0;overflow:auto}
+.hardwareBody>strong{color:var(--mint)}
+.hardwareBody p{font-size:.94rem;color:#b5c2d2;line-height:1.55;margin:8px 0}
+.hardwareCard{margin-top:16px;border-top:1px solid var(--line);padding-top:17px}
+.hardwareCard h3{font-size:1rem;display:flex;align-items:center;gap:9px;overflow-wrap:anywhere}
+.hardwareCard h3 svg{color:var(--mint)}
+.wireTags{display:flex;flex-wrap:wrap;gap:7px;margin-block:12px}
+.wireTags span{font: .84rem var(--mono);padding:6px 8px;border-radius:6px;background:#212c3a;color:#b0bed2}
+.wireTags b{color:#f1f6fb;font-weight:500}
+@media(max-width:720px){
+ .pickerModal #content .choices{grid-template-columns:1fr}
+ .pickerTop{grid-template-columns:1fr}
+ .pickerTop .select select{height:41px}
+ .hardwareBody{padding:15px}
+ #studio #firmwareZip{padding:0 9px;min-height:33px;gap:4px;font-size:.83rem}
+ .studioTop:has(#firmwareZip) #manual{display:none}
+ .hardwareBody p{font-size:.9rem}
+}

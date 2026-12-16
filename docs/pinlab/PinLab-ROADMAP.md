@@ -4,7 +4,7 @@
 
 ## Tiến độ ngày 16/12/2026
 
-Đã triển khai PL-001 đến PL-024. Xem [nghiệm thu V2](QA-V2.md) và [nghiệm thu V3](QA-V3.md). Bước đề xuất cho V4 là **PL-025**, đánh giá biên dịch bằng PlatformIO Core. Dùng `node docs/pinlab/next.mjs` để xem trạng thái mới nhất.
+Đã triển khai PL-001 đến PL-024. Xem [nghiệm thu V2](QA-V2.md) và [nghiệm thu V3](QA-V3.md). V3.1 đã có [10 hồ sơ cho 7 nhóm module](QA-V3.1.md) ở mức cấu hình và sinh mã. PL-040, PL-042 đến 044 và PL-046 đến 048 vẫn chờ mô phỏng. V4 tạm dừng. Xem [cách mở rộng danh mục](ADD-MODULE.md). Dùng `node docs/pinlab/next.mjs` để xem trạng thái mới nhất.
 
 ## Mục tiêu V2.0 khi lập kế hoạch
 
@@ -549,9 +549,9 @@ Cho chỉnh khoảng cách, xung phản hồi, mất phản hồi và trạng th
 
 **P1 · M**　Cần hoàn thành trước PL-021, PL-022
 
-Dùng giờ khởi tạo do người dùng đặt và đồng hồ mô phỏng, tách thông tin nguồn dự phòng của từng module.
+V3.1 đã có phần cấu hình và sinh mã. Tiếp tục phần mô phỏng. Dùng giờ khởi tạo do người dùng đặt và đồng hồ mô phỏng, tách thông tin nguồn dự phòng của từng module.
 
-**Tệp dự kiến**　`dist/catalog.mjs`, `dist/runtime.mjs`, `dist/generate.mjs`
+**Tệp dự kiến**　`dist/modules/rtc.mjs`, `dist/core/inputs.mjs`, `dist/sim/devices.mjs`, `dist/ui/simulation.mjs`, `tests/extensions.mjs`, `tests/simulation.mjs`
 
 - Thử qua nửa đêm, ngày nhuận và tạm dừng. Chạy lại cùng kịch bản ra cùng mốc thời gian.
 - Mất trạng thái hoặc thiết bị không phản hồi trả lỗi rõ ràng. Không dùng ngầm giờ máy thật.
@@ -571,9 +571,9 @@ Cho nhập gia tốc và vận tốc góc ba trục, chọn đơn vị và phát
 
 **P1 · M**　Cần hoàn thành trước PL-008, PL-020, PL-022
 
-Khai báo tài nguyên PWM và yêu cầu nguồn theo hồ sơ. Hiển thị góc lệnh mô phỏng và trạng thái ngắt điều khiển.
+V3.1 đã có phần cấu hình và sinh mã. Tiếp tục phần mô phỏng. Khai báo tài nguyên PWM và yêu cầu nguồn theo hồ sơ. Hiển thị góc lệnh mô phỏng và trạng thái ngắt điều khiển.
 
-**Tệp dự kiến**　`dist/catalog.mjs`, `dist/runtime.mjs`, `dist/generate.mjs`
+**Tệp dự kiến**　`dist/modules/motors.mjs`, `dist/core/inputs.mjs`, `dist/sim/devices.mjs`, `dist/ui/simulation.mjs`, `tests/extensions.mjs`, `tests/simulation.mjs`
 
 - Thử hai servo độc lập, hai đầu khoảng, giá trị ngoài khoảng và hết kênh PWM.
 - Không coi góc lệnh là góc đo. Thiếu hồ sơ nguồn thì không đưa hướng dẫn cấp tải từ bo.
@@ -582,9 +582,9 @@ Khai báo tài nguyên PWM và yêu cầu nguồn theo hồ sơ. Hiển thị g�
 
 **P2 · M**　Cần hoàn thành trước PL-008, PL-020, PL-022
 
-Chọn một driver đã xác minh, mô phỏng tín hiệu bước, hướng và cho phép chạy. Ghi riêng cấu hình cấp nguồn.
+V3.1 đã có phần cấu hình và sinh mã. Tiếp tục phần mô phỏng. Chọn một driver đã xác minh, mô phỏng tín hiệu bước, hướng và cho phép chạy. Ghi riêng cấu hình cấp nguồn.
 
-**Tệp dự kiến**　`dist/catalog.mjs`, `dist/runtime.mjs`, `dist/generate.mjs`
+**Tệp dự kiến**　`dist/modules/motors.mjs`, `dist/core/inputs.mjs`, `dist/sim/devices.mjs`, `dist/ui/simulation.mjs`, `tests/extensions.mjs`, `tests/simulation.mjs`
 
 - Thử đổi chiều, dừng, vô hiệu hóa và đếm bước theo thời gian ảo.
 - Chặn cấu hình thiếu driver và xung đột chân. Không khẳng định kết quả tải cơ học từ số xung.
@@ -593,9 +593,9 @@ Chọn một driver đã xác minh, mô phỏng tín hiệu bước, hướng v�
 
 **P1 · M**　Cần hoàn thành trước PL-007, PL-021, PL-022
 
-Bổ sung CS, đường đọc và thao tác tệp ảo trong bộ nhớ riêng từng dự án. Giới hạn kích thước, chỉ dùng tệp được chọn.
+V3.1 đã có phần cấu hình và sinh mã. Tiếp tục phần mô phỏng. Bổ sung CS, đường đọc và thao tác tệp ảo trong bộ nhớ riêng từng dự án. Giới hạn kích thước, chỉ dùng tệp được chọn.
 
-**Tệp dự kiến**　`dist/catalog.mjs`, `dist/runtime.mjs`, `dist/generate.mjs`
+**Tệp dự kiến**　`dist/modules/microsd.mjs`, `dist/core/inputs.mjs`, `dist/sim/devices.mjs`, `dist/ui/simulation.mjs`, `tests/extensions.mjs`, `tests/simulation.mjs`
 
 - Thử tạo, đọc lại, đầy thẻ, tháo thẻ. ST7789 không CS chung bus phải báo lỗi trước khi chạy.
 - Hai thiết bị có CS hợp lệ không đọc nhầm dữ liệu. Không tự truy cập hệ thống tệp máy người dùng.
@@ -615,9 +615,9 @@ Chọn dung lượng và quy tắc trang theo mã linh kiện. Thiết kế bộ
 
 **P1 · M**　Cần hoàn thành trước PL-008, PL-020, PL-022
 
-Bổ sung cổng UART theo khả năng bo, tốc độ và luồng NMEA mẫu tổng hợp. Hiển thị trạng thái có hoặc mất định vị.
+V3.1 đã có phần cấu hình và sinh mã. Tiếp tục phần mô phỏng. Bổ sung cổng UART theo khả năng bo, tốc độ và luồng NMEA mẫu tổng hợp. Hiển thị trạng thái có hoặc mất định vị.
 
-**Tệp dự kiến**　`dist/catalog.mjs`, `dist/runtime.mjs`, `dist/generate.mjs`
+**Tệp dự kiến**　`dist/modules/gps.mjs`, `dist/core/inputs.mjs`, `dist/sim/devices.mjs`, `dist/ui/simulation.mjs`, `tests/extensions.mjs`, `tests/simulation.mjs`
 
 - Thử bản tin hợp lệ, sai checksum, chưa có vị trí và xung đột cổng Serial.
 - Không truy cập vị trí người dùng. Chỉ công bố sơ đồ khi đã xác minh đúng bo chuyển và hướng TX/RX.
@@ -626,9 +626,9 @@ Bổ sung cổng UART theo khả năng bo, tốc độ và luồng NMEA mẫu t�
 
 **P2 · L**　Cần hoàn thành trước PL-008, PL-020, PL-022
 
-Tách nguồn và đích âm thanh. Dùng mẫu tổng hợp để kiểm tra định dạng, đồng hồ và tranh chấp tài nguyên.
+V3.1 đã có phần cấu hình và sinh mã. Tiếp tục phần mô phỏng. Tách nguồn và đích âm thanh. Dùng mẫu tổng hợp để kiểm tra định dạng, đồng hồ và tranh chấp tài nguyên.
 
-**Tệp dự kiến**　`dist/catalog.mjs`, `dist/runtime.mjs`, `dist/generate.mjs`
+**Tệp dự kiến**　`dist/modules/audio.mjs`, `dist/core/inputs.mjs`, `dist/sim/devices.mjs`, `dist/ui/simulation.mjs`, `tests/extensions.mjs`, `tests/simulation.mjs`
 
 - Thử tín hiệu im lặng, tín hiệu chuẩn, sai định dạng và thiếu kênh. Cho xem biên độ.
 - Không bật mic hay phát tiếng mặc định. Ghi riêng mức hỗ trợ mô phỏng và bằng chứng phần cứng.
@@ -637,9 +637,9 @@ Tách nguồn và đích âm thanh. Dùng mẫu tổng hợp để kiểm tra đ
 
 **P2 · L**　Cần hoàn thành trước PL-020, PL-022
 
-Mô phỏng kết nối, ngắt, thời gian chờ, dữ liệu mạng và đặc tính BLE trong tập ví dụ được công bố. Dùng thông tin giả.
+V3.1 đã có phần cấu hình và sinh mã. Tiếp tục phần mô phỏng. Mô phỏng kết nối, ngắt, thời gian chờ, dữ liệu mạng và đặc tính BLE trong tập ví dụ được công bố. Dùng thông tin giả.
 
-**Tệp dự kiến**　`dist/catalog.mjs`, `dist/runtime.mjs`, `dist/language.mjs`
+**Tệp dự kiến**　`dist/modules/wireless.mjs`, `dist/core/inputs.mjs`, `dist/sim/devices.mjs`, `dist/ui/simulation.mjs`, `tests/extensions.mjs`, `tests/simulation.mjs`
 
 - Chạy ngoại tuyến vẫn tái hiện kết nối thành công, từ chối và kết nối lại. Không phát sinh truy cập mạng hoặc Bluetooth thật.
 - Tệp mẫu không có mật khẩu, token, định danh riêng hay mạng của người dùng. Lệnh ngoài phạm vi trả lỗi rõ ràng.

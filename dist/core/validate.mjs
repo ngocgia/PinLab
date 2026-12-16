@@ -1,5 +1,5 @@
 import {boards, pinInfo} from './boards.mjs'
-import {titleOf, addrHex, catalog} from './catalog.mjs'
+import {titleOf, addrHex, catalog, terminal} from './catalog.mjs'
 import {endpoints, assertProject} from './project.mjs'
 
 export const blocking = issues => issues.some(i=>i.level==='error')
@@ -21,7 +21,7 @@ export function resourceIssues(profiles,limits={}){
   }
   return results
 }
-// Current ST7789 profiles are write-only. A future SPI reader must declare its input line.
+// A shared SPI input belongs only to readers, never to a write-only display.
 export function spiReadIssues(bus,devices,definitions){
   const readers=devices.filter(m=>definitions[m.type]?.requiresMiso)
   if(!readers.length||Number.isInteger(bus.lines.MISO))return []
@@ -30,13 +30,18 @@ export function spiReadIssues(bus,devices,definitions){
 export function validate(p){
   assertProject(p)
   const board=p.board.id,rev=p.board.revision
-  const issues=resourceIssues(p.modules.map(m=>({...catalog[m.type],id:m.id})))
+  const limits={PWM:board==='s3'?8:6,UART1:1,I2S_RX:1,I2S_TX:1,SD:1,WiFi:1,BLE:1}
+  const issues=resourceIssues(p.modules.map(m=>({...catalog[m.type],id:m.id})),limits)
+  for(const m of p.modules){
+    const d=catalog[m.type]
+    if(d.warning)issues.push(issue('EXTERNAL_POWER',d.title+' · Lưu ý đấu nối',d.warning,[{id:m.id,key:'VCC'}],'warn'))
+  }
   const busy=new Map(),groups=new Map()
-  const uart=board==='s3' && (p.buses.some(b=>b.kind==='i2c')||p.modules.some(m=>m.type==='dht22'))
+  const uart=board==='s3' && (p.buses.some(b=>b.kind==='i2c')||p.modules.some(m=>m.type==='dht22'||catalog[m.type].emit))
   for(const slot of endpoints(p)){
     const n=slot.value,targets=targetOf(slot)
     if(n==='none'){
-      issues.push(issue('PIN_MISSING','Thiếu chân '+slot.key,'Gán GPIO cho '+slot.targets.map(m=>titleOf(p,m)).join(', ')+'.',targets))
+      issues.push(issue('PIN_MISSING','Thiếu chân '+[...new Set(slot.targets.map(m=>terminal(m,slot.key)))].join(' / '),'Gán GPIO cho '+slot.targets.map(m=>titleOf(p,m)).join(', ')+'.',targets))
       continue
     }
     if(!Number.isInteger(n))continue
@@ -50,17 +55,18 @@ export function validate(p){
     if(!g.nums.includes(n))g.nums.push(n)
   }
   for(const [n,slots] of busy)if(slots.length>1){
-    const names=slots.map(e=>e.targets.map(m=>titleOf(p,m)).join(' / ')+' · '+e.key)
+    const names=slots.map(e=>e.targets.map(m=>titleOf(p,m)+' · '+terminal(m,e.key)).join(' / '))
     issues.push(issue('PIN_CONFLICT','Trùng GPIO '+n,names.join(' và ')+'. Chọn chân riêng cho mỗi tín hiệu.',slots.flatMap(targetOf)))
   }
   for(const [message,g] of groups){
     const collision=g.type==='uart'&&uart
     issues.push(issue(collision?'UART_BUSY':g.type.toUpperCase(),title[g.type]+' · GPIO '+g.nums.sort((a,b)=>a-b).join(', '),
-      collision?'Mã I2C hoặc DHT22 trên S3 dùng Serial qua UART0. Hãy chuyển các dây này sang GPIO khác.':message,g.targets,collision?'error':g.level))
+      collision?'Mã mẫu trên S3 dùng Serial qua UART0. Hãy chuyển các dây này sang GPIO khác.':message,g.targets,collision?'error':g.level))
   }
   for(const b of p.buses){
     const devices=p.modules.filter(m=>m.busId===b.id)
-    if(b.kind==='i2c')for(const n of [60,61]){
+    if(b.kind==='i2s'&&new Set(devices.map(m=>m.params.rate)).size>1)issues.push(issue('I2S_RATE','Khác tần số I2S','Mic và bộ khuếch đại dùng chung BCLK và WS cần cùng tần số.',devices.map(m=>({id:m.id,key:'rate'}))))
+    if(b.kind==='i2c')for(const n of new Set(devices.map(m=>m.params.address).filter(Number.isInteger))){
       const group=devices.filter(m=>m.params.address===n)
       if(group.length>1)issues.push(issue('I2C_ADDRESS_CONFLICT','Trùng địa chỉ '+addrHex(n),
         group.map(m=>titleOf(p,m)).join(', ')+' dùng chung địa chỉ. Chỉ đổi nếu module hỗ trợ.',group.map(m=>({id:m.id,key:'address'}))))
@@ -68,7 +74,7 @@ export function validate(p){
     if(b.kind==='spi')issues.push(...spiReadIssues(b,devices,catalog))
     if(b.kind==='spi'&&devices.length>1){
       const exclusive=devices.filter(m=>['omit','gnd'].includes(m.pins.CS))
-      if(exclusive.length)issues.push(issue('SPI_EXCLUSIVE','SPI cần CS riêng','Mỗi màn hình phải có chân CS điều khiển được. Nếu module không có CS, hãy dùng riêng bus.',exclusive.map(m=>({id:m.id,key:'CS'}))))
+      if(exclusive.length)issues.push(issue('SPI_EXCLUSIVE','SPI cần CS riêng','Mỗi thiết bị cần CS riêng. Nếu ST7789 không có chân CS, không thể chia sẻ bus với thẻ. Hãy dùng màn có CS hoặc tách thiết bị.',exclusive.map(m=>({id:m.id,key:'CS'}))))
     }
   }
   return issues.sort((a,b)=>(a.level==='warn')-(b.level==='warn'))
@@ -86,8 +92,11 @@ export function suggestPins(project){
   }
   for(const s of pending){
     const primary={RES:16,DC:17}[s.key]
-    const n=[primary,...b.pool].find(n=>Number.isInteger(n)&&!busy.has(n)&&pinInfo(id,n,revision)[0]==='ok')
-    const name=s.targets.map(m=>titleOf(p,m)).join(' / ')+' · '+s.key
+    const candidates=[primary,...b.pool].filter(n=>Number.isInteger(n)&&!busy.has(n))
+    const find=level=>candidates.find(n=>pinInfo(id,n,revision)[0]===level)
+    // Preserve GPIO0. Fall back only to reviewed pool pins marked for external JTAG.
+    const n=find('ok')??find('note')
+    const name=s.targets.map(m=>titleOf(p,m)+' · '+terminal(m,s.key)).join(' / ')
     if(n===undefined){unresolved.push(name);continue}
     busy.add(n)
     s.owner[s.field]=n

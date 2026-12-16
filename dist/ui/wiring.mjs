@@ -1,5 +1,6 @@
+import {icon} from '../icons.mjs'
 import {boards,colors,label} from '../core/boards.mjs'
-import {titleOf, hasSingleDisplay, addrHex} from '../core/catalog.mjs'
+import {titleOf, hasSingleDisplay, addrHex, catalog,terminal} from '../core/catalog.mjs'
 import {asLegacy,modulePins} from '../core/project.mjs'
 import {defs,s3,c3,display,circuit} from '../diagram.mjs'
 import {landscape, bitmap} from '../pattern.mjs'
@@ -9,7 +10,7 @@ const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAl
 const text=(x,y,s,c='#d8e5f1',size=15)=>`<text x="${x}" y="${y}" font-size="${size}" fill="${c}">${safe(s)}</text>`
 const point=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="5" fill="${c}" stroke="#101722" stroke-width="2"/>`
 const clamp=(n,min,max)=>Math.max(min,Math.min(n,max))
-const height=m=>Math.max(115,50+Object.values(m.pins).filter(v=>v!=='omit').length*21+(m.busId?42:0))
+const height=m=>Math.max(115,50+Object.values(m.pins).filter(v=>v!=='omit').length*21+(m.busId?42:0)+(catalog[m.type].requiresMiso?21:0))
 
 export function layout(p){
   let y=25
@@ -28,6 +29,13 @@ function padPosition(board,n,dy){
   }
 }
 function drawing(m,p){
+  const def=catalog[m.type]
+  if(def.emit){
+    const y=height(m)/2-14
+    return `<g transform="translate(220 ${y})">
+      <rect width="72" height="58" rx="9" fill="#0b2e35" stroke="#397275"/>
+      <g transform="translate(19 12)" color="#6ae4c4">${icon(def.icon||'chip',34)}</g></g>`
+  }
   if(m.type==='dht22')return `<g transform="translate(218 44)">
     <rect width="66" height="63" fill="#cee4ed" rx="5" stroke="#89a9be" stroke-width="2"/>
     ${Array.from({length:6},(_,i)=>`<path d="M9 ${10+i*8}h48" stroke="#415971" stroke-width="4" stroke-dasharray="13 4"/>`).join('')}
@@ -70,15 +78,18 @@ export function wiring(p,selected,issues,compact=false,bounds=null){
         const via=dy+10-(j%4)*5
         const d=right?`M${sx} ${sy} H${turn}`:`M${sx} ${sy} H${25-j*2} V${via} H${turn}`
         const path=`${d} V${v} H${x}`
-        wires.push(`<g ${attr} role="button" tabindex="0" aria-label="${safe(titleOf(p,m))} · ${key} · ${label(n)}">
+        wires.push(`<g ${attr} role="button" tabindex="0" aria-label="${safe(titleOf(p,m))} · ${terminal(m,key)} · ${label(n)}">
           <path d="${path}" fill="none" stroke="transparent" stroke-width="12"/>
           <path d="${path}" fill="none" stroke="${c}" stroke-width="${active?3:2}" opacity="${active?1:.73}" ${bad?'stroke-dasharray="5 4"':''}/>
           ${point(sx,sy,c)}${point(x,v,c)}</g>`)
       }
-      rows+=`<g ${attr}>${point(0,v-y,c)}${text(16,v-y+5,key,c)}${text(82,v-y+5,label(n))}</g>`
+      rows+=`<g ${attr}>${point(0,v-y,c)}${text(16,v-y+5,terminal(m,key),c)}${text(82,v-y+5,label(n))}</g>`
     }
     const name=titleOf(p,m)
-    const badge=m.params.address?addrHex(m.params.address):m.type==='st7789'?'SPI · M'+m.params.mode:m.busId?'I2C':'GPIO'
+    const profile=catalog[m.type]
+    if(profile.internal)rows=text(16,81,'Không cần GPIO','#a9bdd2',15)
+    if(profile.requiresDriver&&profile.emit)rows+=text(190,height(m)-7,m.type==='ds1307'?'Qua chuyển mức':'Logic · VMOT rời','#ffbd70',12)
+    const badge=profile.badge|| (m.params.address?addrHex(m.params.address):m.type==='st7789'?'SPI · M'+m.params.mode:m.busId?'I2C':'GPIO')
     cards.push(`<g class="unit" data-unit="${m.id}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="${safe(name)}">
       <rect width="320" height="${height(m)}" rx="13" fill="#141d29" stroke="${active?'#52e3bd':'#3a495f'}" stroke-width="2"/>
       <path d="M1 36H319" stroke="#324051"/>${text(14,24,name.length>20?name.slice(0,19)+'…':name,'#fff',16)}${text(231,24,badge,'#74dbc6',14)}

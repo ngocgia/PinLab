@@ -1,7 +1,7 @@
-import {thermometer} from './core/examples.mjs'
+import {thermometer,fieldKit} from './core/examples.mjs'
 import {boards,preset,label,signals} from './core/boards.mjs'
 import {catalog,titleOf,isSimulatable,hasSingleDisplay} from './core/catalog.mjs'
-import {byId,fromLegacy,addModule,removeModule,setPin,modulePins,changeBoard,nameOf,assertProject} from './core/project.mjs'
+import {byId,fromLegacy,addModule,removeModule,setPin,endpoints,modulePins,changeBoard,nameOf,assertProject} from './core/project.mjs'
 import {validate,suggestPins} from './core/validate.mjs'
 import {historyFor} from './core/history.mjs'
 import {projectStore,fork} from './core/storage.mjs'
@@ -79,6 +79,8 @@ function render(focus){
   $('redo').disabled=!history.canRedo
   $('board').value=p.board.id
   $('moduleLabel').textContent='Module · '+p.modules.length
+  $('reset').hidden=!!catalog[m.type].internal
+  document.querySelector('.modulePick .device>svg').outerHTML=icon(glyph(m.type))
   $('screen').innerHTML=Object.entries(catalog).map(([key,def])=>opt(key,def.title+(def.bus&&key!=='i2c-scan'?' · '+def.bus.toUpperCase():''),m.type)).join('')
   $('openStudio').innerHTML=isSimulatable(p)?icon('play')+'Viết & chạy':icon('code')+'Viết mã'
   $('modules').hidden=p.modules.length===1
@@ -104,6 +106,7 @@ function messages(){
   if($('fix'))$('fix').onclick=()=>{
     const {project,changes,unresolved,issues:left}=suggestPins(read())
     const html=(changes.length?'<ul>'+changes.map(c=>'<li>'+esc(c.name)+' · '+label(c.from)+' thành '+label(c.to)+'</li>').join('')+'</ul>':'<p>Không thể tự đổi các chân đã khóa, địa chỉ hoặc CS chưa xác minh.</p>')+
+      (changes.some(c=>boards[project.board.id].jtag.includes(c.to))?'<p>Gợi ý có dùng chân JTAG ngoài. Chỉ áp dụng nếu bạn không dùng bộ gỡ lỗi trên các chân đó.</p>':'')+
       (unresolved.length?'<p>Không đủ chân trống cho '+esc(unresolved.join(', '))+'</p>':'')+
       (left.length?'<p>Còn cần kiểm tra · '+esc(left.map(i=>i.title).join(', '))+'</p>':'<p>Không còn xung đột GPIO sau khi đổi.</p>')
     if(changes.length)confirmChange('Xem trước đổi chân',html,()=>commit(project))
@@ -136,7 +139,7 @@ function highlight(key=picked,id=selected){
   }
   all('.pin').forEach(row=>row.classList.toggle('lit',id===selected&&key===row.dataset.pin))
   const val=modulePins(read(),byId(read(),id))[key]
-  $('hint').innerHTML=icon('info')+esc(key&&signals[key]?key+' · '+label(val)+' · '+signals[key]:
+  $('hint').innerHTML=icon('info')+esc(key&&signals[key]?key+' · '+label(val)+' · '+(key==='VCC'?'Kiểm tra yêu cầu nguồn trên module':signals[key]):
     hasSingleDisplay(read())?'Nối theo tên chân, không theo vị trí trên hình.':'Kéo để di chuyển module · Chọn dây để xem chân')
 }
 
@@ -160,6 +163,14 @@ $('extra').onchange=e=>{
       m.params=type==='i2c-scan'?{}:{width:128,height:value==='oled64'?64:32,address:m.params.address??60}
       if(m.type!==type)delete m.name
       m.type=type
+    }else if(e.target.dataset.param){
+      const key=e.target.dataset.param
+      const picked=catalog[m.type].options[key].choices.find(([v])=>String(v)===value)
+      if(!picked)return
+      m.params[key]=picked[0]
+      if(key==='rate'&&catalog[m.type].bus==='i2s'){
+        for(const other of p.modules)if(other.busId===m.busId)other.params.rate=picked[0]
+      }
     }else m.params[id]=id==='address'?Number(value):value
   },id)
 }
@@ -179,6 +190,13 @@ $('board').onchange=e=>{
 }
 function resetPins(p,m){
   const kind=catalog[m.type].bus
+  if(catalog[m.type].emit){
+    const slots=endpoints(p).filter(e=>e.targets.includes(m)&&!p.locked?.includes(e.id))
+    const busy=new Set(endpoints(p).filter(e=>!slots.some(s=>s.id===e.id)).map(e=>e.value))
+    const free=boards[p.board.id].pool.filter(n=>!busy.has(n))
+    for(const e of slots)e.owner[e.field]=free.shift()??'none'
+    return
+  }
   if(!kind){
     const k=Object.keys(m.pins).find(k=>!['GND','VCC'].includes(k))
     m.pins[k]='none'
@@ -194,20 +212,20 @@ $('screen').onchange=e=>{
   const p=structuredClone(read())
   removeModule(p,selected)
   const m=addModule(p,type)
-  if(p.modules.length===1&&catalog[type].bus)resetPins(p,m)
+  if(hasSingleDisplay(p))resetPins(p,m)
   layout(p)
   commit(p,m.id)
 }
 $('projects').onclick=()=>projectMenu(read(),store,start,commit)
 $('saved').onclick=()=>{if(!saved)$('projects').click()}
-$('add').onclick=()=>modulePicker(read(),commit)
+$('add').onclick=()=>modulePicker(read(),commit,start)
 $('presets').onclick=()=>presets(start)
 $('editModule').onclick=()=>{
   const p=structuredClone(read())
   moduleOptions(p,byId(p,selected),commit)
 }
 $('docs').onclick=()=>popup('Tài liệu kỹ thuật','book',guide(read().board.id)+
-  '<h3>Thiết bị V3</h3>'+Object.values(catalog).map(d=>'<p><a href="'+d.docs+'" target="_blank" rel="noopener">'+d.title+'</a> · '+d.note+'</p>').join('')+
+  '<h3>Thiết bị V3.1</h3>'+Object.values(catalog).map(d=>'<p><a href="'+d.docs+'" target="_blank" rel="noopener">'+d.title+'</a> · '+d.note+'</p>').join('')+
   '<p>Một bus mỗi loại. Hai thiết bị I2C dùng chung dây phải khác địa chỉ. Các màn SPI dùng chung cần CS riêng. <a target="_blank" rel="noopener" href="https://learn.adafruit.com/working-with-i2c-devices/address-conflicts">Adafruit · I2C</a> · <a target="_blank" rel="noopener" href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/spi_master.html">Espressif · SPI</a></p>')
 $('download').onclick=()=>{
   const wrap=document.createElement('div')
@@ -245,6 +263,11 @@ window.addEventListener('beforeunload',event=>{
   if(!saved){event.preventDefault();event.returnValue=true}
 })
 const demo=location.hash==='#demo-dht22'
+if(location.hash==='#gps-sd-rtc'){
+  initial=fieldKit()
+  layout(initial)
+  window.history.replaceState(null,'',location.pathname+location.search)
+}
 if(demo){
   initial=thermometer()
   layout(initial)
@@ -260,5 +283,10 @@ function runExample(){
 $('demo').onclick=runExample
 window.addEventListener('hashchange',()=>{
   if(location.hash==='#demo-dht22')runExample()
+  if(location.hash==='#gps-sd-rtc'){
+    const next=fieldKit()
+    layout(next);start(next)
+    window.history.replaceState(null,'',location.pathname+location.search)
+  }
 })
 if(demo)openEditor(true)

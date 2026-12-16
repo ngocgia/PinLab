@@ -1,3 +1,4 @@
+import {extensions,validParameters,isFixedPin} from '../modules/index.mjs'
 import {preset, boards, gpio} from './boards.mjs'
 import {catalog, busLabels, typeOf, addrHex, MAX_MODULES} from './catalog.mjs'
 
@@ -10,9 +11,10 @@ export const nameOf = p => p.name || 'Mạch ESP32'
 
 export function modulePins(p,m){
   const {GND,VCC,...other}=m.pins
-  const pins=VCC?{GND,VCC}:{GND}
+  const pins=VCC?{GND,VCC}:GND?{GND}:{}
   const bus=busFor(p,m)
   if(bus) for(const [line,label] of Object.entries(busLabels[bus.kind])) pins[label]=bus.lines[line]
+  if(catalog[m.type].requiresMiso)pins.MISO=bus.lines.MISO
   return {...pins,...other}
 }
 export function asLegacy(p,m=p.modules[0]){
@@ -44,12 +46,14 @@ export function fromLegacy(cfg,revision='unknown',draft=null,createId=newId){
 export function endpoints(p){
   const list=[]
   for(const bus of p.buses){
-    for(const [line,key] of Object.entries(busLabels[bus.kind])){
-      list.push({id:bus.id+'.'+line,key,owner:bus.lines,field:line,targets:p.modules.filter(m=>m.busId===bus.id),value:bus.lines[line]})
+    const labels={...busLabels[bus.kind]}
+    if(bus.kind==='spi'&&'MISO' in bus.lines)labels.MISO='MISO'
+    for(const [line,key] of Object.entries(labels)){
+      list.push({id:bus.id+'.'+line,key,owner:bus.lines,field:line,targets:p.modules.filter(m=>m.busId===bus.id&&(line!=='MISO'||catalog[m.type].requiresMiso)),value:bus.lines[line]})
     }
   }
   for(const m of p.modules) for(const [key,value] of Object.entries(m.pins)){
-    if(!['GND','VCC'].includes(key)) list.push({id:m.id+'.'+key,key,owner:m.pins,field:key,targets:[m],value})
+    if(!isFixedPin(m,key)) list.push({id:m.id+'.'+key,key,owner:m.pins,field:key,targets:[m],value})
   }
   return list
 }
@@ -66,6 +70,7 @@ const nextId = (p,type) => {
 export function removeModule(p,id) {
   p.modules=p.modules.filter(m=>m.id!==id)
   p.buses=p.buses.filter(b=>p.modules.some(m=>m.busId===b.id))
+  for(const b of p.buses)if(b.kind==='spi'&&!p.modules.some(m=>catalog[m.type].requiresMiso))delete b.lines.MISO
   p.locked=p.locked?.filter(key=>endpoints(p).some(e=>e.id===key)) ?? []
 }
 export function freePins(p){
@@ -77,7 +82,7 @@ export function addModule(p,type,copy=null){
   const def=catalog[type], props={...def.params,...copy?.params}
   let bus=p.buses.find(b=>b.kind===def.bus)
   if(def.bus&&!bus){
-    const cfg=preset(p.board.id,def.bus)
+    const cfg=def.bus==='i2s'?{pins:{}}:preset(p.board.id,def.bus)
     const available=freePins(p)
     const lines={}
     for(const [line,key] of Object.entries(busLabels[def.bus])){
@@ -88,6 +93,8 @@ export function addModule(p,type,copy=null){
     bus={id:byId(p,def.bus+'0')?nextId(p,def.bus):def.bus+'0',kind:def.bus,lines}
     p.buses.push(bus)
   }
+  if(def.requiresMiso&&!('MISO' in bus.lines))bus.lines.MISO=freePins(p)[0]??'none'
+  if(def.bus==='i2s'&&!copy)props.rate=p.modules.find(o=>o.busId===bus.id)?.params.rate??props.rate
   if(type==='ssd1306'){
     props.address=[60,61].find(n=>!p.modules.some(m=>m.params.address===n))??60
   }
@@ -129,7 +136,7 @@ export function assertProject(p){
   shape(p.board,['id','revision'],'bo')
   requireValue(['c3','s3'].includes(p.board.id) && (p.board.revision==='unknown'||(p.board.id==='s3'&&['v10','v11'].includes(p.board.revision))),'bo hoặc phiên bản')
   requireValue(Array.isArray(p.modules)&&p.modules.length>0&&p.modules.length<=MAX_MODULES,'số thiết bị')
-  requireValue(Array.isArray(p.buses)&&p.buses.length<=2,'số bus')
+  requireValue(Array.isArray(p.buses)&&p.buses.length<=3,'số bus')
   const ids=new Set(),kinds=new Set()
   for(const obj of [...p.buses,...p.modules]){
     requireValue(identifier(obj?.id)&&!ids.has(obj.id),'ID trùng hoặc không hợp lệ')
@@ -137,9 +144,10 @@ export function assertProject(p){
   }
   for(const b of p.buses){
     shape(b,['id','kind','lines'],'bus')
-    requireValue(['spi','i2c'].includes(b.kind)&&!kinds.has(b.kind)&&p.modules.some(m=>m.busId===b.id),'PinLab hỗ trợ một bus đang dùng mỗi loại')
+    requireValue(Object.hasOwn(busLabels,b.kind)&&typeof b.kind==='string'&&!kinds.has(b.kind)&&p.modules.some(m=>m.busId===b.id),'PinLab hỗ trợ một bus đang dùng mỗi loại')
     kinds.add(b.kind)
     const fields=Object.keys(busLabels[b.kind])
+    if(b.kind==='spi'&&p.modules.some(m=>m.busId===b.id&&catalog[m.type]?.requiresMiso))fields.push('MISO')
     shape(b.lines,fields,'dây bus')
     requireValue(fields.every(k=>pin(b.lines[k])),'chân bus')
   }
@@ -153,9 +161,10 @@ export function assertProject(p){
     shape(m.pins,Object.keys(def.pins),'chân module')
     for(const [k,defaultValue] of Object.entries(def.pins)){
       const v=m.pins[k]
-      requireValue(['VCC','GND'].includes(k)?v===defaultValue:pin(v)||({BLK:['omit','logic'],CS:['omit','gnd']}[k]||[]).includes(v),'chân '+k)
+      requireValue(isFixedPin(m,k)?v===defaultValue:pin(v)||(m.type==='st7789'&&({BLK:['omit','logic'],CS:['omit','gnd']}[k]||[]).includes(v)),'chân '+k)
     }
     shape(m.params,Object.keys(def.params),'tham số')
+    if(extensions[m.type])requireValue(validParameters(def,m.params),'tham số '+def.title)
     const a=m.params
     if(m.type==='st7789')requireValue(a.width===240&&a.height===240&&[0,3].includes(a.mode)&&['HIGH','LOW'].includes(a.polarity),'ST7789')
     if(m.type==='ssd1306')requireValue(a.width===128&&[32,64].includes(a.height)&&[60,61].includes(a.address),'địa chỉ hoặc kích thước OLED')

@@ -1,3 +1,4 @@
+import {extensions} from '../modules/index.mjs'
 // Only reviewed definitions live here. Project files reference these by type and version.
 const power = {GND:'GND', VCC:'3V3'}
 const display = {pins:power, voltage:3.3, simulation:true}
@@ -26,16 +27,20 @@ export const catalog = {
     note:'Chỉ dùng LED báo có điện trở hạn dòng nối tiếp phù hợp 3,3 V. OUT là ngõ ra GPIO, cực âm về GND.'},
   button:{title:'Nút nhấn',subtitle:'GPIO · INPUT_PULLUP',bus:null,voltage:3.3,simulation:true,
     pins:{GND:'GND',IN:'none'},params:{},docs:gpioDocs,
-    note:'Tiếp điểm thường hở giữa IN và GND. INPUT_PULLUP, nhấn đọc LOW.'}
+    note:'Tiếp điểm thường hở giữa IN và GND. INPUT_PULLUP, nhấn đọc LOW.'},
+  ...extensions
 }
 export const MAX_MODULES = 16
 export const typeOf = cfg => cfg.screen==='spi' ? 'st7789' : cfg.driver==='wire' ? 'i2c-scan' : 'ssd1306'
 export const moduleName = m => m.name || catalog[m.type].title
-export const hasSingleDisplay = p => p.modules.length===1 && !!catalog[p.modules[0].type].bus
+export const hasSingleDisplay = p => p.modules.length===1 && ['st7789','i2c-scan','ssd1306'].includes(p.modules[0].type)
 export const isSimulatable = p => p.modules.every(m=>catalog[m.type]?.simulation)
-export const busLabels = {spi:{SCK:'SCL',MOSI:'SDA'},i2c:{SCL:'SCL',SDA:'SDA'}}
+export const busLabels = {spi:{SCK:'SCL',MOSI:'SDA'},i2c:{SCL:'SCL',SDA:'SDA'},i2s:{BCLK:'BCLK',WS:'WS'}}
 export function titleOf(p,m){
   const name=moduleName(m), peers=p.modules.filter(x=>moduleName(x)===name)
   return name+(peers.length>1?' #'+(peers.indexOf(m)+1):'')
 }
 export const addrHex = a => '0x'+a.toString(16).toUpperCase()
+
+// Keep canonical storage keys stable while matching labels on each breakout.
+export const terminal=(m,key)=>extensions[m.type]?.labels?.[key]??key

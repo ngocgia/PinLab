@@ -1,3 +1,5 @@
+import {firmwareSummary} from './ui/firmware.mjs'
+import {archive} from './core/archive.mjs'
 import {icon} from './icons.mjs'
 import {boards,sketch} from './model.mjs'
 import {simulationPanel} from './ui/simulation.mjs'
@@ -138,11 +140,12 @@ export function enterStudio({cfg,revision,download,syntax,notify,onExit,project,
   studio.hidden=false
   studio.innerHTML=`<div class="studioTop">
     <div class="brand"><img src="mark.svg" height="34" width="34" alt="">Pin<span>Lab</span></div>
-    <h1>Viết &amp; chạy</h1>
+    <h1>${canRun?'Viết &amp; chạy':'Viết mã Arduino'}</h1>
     <nav><button id="wiring" aria-label="Nối dây" title="Quay lại sơ đồ nối dây">${icon('route')}<span>Nối dây</span></button>
     <button id="manual" class="subtle" aria-label="Hướng dẫn mô phỏng" title="Hướng dẫn mô phỏng">${icon('book')}<span>Hướng dẫn</span></button>
-    <button id="halt" disabled>${icon('stop')}Dừng</button>
-    <button class="primary" id="start" title="Chạy thử (Ctrl + Enter)">${icon('play')}Chạy thử</button></nav>
+     ${canRun?'':'<button class="primary" id="firmwareZip">'+icon('download')+'Tải ZIP</button>'}
+    <button id="halt" ${canRun?'':'hidden'} disabled>${icon('stop')}Dừng</button>
+    <button class="primary" id="start" ${canRun?'':'hidden'} title="Chạy thử (Ctrl + Enter)">${icon('play')}Chạy thử</button></nav>
   </div>
   <div class="studioGrid">
     <section class="panel editor">
@@ -162,9 +165,10 @@ export function enterStudio({cfg,revision,download,syntax,notify,onExit,project,
           <textarea id="editorText" wrap="off" spellcheck="false" aria-label="Mã Arduino" autocomplete="off" autocapitalize="off" autocorrect="off" maxlength="170000"></textarea>
         </div>
       </div>
-      <div class="editFoot"><span id="caret"></span><span id="fileStatus">Arduino C++</span><span>Ctrl + Enter</span></div>
+      <div class="editFoot"><span id="caret"></span><span id="fileStatus">Arduino C++</span><span>${canRun?'Ctrl + Enter':'Ctrl + S'}</span></div>
     </section>
-    <div class="results">
+     ${canRun?'':firmwareSummary(project)}
+    <div class="results" ${canRun?'':'hidden'}>
       <section class="panel previewPanel">
         <div class="resultTitle"><h2>${icon('display')}Mô phỏng</h2><span id="simState" role="status">Sẵn sàng</span><time id="simTime">0,0 s</time>
           <button id="pause" disabled class="square" aria-label="Tạm dừng" title="Tạm dừng">${icon('pause')}</button></div>
@@ -205,7 +209,7 @@ export function enterStudio({cfg,revision,download,syntax,notify,onExit,project,
   let timer,ino=true,selection=[0,0,0,0],lastLine=0,error=0
   let previewing=false,paused=false
   const runner=sketchRunner(receive,fail)
-  const panel=simulationPanel(project,(id,values)=>runner.input(id,values))
+  const panel=canRun?simulationPanel(project,(id,values)=>runner.input(id,values)):null
   const names=new Map(project.modules.map(m=>[m.id,titleOf(project,m)]))
   const filter=$('logFilter')
   for(const [id,name] of names)filter.add(new Option(name,id))
@@ -255,14 +259,14 @@ export function enterStudio({cfg,revision,download,syntax,notify,onExit,project,
   }
   function setPaused(flag){
     paused=flag
-    panel.pause(flag)
+    panel?.pause(flag)
     const el=$('pause')
     el.title=flag?'Tiếp tục':'Tạm dừng'
     el.setAttribute('aria-label',el.title)
     el.innerHTML=icon(flag?'play':'pause')
   }
   function end(clear=true){
-    runner.stop();panel.finish(clear);setPaused(false)
+    runner.stop();panel?.finish(clear);setPaused(false)
     $('halt').disabled=$('pause').disabled=true
     if($('i2cChip'))$('i2cChip').disabled=false
   }
@@ -443,7 +447,7 @@ export function enterStudio({cfg,revision,download,syntax,notify,onExit,project,
   const onHide=()=>{save();if(runner.active)stop()}
   window.addEventListener('pagehide',onHide)
   dispose=()=>{
-    clearTimeout(timer);save();end();panel.dispose()
+    clearTimeout(timer);save();end();panel?.dispose()
     window.removeEventListener('pagehide',onHide)
     window.removeEventListener('keydown',shortcut)
   }
@@ -453,6 +457,10 @@ export function enterStudio({cfg,revision,download,syntax,notify,onExit,project,
   append('Bấm Chạy thử để xem dữ liệu Serial.','runNote')
   if(generated.issues.length)append('\n'+generated.issues.map(i=>i.title).join(' · '),'runNote')
   if(!canRun){
+    $('firmwareZip').onclick=()=>{
+      save()
+      download('PinLab.zip',archive(draft,config),'application/zip')
+    }
     $('start').disabled=true
     state('Chưa hỗ trợ')
   }else{
