@@ -527,21 +527,24 @@
       "priority": "P0",
       "size": "M",
       "title": "Giao thức giữa trình soạn thảo và worker",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-018"
       ],
       "paths": [
+        "dist/sim/protocol.mjs",
         "dist/worker.mjs",
-        "dist/studio.mjs",
-        "dist/protocol.mjs"
+        "dist/ui/run.mjs",
+        "tests/simulation.mjs"
       ],
       "scope": "Thêm phiên chạy, số thứ tự, sự kiện đầu vào và đích moduleId. Duy trì cơ chế dừng, tín hiệu báo worker còn hoạt động và giới hạn dữ liệu.",
       "acceptance": [
         "Chạy, dừng rồi chạy lại nhanh. Gói tin trễ của phiên cũ không đổi hình hoặc log. Một thao tác đầu vào không chạy lại setup.",
         "Sai loại sự kiện, thiếu đích hoặc tràn hàng đợi phải báo lỗi có kiểm soát. Chạy lại được sau khi ngắt vòng lặp vô hạn."
       ],
-      "evidence": [],
+      "evidence": [
+        "2026-12-16 · Phiên chạy tách theo runId và seq. Kiểm tra gói cũ, sai loại, tràn hàng đợi, vòng lặp vô hạn, chạy lại và timer trên Chrome."
+      ],
       "blocker": null
     },
     {
@@ -550,21 +553,24 @@
       "priority": "P0",
       "size": "L",
       "title": "Mô hình GPIO và đồng hồ ảo",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-019"
       ],
       "paths": [
         "dist/runtime.mjs",
-        "dist/language.mjs",
-        "dist/worker.mjs"
+        "dist/sim/devices.mjs",
+        "dist/core/inputs.mjs",
+        "dist/sim/protocol.mjs"
       ],
       "scope": "Ánh xạ thiết bị vào GPIO đã kiểm tra. Thêm đọc nút, điều khiển LED, trạng thái theo thời gian, delay và millis theo đồng hồ mô phỏng. Dùng đầu vào đã ghi cho kiểm thử.",
       "acceptance": [
         "Bấm và nhả nút làm đổi đúng LED theo sketch, LED còn lại độc lập. Chạy lại cùng chuỗi sự kiện cho cùng kết quả ở mốc lấy mẫu.",
         "Đọc sai chân hoặc gọi hàm ngoài phạm vi có lỗi kèm dòng. Không thực thi JavaScript tùy ý từ sketch hoặc JSON."
       ],
-      "evidence": [],
+      "evidence": [
+        "2026-12-16 · Thử hai bo với nút và hai LED độc lập. Phát lại chuỗi đầu vào cho cùng kết quả. Tạm dừng giữ nguyên thời gian."
+      ],
       "blocker": null
     },
     {
@@ -573,23 +579,25 @@
       "priority": "P0",
       "size": "L",
       "title": "Nhiều màn hình và bus ảo",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-019",
         "PL-020"
       ],
       "paths": [
-        "dist/runtime.mjs",
+        "dist/sim/devices.mjs",
+        "dist/ui/simulation.mjs",
         "dist/screen.mjs",
-        "dist/language.mjs",
-        "dist/studio.mjs"
+        "tests/simulation.mjs"
       ],
       "scope": "Tạo trạng thái màn hình riêng cho mỗi đối tượng. Định tuyến SPI theo bus và CS, I2C theo bus và địa chỉ. Quét theo thiết bị hiện có.",
       "acceptance": [
         "Ghi hai chuỗi khác nhau lên hai OLED không lẫn ảnh. Quét thấy đúng hai địa chỉ, xóa một thì chỉ còn một. Không có phản hồi ở địa chỉ trống.",
         "ST7789 sai chế độ hoặc sai chân báo lỗi đúng dòng. Giữ ví dụ đồ họa và ảnh RGB565 cũ."
       ],
-      "evidence": [],
+      "evidence": [
+        "2026-12-16 · Kịch bản G trong QA-V3.md. Kiểm tra hai OLED, xóa từng thiết bị, bus trống, hai TFT khác CS và dòng lỗi DC, SPI_MODE."
+      ],
       "blocker": null
     },
     {
@@ -598,22 +606,25 @@
       "priority": "P0",
       "size": "M",
       "title": "Bảng điều khiển và nhật ký trực tiếp",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-020",
         "PL-021"
       ],
       "paths": [
+        "dist/ui/simulation.mjs",
+        "dist/ui/run.mjs",
         "dist/studio.mjs",
-        "dist/studio.css",
-        "dist/screen.mjs"
+        "dist/simulation.css"
       ],
       "scope": "Thêm nút nhấn, thanh trượt, công tắc lỗi, trạng thái ngõ ra và lọc log theo thiết bị. Cho tạm dừng, tiếp tục, chạy lại và chọn dòng lỗi.",
       "acceptance": [
         "Đổi đầu vào khi chạy không mất thời gian mô phỏng. Tạm dừng giữ nguyên đồng hồ, tiếp tục không nhân đôi sự kiện.",
         "Dừng phải ngắt timer, worker và âm thanh, đặt lại trạng thái khi chạy mới. Log dài được giới hạn và vẫn cuộn được."
       ],
-      "evidence": [],
+      "evidence": [
+        "2026-12-16 · Trên Chrome đã thử nhấn, nhả, tạm dừng, điều chỉnh khi dừng, tiếp tục, chạy lại và lọc còi. Nhật ký giới hạn 500 mục và 36.000 ký tự."
+      ],
       "blocker": null
     },
     {
@@ -622,24 +633,26 @@
       "priority": "P0",
       "size": "M",
       "title": "DHT22 và cảnh báo bằng còi",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-020",
         "PL-022"
       ],
       "paths": [
-        "dist/catalog.mjs",
-        "dist/generate.mjs",
-        "dist/runtime.mjs",
-        "dist/language.mjs",
-        "dist/studio.mjs"
+        "dist/core/catalog.mjs",
+        "dist/core/generate.mjs",
+        "dist/core/thermometer.mjs",
+        "dist/sim/devices.mjs",
+        "dist/ui/wiring.mjs"
       ],
       "scope": "Thêm kiểu DHT22 và còi chủ động theo hồ sơ xác minh, hỗ trợ mã mẫu đọc nhiệt độ, độ ẩm, lỗi cảm biến. Mặc định chỉ hiển thị còi bằng hình ảnh.",
       "acceptance": [
         "Đổi nhiệt độ 25 → 35 → 28 °C lần lượt tắt, bật, tắt cảnh báo ở ngưỡng 30 °C. Màn hình và log thay đổi theo chu kỳ đọc.",
         "Thử giá trị đúng ngưỡng và dữ liệu mất. Ghi lỗi cảm biến, không hiển thị số đo cũ như số mới. Nút tắt tiếng giữ lại cảnh báo nhìn thấy."
       ],
-      "evidence": [],
+      "evidence": [
+        "2026-12-16 · Kịch bản H trên S3 và C3. Kiểm tra 25, 35, 28, 30 °C, lỗi và phục hồi, tắt tiếng, thay LIMIT_C và nhánh lỗi khởi tạo I2C/OLED."
+      ],
       "blocker": null
     },
     {
@@ -648,16 +661,16 @@
       "priority": "P0",
       "size": "M",
       "title": "Nghiệm thu phòng thử ảo V3.0",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-021",
         "PL-022",
         "PL-023"
       ],
       "paths": [
-        "test.mjs",
-        "tests/",
-        "dist/studio.mjs",
+        "tests/simulation.mjs",
+        "dist/core/examples.mjs",
+        "docs/pinlab/QA-V3.md",
         "README.md"
       ],
       "scope": "Đóng gói ví dụ nhiệt kế, nút điều khiển LED và hai OLED. Kiểm thử kịch bản G–H và công bố bảng lệnh Arduino được hỗ trợ.",
@@ -665,7 +678,9 @@
         "Chạy lại các kịch bản bằng thời gian ảo, so sánh đúng kết quả, dòng lỗi và trạng thái sau khi dừng. Mở lại dự án nhập chỉ chạy khi người dùng bấm.",
         "Kiểm tra cả hai bo với các tổ hợp hợp lệ, giữ luồng đơn màn. Giao diện phân biệt mô phỏng, biên dịch và thử bo thật."
       ],
-      "evidence": [],
+      "evidence": [
+        "2026-12-16 · 61/61 bài Node đạt. Chrome trên máy tính và khung 390 px, lập trình trực tiếp, bộ lọc, kiểm tra clipboard Arduino và PlatformIO. Bảng lệnh, giới hạn và ca G–H ở QA-V3.md."
+      ],
       "blocker": null
     },
     {

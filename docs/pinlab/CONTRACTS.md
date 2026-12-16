@@ -1,6 +1,6 @@
 # Giao ước kỹ thuật và cách kiểm thử PinLab
 
-**Trạng thái**　ProjectV2 đã được triển khai ngày 16/12/2026. Đối chiếu định dạng thực với `dist/core/project.mjs`. Các mục worker và build vẫn là đề xuất. Các tệp mẫu mô tả dữ liệu mục tiêu và kết quả mong đợi. Bản gốc `a5d7577` chỉ hiểu cấu hình một màn hình. Chưa có bộ đọc ProjectV2 trong ứng dụng.
+**Trạng thái**　Ngày 16/12/2026, V3 đọc ProjectV2 và chạy nhiều thiết bị qua worker. Định dạng hiện hành nằm ở `dist/core/project.mjs` và `dist/sim/protocol.mjs`. Các tệp fixtures là ví dụ thiết kế. Biên dịch firmware là đề xuất V4.
 
 ## 1. Một nguồn dữ liệu dùng chung
 
@@ -107,21 +107,19 @@ Kiểm tra phiên bản và cấu trúc trước. Một mạch có lỗi điện
 
 **Kiểm tra thay đổi**　Chuẩn hóa thứ tự ID trước khi băm hồ sơ bo, bus, chân, tham số có ảnh hưởng đến mã, phiên bản danh mục và phiên bản bộ sinh mã. Di chuyển hình không làm lệch nháp. Build phải băm thêm nội dung mã thực tế, phụ thuộc và toolchain. Hủy hiệu lực kết quả nạp nếu đầu vào đổi.
 
-**Giao thức worker dự kiến**　Bản gốc gửi một yêu cầu để tạo trình thực thi. Đến PL-019, tách lệnh bắt đầu và sự kiện thay đổi đầu vào. Ví dụ chuỗi sự kiện cho mô phỏng nhiệt kế dưới đây dùng mili giây ảo.
+**Giao thức worker V3**　Mỗi lần chạy tạo một worker và `runId` mới. `start` có `seq: 1`, `project`, `text` và danh sách cặp `initial` theo ID. Chỉ chuyển ảnh chụp dữ liệu đã kiểm tra. Hai chiều tăng số thứ tự riêng. Ví dụ phát lại sau khi khởi động mẫu nhiệt kế mặc định với ID cảm biến `dht221`.
 
 ```json
 [
-  {"op":"input","runId":"r1","seq":1,"moduleId":"dht1","atMs":0,"values":{"temperatureC":25}},
-  {"op":"input","runId":"r1","seq":2,"moduleId":"dht1","atMs":3000,"values":{"temperatureC":35}},
-  {"op":"input","runId":"r1","seq":3,"moduleId":"dht1","atMs":6000,"values":{"temperatureC":28}}
+  {"op":"input","runId":"r1","seq":2,"moduleId":"dht221","atMs":1500,"values":{"temperatureC":35}},
+  {"op":"input","runId":"r1","seq":3,"moduleId":"dht221","atMs":3200,"values":{"temperatureC":28}}
 ]
 ```
 
-- `start` mang `runId`, ảnh chụp dự án đã xác thực, văn bản và cấu hình đồng hồ. Worker tạo một trạng thái cho từng ID. Mỗi chiều có số thứ tự riêng.
-- `input` chỉ đổi đầu vào đã khai báo. Xử lý theo thời gian rồi số thứ tự. Từ chối ID lạ, loại sai, dữ liệu không hữu hạn, gói trùng hoặc đến từ phiên trước.
-- `frame` trả thời điểm, số thứ tự, danh sách lệnh vẽ hoặc thay đổi ngõ ra theo `moduleId`. `serial` có thể thuộc bo. `error` chứa dòng nguồn, mã lỗi và ID liên quan nếu có.
-- `pause` đóng băng đồng hồ, `resume` tiếp tục, `stop` chấm dứt timer và worker. Giữ giới hạn số lệnh, kích thước dữ liệu, báo hiệu còn hoạt động và cách dừng khẩn cấp từ giao diện. Điều khiển thời gian trong test để tránh lỗi ngẫu nhiên.
-- Mở rộng bộ phân tích và thư viện mô phỏng theo danh sách cho phép. Không dùng `eval`, `new Function`, import động từ dữ liệu người dùng, hoặc chạy mã vừa nhập khi chưa có thao tác chủ động.
+- `input` áp dụng ngay ở lượt xử lý kế tiếp nếu thiếu `atMs`. Xếp theo mili giây ảo rồi `seq`. Mẫu ở 0, 2000 và 4000 ms lần lượt là 25, 35 và 28 °C. Bộ xử lý bỏ qua gói trùng hoặc khác phiên, báo lỗi khi trường sai, mốc đã qua hoặc hơn 512 sự kiện đang chờ.
+- Khung trả về `{runId, seq, state, ms, list, error?}`. Mỗi phần tử là `[kind, moduleId, ...args]`. Loại gồm `serial`, `baud`, `draw`, `pin`, `note` và `sample`. Sự kiện cấp bo có thể dùng ID null. Lỗi có `line` và `message`. Tối đa 8.000 lệnh hoặc 250.000 đơn vị dữ liệu mỗi khung.
+- `pause` giữ thời gian và ngắt hẹn giờ. `resume` áp dụng đầu vào đang chờ, `stop` kết thúc. Worker báo `alive` mỗi giây. Giao diện ngắt nếu quá 7 giây không nhận tín hiệu. Khi dừng, giao diện chấm dứt worker, ngắt âm thanh và nhả nút. Lần chạy mới giữ cài đặt cảm biến.
+- Mã tự viết từ JSON chỉ chạy theo yêu cầu. `#demo-dht22` khởi tạo dự án mới bằng mẫu trong kho. Trình thông dịch dùng danh sách lệnh cho phép. Không dùng `eval`, `new Function` hoặc import động từ dữ liệu người dùng.
 
 **Biên dịch thật**　Đến PL-025 mới chốt công cụ và nơi chạy. Yêu cầu tối thiểu cho dịch vụ gồm cô lập theo tác vụ, giới hạn CPU, RAM, thời gian và dung lượng, không truy cập khóa hay tệp của máy chủ, không tải tùy ý thư viện từ dự án gửi lên. Lưu riêng mã băm, chip, bo, phiên bản, phân vùng, log đã lọc và thời gian hết hạn. Xóa tác vụ theo chính sách. Không phục vụ tệp theo đường dẫn do người dùng tự chỉ định.
 

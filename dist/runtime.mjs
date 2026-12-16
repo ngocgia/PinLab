@@ -1,5 +1,8 @@
 import {parse,problem,types} from './language.mjs'
-import {gpio,pinInfo} from './model.mjs'
+import {fromLegacy} from './core/project.mjs'
+import {validate} from './core/validate.mjs'
+import {defaultInputs} from './core/inputs.mjs'
+import {hardware} from './sim/devices.mjs'
 
 const binary=(op,a,b,l)=>{
   if((op==='/'||op==='%')&&b==0)problem(l,'Không thể chia cho 0.')
@@ -47,119 +50,27 @@ class Scope{
     this.data.set(id,cell)
   }
 }
-const constants={true:1,false:0,HIGH:1,LOW:0,INPUT:0,OUTPUT:1,INPUT_PULLUP:2,INPUT_PULLDOWN:3,HEX:16,DEC:10,OCT:8,BIN:2,PI:Math.PI,TWO_PI:2*Math.PI,HALF_PI:Math.PI/2,
+const constants={DHT22:22,NAN:NaN,true:1,false:0,HIGH:1,LOW:0,INPUT:0,OUTPUT:1,INPUT_PULLUP:2,INPUT_PULLDOWN:3,HEX:16,DEC:10,OCT:8,BIN:2,PI:Math.PI,TWO_PI:2*Math.PI,HALF_PI:Math.PI/2,
   SSD1306_SWITCHCAPVCC:2,SSD1306_WHITE:1,SSD1306_BLACK:0,SSD1306_INVERSE:2,WHITE:1,BLACK:0,
   SPI_MODE0:0,SPI_MODE1:1,SPI_MODE2:2,SPI_MODE3:3,LED_BUILTIN:undefined}
 for(const [key,value] of Object.entries({BLACK:0,WHITE:65535,RED:0xf800,GREEN:0x07e0,BLUE:31,CYAN:0x7ff,YELLOW:0xffe0,MAGENTA:0xf81f,ORANGE:0xfc00})){
   constants['ST77XX_'+key]=value
 }
-const numeric={abs:Math.abs,min:Math.min,max:Math.max,sin:Math.sin,cos:Math.cos,sqrt:Math.sqrt,pow:Math.pow,round:Math.round,floor:Math.floor,ceil:Math.ceil,tan:Math.tan,
-  sq:x=>x*x,radians:x=>x*Math.PI/180,degrees:x=>x*180/Math.PI,constrain:(x,a,b)=>Math.max(a,Math.min(x,b)),map:(x,a,b,c,d)=>Math.trunc((x-a)*(d-c)/(b-a))+c}
-const drawArgs={fillScreen:1,clearDisplay:0,display:0,drawPixel:3,drawLine:5,drawFastHLine:4,drawFastVLine:4,drawRect:5,fillRect:5,fillRoundRect:6,drawRoundRect:6,drawCircle:4,fillCircle:4,drawTriangle:7,fillTriangle:7,setCursor:2,setTextSize:1,setTextColor:1,setTextWrap:1,setRotation:1,invertDisplay:1,drawRGBBitmap:5}
-function printText(method,values,l){
-  const [v='',base]=values
-  if(method==='printf'){
-    let j=1
-    return String(v).replace(/%([-+0 ]?)(\d{0,3})(?:\.(\d{1,2}))?[lh]*([diufXxcs%])/g,(_,flag,w,f,k)=>{
-      if(k==='%')return '%'
-      if(j>=values.length)problem(l,'Thiếu đối số cho printf().')
-      const x=values[j++]
-      let s=k==='f'?Number(x).toFixed(Number(f??6)):k==='s'?String(x):k==='c'?String.fromCharCode(x):k.toLowerCase()==='x'?(x>>>0).toString(16):String(Math.trunc(x))
-      if(k==='X')s=s.toUpperCase()
-      return s.padStart(Number(w),flag==='0'?'0':' ')
-    })
-  }
-  let s=String(v)
-  if(typeof v==='number' && Number.isInteger(v) && [2,8,10,16].includes(base))s=v.toString(base).toUpperCase()
-  if(typeof v==='number'&&!Number.isInteger(v))s=v.toFixed(Math.min(9,Math.max(0,base??2)))
-  return s+(method==='println'?'\n':'')
-}
-function hardware(cfg,send,now,address,revision){
-  const h=new Map(), pins=new Map(),modes=new Map(),alerts=new Set()
-  const warning=(l,msg)=>{if(!alerts.has(msg)){send('note','Dòng '+l+' · '+msg);alerts.add(msg)}}
-  const checkPin=(p,l)=>{
-    if(!gpio(cfg.board).includes(p))problem(l,'GPIO '+p+' không có trên bo tham chiếu.')
-    const [level,,msg]=pinInfo(cfg.board,p,revision)
-    if(level==='error')problem(l,'GPIO '+p+' · '+msg)
-    if(level==='warn')warning(l,'GPIO '+p+' · '+msg)
-    const busy=Object.keys(cfg.pins).find(k=>cfg.pins[k]===p&&k!=='BLK')
-    if(busy)warning(l,'GPIO '+p+' đang nối '+busy+' trên sơ đồ.')
-  }
-  const match=(p,key,l)=>{
-    const q=cfg.pins[key],expected=Number.isInteger(q)?q:-1
-    if(p!==expected)problem(l,key+' trong mã là '+p+' nhưng sơ đồ đang dùng '+expected+'. Kiểm tra lại GPIO.')
-  }
-  h.set('millis',()=>now())
-  h.set('micros',()=>now()*1000)
-  h.set('random',([a,b])=>b==null?Math.floor(Math.random()*a):Math.floor(a+Math.random()*(b-a)))
-  h.set('String',v=>printText('print',v))
-  h.set('F',([s])=>s)
-  for(const [k,f] of Object.entries(numeric))h.set(k,args=>f(...args))
-  h.set('pinMode',([p,m],l)=>{checkPin(p,l);modes.set(p,m);pins.set(p,m===2?1:0);send('pin',p,pins.get(p),m)})
-  h.set('digitalRead',([p],l)=>{checkPin(p,l);return pins.get(p)??0})
-  h.set('digitalWrite',([p,v],l)=>{
-    checkPin(p,l)
-    if(modes.get(p)!==1)warning(l,'Chưa đặt GPIO '+p+' thành OUTPUT.')
-    pins.set(p,+!!v);send('pin',p,+!!v,modes.get(p))
-  })
-  h.set('Serial.begin',([baud])=>send('baud',baud))
-  for(const m of ['print','println','printf'])h.set('Serial.'+m,(a,l)=>send('serial',printText(m,a,l)))
-  let sda=false,cs=false,slave=-1
-  h.set('Wire.begin',([data,clock],l)=>{
-    if(cfg.screen!=='i2c')problem(l,'Hãy chọn màn hình I2C trên sơ đồ.')
-    if(data===undefined)problem(l,'Hãy chỉ rõ Wire.begin(SDA, SCL) theo sơ đồ.')
-    match(data,'SDA',l);match(clock,'SCL',l);sda=true;return 1
-  })
-  h.set('Wire.beginTransmission',([n],l)=>{if(!sda)problem(l,'Cần gọi Wire.begin() trước.');slave=n})
-  h.set('Wire.endTransmission',()=>slave===address?0:2)
-  h.set('SPI.begin',([clock,miso,data,select=-1],l)=>{
-    if(cfg.screen!=='spi')problem(l,'Hãy chọn ST7789 SPI trên sơ đồ.')
-    match(clock,'SCL',l);match(data,'SDA',l);if(select!==-1)match(select,'CS',l);cs=true
-  })
-  const oled=cfg.screen==='i2c'
-  const size=oled?[128,cfg.driver==='oled32'?32:64]:[240,240]
-  let rotation=0,started=false
-  function screen(kind,ctor,m,args,l){
-    if((kind==='Adafruit_SSD1306')!==oled||cfg.driver==='wire'&&oled)problem(l,'Chọn đúng loại IC màn hình trong phần cấu hình.')
-    if(m==='init'&&!oled){
-      if(!cs)problem(l,'Gọi SPI.begin() với các chân đã chọn trước tft.init().')
-      if(args[0]!==240||args[1]!==240)problem(l,'Độ phân giải ST7789 phải là 240 × 240.')
-      const off=ctor[0]?.device==='SPI'?1:0
-      match(ctor[off],'CS',l);match(ctor[off+1],'DC',l);match(ctor[off+2]??-1,'RES',l)
-      if((args[2]??0)!==cfg.mode)warning(l,'SPI_MODE trong mã khác cấu hình. Hình mô phỏng không kiểm tra tín hiệu SPI.')
-      started=true;return 1
-    }
-    if(m==='begin'&&oled){
-      if(!sda)problem(l,'Gọi Wire.begin() với các chân đã chọn trước oled.begin().')
-      if(ctor[0]!==size[0]||ctor[1]!==size[1])problem(l,'Kích thước OLED không khớp cấu hình.')
-      if(args[1]!==address)problem(l,'Địa chỉ OLED khác thiết bị ảo.')
-      started=true;return 1
-    }
-    if(m==='width'||m==='height')return size[(m==='height'?1:0)^(rotation%2)]
-    if(m==='color565')return ((args[0]&248)<<8)|((args[1]&252)<<3)|(args[2]>>3)
-    if(!started)problem(l,'Chưa khởi tạo màn hình bằng '+(oled?'begin()':'init()')+'.')
-    if(['print','println','printf'].includes(m)){send('draw','print',printText(m,args,l));return}
-    if(!Object.hasOwn(drawArgs,m)||(!oled&&['display','clearDisplay'].includes(m))||(oled&&m==='drawRGBBitmap'))problem(l,'Chưa hỗ trợ phương thức '+m+'() cho màn hình này.')
-    if(args.length<drawArgs[m])problem(l,'Thiếu tham số cho '+m+'().')
-    if(m==='setRotation')rotation=args[0]&3
-    if(m==='drawRGBBitmap'){
-      const [x,y,bmp,w,hh]=args
-      if(!Array.isArray(bmp)||!Number.isInteger(w)||!Number.isInteger(hh)||w<1||hh<1||w*hh>Math.min(57600,bmp.length))problem(l,'Kích thước ảnh RGB565 không hợp lệ.')
-      send('draw',m,x,y,bmp.slice(0,w*hh),w,hh)
-    }else{
-      if(args.some(v=>typeof v!=='number'||!Number.isFinite(v)))problem(l,'Tham số vẽ phải là số.')
-      send('draw',m,...args.map(x=>Math.max(-4096,Math.min(65535,Math.trunc(x)))))
-    }
-  }
-  return {h,screen}
+// The compatibility API retains V1 event tuples for examples and older callers.
+export function* simulate(text,cfg,send,now=()=>0,address=Number(cfg.address),revision='unknown'){
+  const p=fromLegacy(cfg,revision),inputs=defaultInputs(p)
+  if(p.modules[0].type==='i2c-scan')inputs.get(p.modules[0].id).address=address
+  yield* simulateProject(text,p,(kind,id,...args)=>send(kind,...args),now,inputs)
 }
 
-export function* simulate(text,cfg,send,now=()=>0,address=Number(cfg.address),revision='unknown'){
+export function* simulateProject(text,project,send,now=()=>0,inputs=defaultInputs(project)){
+  const error=validate(project).find(i=>i.level==='error')
+  if(error)problem(0,error.title+' · '+error.message)
   const {globals,funcs}=parse(text)
   const root=new Scope(),statics=new Map()
   for(const [id,value] of Object.entries(constants))if(value!==undefined)root.add(id,{value,lock:true})
   for(const id of ['SPI','Wire','Serial'])root.add(id,{value:{device:id},lock:true})
-  const {h,screen}=hardware(cfg,send,now,address,revision)
+  const {h,screen}=hardware(project,send,now,inputs)
   let budget=0,depth=0
   const step=l=>{if(++budget>3500000)problem(l,'Quá nhiều lệnh liên tiếp. Thêm delay() hoặc kiểm tra điều kiện dừng.')}
 
@@ -260,7 +171,7 @@ export function* simulate(text,cfg,send,now=()=>0,address=Number(cfg.address),re
           if(statics.has(item)){s.add(id,statics.get(item),n.l);continue}
           const args=ctor?yield* many(ctor,s):[]
           let v=item.value?yield* value(item.value,s):args[0]??(n.t==='String'?'':0)
-          if(n.t.startsWith('Adafruit_'))v={kind:n.t,args}
+          if(n.t==='DHT'||n.t.startsWith('Adafruit_'))v={kind:n.t,args}
           else if(array){
             const size=item.size?yield* value(item.size,s):v.length
             if(!Number.isInteger(size)||size<0||size>65000)problem(n.l,'Kích thước mảng phải từ 0 đến 65000.')

@@ -1,0 +1,97 @@
+#demo{color:var(--mint);font-size:.9rem;padding:0 12px;margin-right:4px}
+#demo:hover{background:#18332c}
+.previewPanel .resultTitle{gap:12px}
+#simState{margin-left:auto}
+#simTime{color:#bfccd9;font: .86rem var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+#pause{color:var(--mint);background:#17312e;min-height:30px;width:32px;border-radius:7px}
+#pause svg{stroke-width:2.6}
+#pause:disabled{opacity:.37}
+#screenStage.deviceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;align-content:safe center;align-items:stretch;gap:12px;padding:17px;overflow:auto;container-type:normal;scrollbar-width:thin}
+.deviceCard{display:flex;flex-direction:column;min-width:0;padding:14px;gap:12px;border-radius:12px;background:#171e27;border:1px solid #313c4a;justify-content:center}
+.deviceCard:only-child{grid-column:1/-1;width:100%;max-width:360px;justify-self:center}
+.deviceCard h3{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:3px;font-size:.94rem;font-weight:600;overflow-wrap:anywhere;color:#eff5fc}
+.deviceCard h3 small{font-size:.8rem;color:#a2b3c8;font-weight:500}
+.deviceCard .monitor{display:grid;place-items:center;flex:1;min-height:105px}
+.monitor canvas{display:block;width:min(96%,216px);border-radius:3px;box-shadow:0 0 0 5px #06090f,0 0 0 6px #3a5066,0 9px 17px #07090c73;image-rendering:pixelated;background:#03090e;margin:7px auto}
+.ssd1306 .monitor canvas{width:92%}
+.deviceCard.st7789,.deviceCard.ssd1306{justify-content:flex-start}
+.deviceCard.dht22{gap:10px}
+.sensorValue{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px;font-size:.89rem;color:#c7d4e5}
+.sensorValue output{font-size:1.06rem;font-weight:630;color:#64e8c2;font-variant-numeric:tabular-nums}
+.sensorValue input{grid-column:1/-1;width:100%;margin:0;accent-color:var(--mint);cursor:ew-resize}
+.sensorValue+.sensorValue input{accent-color:#70baf6}
+.sensorValue+.sensorValue output{color:#85caff}
+.temperatures{display:flex;gap:5px}
+.temperatures button{flex:1;min-height:31px;font-size:.86rem;padding:0 5px;border-radius:7px;color:#d5e5f7;background:#222d39}
+.temperatures button:hover,.toggleInput:hover{border-color:#57e3bd}
+.fault,.outputState label{display:flex;align-items:center;gap:6px;font-size:.86rem;color:#cbd7e3;cursor:pointer}
+.deviceCard input[type=checkbox]{accent-color:var(--mint);width:16px;height:16px;margin:0}
+.lastSample{font-size:.81rem;color:#b3c0d0}
+.lastSample.missing{color:var(--red)}
+.outputState{display:flex;gap:7px;align-items:center;color:#adbed2;flex-wrap:wrap;min-height:32px}
+.outputState strong{font-size:.92rem;font-weight:580}
+.outputState label{margin-left:auto}
+.on .outputState{color:var(--mint)}
+.deviceCard.on{border-color:#378670;background:#102824}
+.deviceCard.buzzer.on{background:#34231d;border-color:#b66c46}
+.buzzer.on .outputState{color:#ffb76f}
+.on .outputState svg{filter:drop-shadow(0 0 5px currentColor)}
+.toggleInput{width:100%;min-height:35px;background:#22303d}
+.toggleInput[aria-pressed=true]{color:var(--mint);border-color:#4dc7a4;background:#12362d}
+#filterWrap{max-width:36%;margin:0 7px}
+#filterWrap select{height:32px;font-size:.86rem;background:#121922}
+#filterWrap::after{right:11px}
+#log{font-size:.87rem}
+#log .runNote{color:#b2c6de}
+#studio:has(.deviceGrid) .previewPanel{flex:2.25}
+#studio:has(.deviceGrid) .studioGrid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+@media(min-width:851px) and (max-width:1150px){
+ #screenStage.deviceGrid{padding:10px;gap:8px}
+ .deviceCard{padding:10px}
+ #studio:has(.deviceGrid) .studioGrid{grid-template-columns:minmax(0,1fr) minmax(0,1.07fr)}
+ .previewPanel .resultTitle{gap:8px}
+ #baud{display:none}
+ #filterWrap{margin-left:auto}
+}
+@media(max-width:850px){
+ #studio:has(.deviceGrid) .previewPanel{flex:none;height:auto;max-height:80dvh}
+ #screenStage.deviceGrid{flex:auto;min-height:125px;max-height:68dvh}
+ .deviceCard{padding:12px}
+}
+@media(max-width:700px){
+ #demo,#baud{display:none}
+ .resultTitle{padding-inline:12px}
+ #filterWrap{margin-left:auto}
+ .previewPanel .resultTitle{gap:8px}
+ .previewPanel .resultTitle h2 svg{display:none}
+ #screenStage.deviceGrid{padding:11px;gap:9px}
+ .deviceCard{gap:9px;padding:10px}
+ .deviceCard h3{font-size:.87rem}
+ .deviceCard h3 small,.lastSample{font-size:.78rem}
+ .temperatures{gap:3px}
+ .temperatures button{min-width:0;padding:0;font-size:.81rem}
+ .sensorValue{font-size:.84rem}
+ .sensorValue output{font-size:.94rem}
+ .outputState label{margin-left:0}
+}
+@media(max-width:480px){
+ .previewPanel .resultTitle h2{font-size:.92rem}
+ .resultTitle h2 svg{display:none}
+ .deviceCard h3{display:block}
+ .deviceCard h3 small{display:block;margin-top:2px}
+ .deviceCard h3 small:empty{display:none}
+ .sensorValue{display:flex;flex-wrap:wrap;justify-content:space-between}
+ .fault{font-size:.81rem}
+ .outputState{gap:5px}
+ #simTime,#simState{font-size:.75rem}
+ .consolePane .resultTitle h2{font-size:.95rem}
+ #filterWrap{max-width:42%}
+ .deviceCard .monitor{align-items:center}
+ #screenStage.deviceGrid{align-content:start}
+}
+@media(max-width:370px){
+ .previewPanel .resultTitle{gap:5px;padding-inline:8px}
+ .previewPanel .resultTitle h2{font-size:.82rem}
+ #screenStage.deviceGrid{grid-template-columns:1fr}
+ .deviceCard h3 small{display:inline;margin-left:8px}
+}

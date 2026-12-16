@@ -115,4 +115,5 @@ export function editorActions({read,save,backup,render}){
     else if(!$('studio').hidden){leaveStudio();render()}
   })
   if(location.hash==='#code')openEditor()
+  return openEditor
 }

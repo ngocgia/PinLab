@@ -17,8 +17,8 @@ export const boards = {
     i2c:{SCL:1,SDA:0}
   }
 }
-export const colors={IN:'#74cafc',OUT:'#ff91ac',GND:'#acb7c7',VCC:'#ff626e',SCL:'#ffc34e',SDA:'#37d9a2',RES:'#5ca5ff',DC:'#b18aff',BLK:'#f68dcc',CS:'#fe955e'}
-export const signals={IN:'Ngõ vào kéo lên',OUT:'Ngõ ra cho LED',GND:'Mass chung',VCC:'Nguồn 3,3 V',SCL:'Xung nhịp',SDA:'Dữ liệu',RES:'Đặt lại màn hình',DC:'Dữ liệu / lệnh',BLK:'Điều khiển đèn nền',CS:'Chọn thiết bị'}
+export const colors={DATA:'#53dfbd',SIG:'#ffbd6a',IN:'#74cafc',OUT:'#ff91ac',GND:'#acb7c7',VCC:'#ff626e',SCL:'#ffc34e',SDA:'#37d9a2',RES:'#5ca5ff',DC:'#b18aff',BLK:'#f68dcc',CS:'#fe955e'}
+export const signals={DATA:'Dữ liệu DHT22',SIG:'Điều khiển còi qua tầng đệm',IN:'Ngõ vào kéo lên',OUT:'Ngõ ra cho LED',GND:'Mass chung',VCC:'Nguồn 3,3 V',SCL:'Xung nhịp',SDA:'Dữ liệu',RES:'Đặt lại màn hình',DC:'Dữ liệu / lệnh',BLK:'Điều khiển đèn nền',CS:'Chọn thiết bị'}
 export const names={spi:'ST7789 SPI · 240×240',i2c:'Màn hình I2C · 4 chân'}
 export function preset(board='s3',screen='spi') {
   return {board,screen,pins:{GND:'GND',VCC:'3V3',...boards[board][screen]},mode:3,driver:'wire',address:'0x3C',polarity:'HIGH'}

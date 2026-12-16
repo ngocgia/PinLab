@@ -146,3 +146,4 @@ test('Giới hạn thực thi, kiểm tra dòng lỗi và hàm ngoài phạm vi'
 
 import './tests/legacy.mjs'
 import './tests/project.mjs'
+import './tests/simulation.mjs'

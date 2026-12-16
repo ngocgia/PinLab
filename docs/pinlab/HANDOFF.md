@@ -1,6 +1,6 @@
 # Bắt đầu tại đây · Bàn giao PinLab cho AI và lập trình viên
 
-**Mục tiêu gần nhất**　V2.0 đã hỗ trợ ghép nhiều thiết bị. Tiếp theo là PL-019 của V3. Đọc [hồ sơ V2](QA-V2.md) và [bản đồ mã nguồn hiện tại](../../README.md) trước khi sửa. Thông tin ở mục 2 và 4 dưới đây mô tả mốc lịch sử V1.
+**Hiện trạng**　V3.0 đã hoàn thành PL-001 đến PL-024. Đọc [kiểm thử V3](QA-V3.md) và [bản đồ mã nguồn](../../README.md). Mục 2 và 4 dưới đây ghi mốc lịch sử V1. Đề xuất tiếp theo là PL-025 nghiên cứu biên dịch cục bộ.
 
 | Cần biết | Mở tệp |
 |---|---|
@@ -50,9 +50,9 @@ Mở [trang nối dây](http://127.0.0.1:8000/) và [trình soạn thảo](http:
 
 ## 3. Giao việc tiếp theo
 
-> Mở nhánh main của ngocgia/PinLab. Đọc docs/pinlab/HANDOFF.md, CONTRACTS.md và QA-V2.md. Chạy node --test test.mjs và node docs/pinlab/next.mjs. Nếu PL-019 còn là việc tiếp theo, thực hiện giao thức start, input, stop, runId và seq cho worker. Viết kiểm thử chặn sự kiện cũ và xác nhận input không chạy lại setup. Duy trì giới hạn thời gian, dung lượng hàng đợi, cách dừng và các ví dụ một màn. Chưa bật mô phỏng nhiều thiết bị trước khi có khả năng tương ứng. Cập nhật tasks.json và nhật ký kèm kết quả thực tế.
+> Mở nhánh main của ngocgia/PinLab. Đọc docs/pinlab/HANDOFF.md, CONTRACTS.md và QA-V3.md. Chạy node --test test.mjs, node docs/pinlab/next.mjs --check và node docs/pinlab/next.mjs PL-025. Nếu được giao V4, bắt đầu từ PL-025. Ghi lại thử nghiệm PlatformIO Core với hai dự án xuất từ PinLab, phiên bản công cụ, cách cô lập, chi phí và giới hạn. Nếu thiếu toolchain, ghi rõ bước bị chặn. Giữ bản web tĩnh hoạt động độc lập, không mở dịch vụ build công khai hoặc nạp bo trong bước nghiên cứu. Cập nhật tasks.json cùng bằng chứng thực tế.
 
-**Điểm nối sau refactor**　`dist/app.mjs` giữ dự án đang chọn. Dữ liệu điện và kiểm tra nằm trong `dist/core/`. Từ `dist/ui/editor.mjs` sang `dist/studio.mjs` đã truyền project, generated, canRun và hàm lưu nháp. `dist/worker.mjs` và `dist/runtime.mjs` vẫn dùng hợp đồng một cấu hình của V1. Khi đổi giao thức, cập nhật cả bên gửi lẫn bên nhận. Giữ `dist/model.mjs` làm lớp tương thích với các ví dụ cũ.
+**Điểm nối sau refactor**　`dist/app.mjs` giữ dự án. Các quy tắc nằm trong `dist/core/`. Bộ sinh mã `generate.mjs` và `archive.mjs` cung cấp đầu vào cho thử nghiệm biên dịch. `dist/studio.mjs` gọi `ui/run.mjs` để điều khiển worker qua `sim/protocol.mjs`. Tách phần cứng mô phỏng trong `sim/devices.mjs` khỏi giao diện `ui/simulation.mjs`. Giữ API cũ của `dist/model.mjs` và `simulate` khi sửa.
 
 ## 4. Bản đồ mã nguồn ở mốc đối chiếu
 
@@ -110,3 +110,10 @@ Thêm một bản ghi bên dưới, dùng ngày thực hiện và kết quả th
 - Đạt 42/42 bài bằng `node --test test.mjs`. Xem kết quả trình duyệt và giới hạn còn lại ở [QA-V2.md](QA-V2.md).
 - Tệp dữ liệu gốc vẫn giữ nguyên khóa cũ. Nếu cần dùng lại bản V1, tải JSON và nháp trước, sau đó chạy bản gốc trên bản sao kho. Bản V1 không mở được JSON V2.
 - Bắt đầu V3 với PL-019. Các nhánh tùy chọn giữ trạng thái proposed.
+
+
+### 2026-12-16 · PL-019 đến PL-024 · done
+
+- Mốc trước V3 là `a1add0e`. Có phiên chạy độc lập, thời gian ảo, nhiều màn hình, DHT22, còi, nút và LED. [QA-V3.md](QA-V3.md) ghi bằng chứng G–H, 61/61 bài Node.js, thao tác trình duyệt, lỗi bộ hẹn giờ đã sửa và giới hạn kiểm chứng.
+- Giữ `schemaVersion: 2` và khóa lưu cũ. V2 chưa biết DHT22 và còi. Khi cần quay về V2, giữ bản JSON đầy đủ và nháp, tạo bản sao bỏ hai loại mới trước khi chuyển. Không ghi đè dữ liệu gốc.
+- V4 và danh mục mở rộng là đề xuất. Chưa có máy chủ biên dịch, firmware, kết nối USB hoặc kiểm chứng phần cứng thật.

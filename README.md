@@ -1,12 +1,14 @@
-# PinLab V2.0
+# PinLab V3.0
 
 Công cụ tiếng Việt để cấu hình GPIO và chạy thử mã Arduino cho ESP32-S3 N16R8 và ESP32-C3 Super Mini. Ứng dụng tĩnh, dùng HTML, CSS và JavaScript thuần. Tất cả mã chạy trên trình duyệt. Không cần tài khoản dịch vụ hay khóa API khi chạy cục bộ.
 
-[Mở PinLab](https://pinlab-esp32-vn.ngocgia-82.chatgpt.site) · Chọn **Cấu hình mẫu** để thử ST7789 với hai LED và một nút, hoặc hai OLED chia sẻ I2C trên C3.
+[Mở PinLab](https://pinlab-esp32-vn.ngocgia-82.chatgpt.site) · [Chạy ngay nhiệt kế DHT22](https://pinlab-esp32-vn.ngocgia-82.chatgpt.site/#demo-dht22) · [Lệnh mô phỏng và kết quả kiểm thử](docs/pinlab/QA-V3.md)
+
+Trong mẫu nhiệt kế, chọn **35°** rồi đợi lần đọc tiếp theo, tối đa 2 giây mô phỏng. Nhấn và nhả nút để tắt còi trong đợt nóng hiện tại. Chọn **28°** để hạ nhiệt. Sửa `LIMIT_C` ở trình soạn thảo và nhấn **Ctrl+Enter** để chạy từ đầu với ngưỡng mới. Âm thanh mặc định tắt.
 
 ## Kế hoạch phát triển và bàn giao
 
-Để tiếp tục dự án, đọc [hướng dẫn bàn giao](docs/pinlab/HANDOFF.md), [lộ trình từng chức năng](docs/pinlab/PinLab-ROADMAP.md) và [quy ước kỹ thuật](docs/pinlab/CONTRACTS.md). V2 đã triển khai các việc PL-001 đến PL-018. V3 trở đi là kế hoạch đề xuất. Xem việc tiếp theo bằng Node.js từ thư mục gốc.
+Để tiếp tục dự án, đọc [hướng dẫn bàn giao](docs/pinlab/HANDOFF.md), [lộ trình từng chức năng](docs/pinlab/PinLab-ROADMAP.md) và [quy ước kỹ thuật](docs/pinlab/CONTRACTS.md). PL-001 đến PL-024 đã hoàn thành. PL-025 là đề xuất nghiên cứu biên dịch cho V4. Xem việc tiếp theo bằng Node.js từ thư mục gốc.
 
 ```sh
 node docs/pinlab/next.mjs
@@ -32,17 +34,17 @@ Mở [trang nối dây](http://127.0.0.1:8000/) hoặc [trình soạn thảo](ht
 
 ## Cách sử dụng
 
-1. Chọn bo mạch và loại module đầu tiên. Dùng **Thêm module** để thêm thiết bị. Danh mục V2 có ST7789, SSD1306, quét I2C, LED có điện trở hạn dòng và nút nhấn thường hở. Giới hạn hiện tại là 16 module, một bus SPI và một bus I2C.
+1. Chọn bo mạch và loại module đầu tiên. Dùng **Thêm module** để thêm thiết bị. Danh mục có ST7789, SSD1306, quét I2C, DHT22, còi chủ động qua mạch đệm, LED có điện trở hạn dòng và nút nhấn thường hở. Giới hạn hiện tại là 16 module, một bus SPI và một bus I2C.
 2. Chọn module trên sơ đồ hoặc thanh tên. Đổi GPIO, địa chỉ, chế độ SPI. Khóa chân cần giữ khi sử dụng **Gợi ý chân**. Bấm vào tên lỗi để đến vị trí cần sửa. Chỉ áp dụng sau khi kiểm tra gợi ý. Phân biệt chân theo từng phiên bản trong **Vị trí chân** và **Tài liệu**.
 3. Dùng nút **⋯** cạnh danh sách loại module để đặt tên, nhân bản hoặc xóa. Trên sơ đồ nhiều module, kéo từng khối hoặc dùng phím mũi tên khi khối đang có tiêu điểm. **Xếp gọn** căn lại vị trí. Ctrl+Z và Ctrl+Shift+Z hoàn tác và làm lại thay đổi nối dây.
-4. Bấm vào tên dự án phía trên để đổi tên, mở bản cũ, lưu bản sao hoặc chuyển máy bằng JSON. V2 tự lưu theo ID dự án trên trình duyệt này. Nhập JSON tạo bản sao, giữ nguyên dự án cũ. Chỉ chia sẻ tệp sau khi xem lại mã nháp. Bản nháp V1 vẫn nằm dưới khóa cũ và có thể mở từ mục **Bản nháp trước V2**.
-5. Dùng **Viết & chạy** cho một màn hình hoặc chế độ quét I2C. Ctrl+Enter chạy thử, Esc dừng. Với nhiều module hoặc chỉ LED, nút nhấn, dùng **Viết mã** để chỉnh sửa và tải về. Khi mã nháp lệch sơ đồ, có thể so sánh, giữ nháp hoặc lưu bản sao trước khi thay thế.
+4. Bấm vào tên dự án phía trên để đổi tên, mở bản cũ, lưu bản sao hoặc chuyển máy bằng JSON. PinLab tự lưu theo ID dự án trên trình duyệt này. Nhập JSON tạo bản sao, giữ nguyên dự án cũ. Chỉ chia sẻ tệp sau khi xem lại mã nháp. Bản nháp V1 vẫn nằm dưới khóa cũ và có thể mở từ mục **Bản nháp trước V2**.
+5. Dùng **Viết & chạy** cho toàn mạch. Ctrl+Enter chạy thử, Esc dừng. Tạm dừng cạnh đồng hồ, chỉnh đầu vào rồi tiếp tục. Lọc Serial Monitor theo thiết bị. Dùng **Cấu hình mẫu** để thử hai OLED, hai LED và nút nhấn hoặc nhiệt kế trên S3 và C3. Khi mã nháp lệch sơ đồ, có thể so sánh, giữ nháp hoặc lưu bản sao trước khi thay thế.
 6. **Xuất mã** cho phép chọn mã từ sơ đồ hoặc bản nháp. Sao chép Arduino, platformio.ini, hoặc tải ZIP gồm `Arduino/PinLab/PinLab.ino`, `PlatformIO/src/main.cpp` và `PlatformIO/platformio.ini`. Mở đúng thư mục PlatformIO nếu dùng VS Code. Thư viện bổ sung do người dùng tự thêm vào mã nháp cần được khai báo thủ công.
 7. Đường SCL/SDA của ST7789 là SCK/MOSI. Chỉ dùng chung SPI nếu mỗi thiết bị có chân CS điều khiển riêng. Đối với I2C, đổi dây bus tác động đến mọi thành viên, mỗi OLED cần địa chỉ thực khác nhau. Không tự đổi địa chỉ trên module bằng cách đổi giá trị trong PinLab.
 
 ## Phạm vi mô phỏng
 
-Trình thông dịch chạy một tập con Arduino C++ trong Web Worker. Hỗ trợ hàm, biến, mảng một chiều, if, for, while, delay, millis, Serial, GPIO số, SPI, quét I2C ảo và một số lệnh đồ họa Adafruit cho ST7789 và SSD1306. Có giới hạn độ dài chương trình, dữ liệu mỗi khung và số lệnh liên tiếp.
+Trình thông dịch chạy một tập con Arduino C++ trong Web Worker. Hỗ trợ hàm, biến, mảng một chiều, if, for, while, delay, millis, Serial, GPIO số, DHT22, SPI, quét I2C ảo và một số lệnh đồ họa Adafruit cho ST7789 và SSD1306. Có giới hạn độ dài chương trình, dữ liệu mỗi khung và số lệnh liên tiếp.
 
 PinLab không tạo firmware và không đọc, nạp hay điều khiển bo thật. Thời gian, phông chữ, phép toán số, thư viện và thiết bị ngoại vi được mô phỏng gần đúng. Kết quả mô phỏng không đảm bảo mã sẽ biên dịch hoặc chạy trên phần cứng. Chưa hỗ trợ Wi-Fi, Bluetooth, FreeRTOS, ngắt, lớp C++ tùy chỉnh hoặc thư viện tùy ý. Dùng Arduino IDE hoặc PlatformIO cho bước biên dịch và nạp thật.
 
@@ -69,13 +71,16 @@ node docs/pinlab/next.mjs --check
 | core/boards.mjs, core/catalog.mjs | Hồ sơ bo, chân, loại thiết bị và nguồn kỹ thuật |
 | core/project.mjs, core/storage.mjs, core/history.mjs | Dữ liệu dự án V2, chuyển V1, lưu nháp và hoàn tác |
 | core/validate.mjs | Tài nguyên, chẩn đoán và gợi ý |
-| core/generate.mjs, core/archive.mjs | Sinh mã và đóng gói ZIP |
+| core/generate.mjs, core/thermometer.mjs, core/archive.mjs | Sinh mã toàn mạch, đọc nhiệt và đóng gói ZIP |
+| core/examples.mjs, core/inputs.mjs | Mạch tham khảo và kiểm tra đầu vào mô phỏng |
 | ui/ | Sơ đồ, bảng chân, dự án, xuất mã và kết nối trình soạn thảo |
 | model.mjs, guide.mjs | API tương thích và mẫu mã một màn hình, hướng dẫn |
 | diagram.mjs, pattern.mjs | Sơ đồ SVG và ảnh thử RGB565 |
 | studio.mjs, studio.css | Trình soạn thảo và các ví dụ |
 | language.mjs, runtime.mjs, worker.mjs | Phân tích cú pháp và thông dịch trong worker |
-| screen.mjs | Mô phỏng màn hình với Canvas |
+| sim/protocol.mjs, sim/devices.mjs | Phiên chạy, đồng hồ, sự kiện, mô hình thiết bị |
+| ui/run.mjs, ui/simulation.mjs, simulation.css | Quản lý worker và điều khiển thiết bị |
+| screen.mjs | Mỗi màn hình dùng một Canvas |
 | icons.mjs, mark.svg, Inter.woff2 | Biểu tượng và phông chữ |
 
 Phông Inter đi kèm giấy phép SIL Open Font License trong [Inter-LICENSE.txt](dist/Inter-LICENSE.txt).

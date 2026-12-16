@@ -1,6 +1,7 @@
+import {addThermometer} from './thermometer.mjs'
 import {sketch, ini, boards} from '../model.mjs'
 import {asLegacy} from './project.mjs'
-import {isSimulatable,addrHex} from './catalog.mjs'
+import {hasSingleDisplay,addrHex} from './catalog.mjs'
 import {validate,blocking} from './validate.mjs'
 
 export function mergeLibraries(entries){
@@ -17,6 +18,7 @@ function platform(p){
   const base=ini({board:p.board.id,screen:'i2c',driver:'wire'})
   const libs=[]
   for(const m of p.modules){
+    if(m.type==='dht22')libs.push('adafruit/DHT sensor library','adafruit/Adafruit Unified Sensor')
     if(['st7789','ssd1306'].includes(m.type)){
       libs.push('adafruit/Adafruit GFX Library','adafruit/Adafruit BusIO',
         m.type==='st7789'?'adafruit/Adafruit ST7735 and ST7789 Library':'adafruit/Adafruit SSD1306')
@@ -33,13 +35,16 @@ export function generate(p,art=''){
   const issues=validate(p)
   if(blocking(issues))return {issues,ino:'',cpp:'',ini:'',baseHash:null}
   const cfg=asLegacy(p)
-  const ino=isSimulatable(p)?sketch(cfg,p.board.revision,art):combined(p,issues)
-  const config=isSimulatable(p)?ini(cfg):platform(p)
+  const ino=hasSingleDisplay(p)?sketch(cfg,p.board.revision,art):combined(p,issues)
+  const config=hasSingleDisplay(p)?ini(cfg):platform(p)
   return {issues,ino,cpp:ino,ini:config,baseHash:signature(ino+'\n'+config)}
 }
 
 function combined(p,issues){
   const includes=new Set(['Arduino']),globals=[],init=[],start=[],loop=[],buttons=[],leds=[]
+  const sensors=[],outputs=[],displays=[]
+  const thermal=p.modules.some(m=>m.type==='dht22')
+  if(thermal&&!p.buses.some(b=>b.kind==='i2c'))start.push('Serial.begin(115200);')
   const lines=['// '+boards[p.board.id].name+' | PinLab',
     ...issues.map(i=>'// '+i.title+'. '+i.message)]
   for(const b of p.buses){
@@ -58,6 +63,18 @@ function combined(p,issues){
     const {params:a,pins:g}=m
     const constant=(key,n)=>globals.push(`constexpr int ${name}_${key} = ${n};`)
     switch(m.type){
+      case 'dht22':
+        includes.add('DHT')
+        constant('DATA',g.DATA)
+        globals.push(`DHT ${name}(${name}_DATA, DHT22);`)
+        init.push(`${name}.begin();`)
+        sensors.push(name)
+        break
+      case 'buzzer':
+        constant('SIG',g.SIG)
+        init.push(`pinMode(${name}_SIG, OUTPUT);`,`digitalWrite(${name}_SIG, LOW);`)
+        outputs.push(name+'_SIG')
+        break
       case 'led':
         constant('OUT',g.OUT)
         init.push(`pinMode(${name}_OUT, OUTPUT);`,`digitalWrite(${name}_OUT, LOW);`)
@@ -69,6 +86,7 @@ function combined(p,issues){
         buttons.push(name+'_IN')
         break
       case 'st7789':
+        displays.push({name,oled:false})
         includes.add('Adafruit_GFX');includes.add('Adafruit_ST7789')
         for(const k of ['DC','RES','CS'])constant(k,Number.isInteger(g[k])?g[k]:-1)
         globals.push(`Adafruit_ST7789 ${name}(&SPI, ${name}_CS, ${name}_DC, ${name}_RES);`)
@@ -80,13 +98,16 @@ function combined(p,issues){
         }
         start.push(`${name}.fillScreen(ST77XX_BLACK);`,`${name}.setTextColor(ST77XX_CYAN);`,
           `${name}.setTextSize(3);`,`${name}.setCursor(66, 107);`,`${name}.print("PinLab");`)
+        if(thermal)start.push(`${name}_ready = true;`)
         break
       case 'ssd1306':
+        displays.push({name,oled:true,height:a.height})
         includes.add('Adafruit_GFX'); includes.add('Adafruit_SSD1306')
         globals.push(`Adafruit_SSD1306 ${name}(128, ${a.height}, &Wire, -1, 100000UL, 100000UL);`)
         start.push(`if (${name}.begin(SSD1306_SWITCHCAPVCC, ${addrHex(a.address)}, false, false)) {`,
+          ...(thermal?[`  ${name}_ready = true;`]:[]),
           `  ${name}.clearDisplay();`,`  ${name}.setTextColor(SSD1306_WHITE);`,`  ${name}.setTextSize(2);`,
-          `  ${name}.setCursor(28, ${a.height===32?8:24});`,`  ${name}.print("PinLab");`,`  ${name}.display();`,
+          `  ${name}.setCursor(28, ${a.height===32?8:24});`,`  ${name}.print("${p.modules.filter(d=>d.type==='ssd1306').length>1?addrHex(a.address):'PinLab'}");`,`  ${name}.display();`,
           `} else Serial.println("OLED ${addrHex(a.address)} error");`)
         break
       case 'i2c-scan': scan=true; break
@@ -99,6 +120,12 @@ function combined(p,issues){
   for(const [index,name] of leds.entries()){
     const value=buttons.length?buttons[index%buttons.length]+'_pressed':'(millis() / 500UL) % 2'
     loop.push(`digitalWrite(${name}, ${value} ? HIGH : LOW);`)
+  }
+  if(thermal)addThermometer({globals,loop,sensors,outputs,buttons,displays})
+  else if(outputs.length){
+    const on=buttons.length?buttons.map(n=>n+'_pressed').join(' || '):'false'
+    for(const name of outputs)loop.push(`digitalWrite(${name}, ${on} ? HIGH : LOW);`)
+    loop.push('delay(20);')
   }
   return [...lines,...[...includes].map(lib=>'#include <'+lib+'.h>'),'',...globals,'',
     'void setup() {',...[...init,...start].map(s=>'  '+s),'}','','void loop() {',...loop.map(s=>'  '+s),'}',''].join('\n')

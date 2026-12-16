@@ -161,7 +161,7 @@ test('Hai LED và nút dùng biến riêng, kéo không thay đổi mã',()=>{
   assert.match(g.ino,/digitalRead\(pl_button1_IN\)/)
   assert.match(g.ino,/SPI_MODE3/)
   assert.equal(g.ino,g.cpp)
-  assert(!isSimulatable(p))
+  assert(isSimulatable(p))
   layout(p)
   p.modules[1].position.x+=35
   assert.deepEqual(generate(p),g)

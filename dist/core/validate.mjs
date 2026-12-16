@@ -32,7 +32,7 @@ export function validate(p){
   const board=p.board.id,rev=p.board.revision
   const issues=resourceIssues(p.modules.map(m=>({...catalog[m.type],id:m.id})))
   const busy=new Map(),groups=new Map()
-  const uart=board==='s3' && p.buses.some(b=>b.kind==='i2c')
+  const uart=board==='s3' && (p.buses.some(b=>b.kind==='i2c')||p.modules.some(m=>m.type==='dht22'))
   for(const slot of endpoints(p)){
     const n=slot.value,targets=targetOf(slot)
     if(n==='none'){
@@ -56,7 +56,7 @@ export function validate(p){
   for(const [message,g] of groups){
     const collision=g.type==='uart'&&uart
     issues.push(issue(collision?'UART_BUSY':g.type.toUpperCase(),title[g.type]+' · GPIO '+g.nums.sort((a,b)=>a-b).join(', '),
-      collision?'Mã I2C trên S3 dùng Serial qua UART0. Hãy chuyển các dây này sang GPIO khác.':message,g.targets,collision?'error':g.level))
+      collision?'Mã I2C hoặc DHT22 trên S3 dùng Serial qua UART0. Hãy chuyển các dây này sang GPIO khác.':message,g.targets,collision?'error':g.level))
   }
   for(const b of p.buses){
     const devices=p.modules.filter(m=>m.busId===b.id)

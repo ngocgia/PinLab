@@ -4,7 +4,7 @@
 
 ## Tiến độ ngày 16/12/2026
 
-V2.0 đã có trong kho. Xem [bằng chứng và giới hạn kiểm thử](QA-V2.md). Việc tiếp theo là **PL-019**, giao thức giữa trình soạn thảo và worker cho mô phỏng nhiều module. Dùng `node docs/pinlab/next.mjs` để kiểm tra trạng thái mới nhất.
+Đã triển khai PL-001 đến PL-024. Xem [nghiệm thu V2](QA-V2.md) và [nghiệm thu V3](QA-V3.md). Bước đề xuất cho V4 là **PL-025**, đánh giá biên dịch bằng PlatformIO Core. Dùng `node docs/pinlab/next.mjs` để xem trạng thái mới nhất.
 
 ## Mục tiêu V2.0 khi lập kế hoạch
 
@@ -304,7 +304,7 @@ Chỉnh đầu vào trong khi chương trình chạy và quan sát từng thiế
 
 Thêm phiên chạy, số thứ tự, sự kiện đầu vào và đích moduleId. Duy trì cơ chế dừng, tín hiệu báo worker còn hoạt động và giới hạn dữ liệu.
 
-**Tệp dự kiến**　`dist/worker.mjs`, `dist/studio.mjs`, `dist/protocol.mjs`
+**Tệp dự kiến**　`dist/sim/protocol.mjs`, `dist/worker.mjs`, `dist/ui/run.mjs`, `tests/simulation.mjs`
 
 - Chạy, dừng rồi chạy lại nhanh. Gói tin trễ của phiên cũ không đổi hình hoặc log. Một thao tác đầu vào không chạy lại setup.
 - Sai loại sự kiện, thiếu đích hoặc tràn hàng đợi phải báo lỗi có kiểm soát. Chạy lại được sau khi ngắt vòng lặp vô hạn.
@@ -315,7 +315,7 @@ Thêm phiên chạy, số thứ tự, sự kiện đầu vào và đích moduleI
 
 Ánh xạ thiết bị vào GPIO đã kiểm tra. Thêm đọc nút, điều khiển LED, trạng thái theo thời gian, delay và millis theo đồng hồ mô phỏng. Dùng đầu vào đã ghi cho kiểm thử.
 
-**Tệp dự kiến**　`dist/runtime.mjs`, `dist/language.mjs`, `dist/worker.mjs`
+**Tệp dự kiến**　`dist/runtime.mjs`, `dist/sim/devices.mjs`, `dist/core/inputs.mjs`, `dist/sim/protocol.mjs`
 
 - Bấm và nhả nút làm đổi đúng LED theo sketch, LED còn lại độc lập. Chạy lại cùng chuỗi sự kiện cho cùng kết quả ở mốc lấy mẫu.
 - Đọc sai chân hoặc gọi hàm ngoài phạm vi có lỗi kèm dòng. Không thực thi JavaScript tùy ý từ sketch hoặc JSON.
@@ -326,7 +326,7 @@ Thêm phiên chạy, số thứ tự, sự kiện đầu vào và đích moduleI
 
 Tạo trạng thái màn hình riêng cho mỗi đối tượng. Định tuyến SPI theo bus và CS, I2C theo bus và địa chỉ. Quét theo thiết bị hiện có.
 
-**Tệp dự kiến**　`dist/runtime.mjs`, `dist/screen.mjs`, `dist/language.mjs`, `dist/studio.mjs`
+**Tệp dự kiến**　`dist/sim/devices.mjs`, `dist/ui/simulation.mjs`, `dist/screen.mjs`, `tests/simulation.mjs`
 
 - Ghi hai chuỗi khác nhau lên hai OLED không lẫn ảnh. Quét thấy đúng hai địa chỉ, xóa một thì chỉ còn một. Không có phản hồi ở địa chỉ trống.
 - ST7789 sai chế độ hoặc sai chân báo lỗi đúng dòng. Giữ ví dụ đồ họa và ảnh RGB565 cũ.
@@ -337,7 +337,7 @@ Tạo trạng thái màn hình riêng cho mỗi đối tượng. Định tuyến
 
 Thêm nút nhấn, thanh trượt, công tắc lỗi, trạng thái ngõ ra và lọc log theo thiết bị. Cho tạm dừng, tiếp tục, chạy lại và chọn dòng lỗi.
 
-**Tệp dự kiến**　`dist/studio.mjs`, `dist/studio.css`, `dist/screen.mjs`
+**Tệp dự kiến**　`dist/ui/simulation.mjs`, `dist/ui/run.mjs`, `dist/studio.mjs`, `dist/simulation.css`
 
 - Đổi đầu vào khi chạy không mất thời gian mô phỏng. Tạm dừng giữ nguyên đồng hồ, tiếp tục không nhân đôi sự kiện.
 - Dừng phải ngắt timer, worker và âm thanh, đặt lại trạng thái khi chạy mới. Log dài được giới hạn và vẫn cuộn được.
@@ -348,7 +348,7 @@ Thêm nút nhấn, thanh trượt, công tắc lỗi, trạng thái ngõ ra và 
 
 Thêm kiểu DHT22 và còi chủ động theo hồ sơ xác minh, hỗ trợ mã mẫu đọc nhiệt độ, độ ẩm, lỗi cảm biến. Mặc định chỉ hiển thị còi bằng hình ảnh.
 
-**Tệp dự kiến**　`dist/catalog.mjs`, `dist/generate.mjs`, `dist/runtime.mjs`, `dist/language.mjs`, `dist/studio.mjs`
+**Tệp dự kiến**　`dist/core/catalog.mjs`, `dist/core/generate.mjs`, `dist/core/thermometer.mjs`, `dist/sim/devices.mjs`, `dist/ui/wiring.mjs`
 
 - Đổi nhiệt độ 25 → 35 → 28 °C lần lượt tắt, bật, tắt cảnh báo ở ngưỡng 30 °C. Màn hình và log thay đổi theo chu kỳ đọc.
 - Thử giá trị đúng ngưỡng và dữ liệu mất. Ghi lỗi cảm biến, không hiển thị số đo cũ như số mới. Nút tắt tiếng giữ lại cảnh báo nhìn thấy.
@@ -359,7 +359,7 @@ Thêm kiểu DHT22 và còi chủ động theo hồ sơ xác minh, hỗ trợ m�
 
 Đóng gói ví dụ nhiệt kế, nút điều khiển LED và hai OLED. Kiểm thử kịch bản G–H và công bố bảng lệnh Arduino được hỗ trợ.
 
-**Tệp dự kiến**　`test.mjs`, `tests/`, `dist/studio.mjs`, `README.md`
+**Tệp dự kiến**　`tests/simulation.mjs`, `dist/core/examples.mjs`, `docs/pinlab/QA-V3.md`, `README.md`
 
 - Chạy lại các kịch bản bằng thời gian ảo, so sánh đúng kết quả, dòng lỗi và trạng thái sau khi dừng. Mở lại dự án nhập chỉ chạy khi người dùng bấm.
 - Kiểm tra cả hai bo với các tổ hợp hợp lệ, giữ luồng đơn màn. Giao diện phân biệt mô phỏng, biên dịch và thử bo thật.

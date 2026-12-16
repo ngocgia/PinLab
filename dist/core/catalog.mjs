@@ -14,17 +14,25 @@ export const catalog = {
   'i2c-scan': {...display,title:'Quét I2C',subtitle:'I2C · Chưa xác định IC',bus:'i2c',params:{},
     docs:'https://docs.espressif.com/projects/arduino-esp32/en/latest/api/i2c.html',
     note:'Quét địa chỉ qua Serial 115200. Không suy ra loại IC từ địa chỉ.'},
-  led:{title:'LED',subtitle:'GPIO · LED có điện trở nối tiếp',bus:null,voltage:3.3,simulation:false,
+  dht22:{title:'DHT22',subtitle:'Nhiệt độ và độ ẩm · DATA',bus:null,voltage:3.3,simulation:true,
+    pins:{...power,DATA:'none'},params:{},docs:'https://learn.adafruit.com/dht/connecting-to-a-dhtxx-sensor',
+    note:'Dùng cảm biến hỗ trợ 3,3 V. Kiểm tra điện trở kéo DATA lên 3V3 (10 kΩ nếu chưa có). Đối chiếu nhãn chân trên module. Chu kỳ đọc từ 2 giây.'},
+  buzzer:{title:'Còi chủ động',subtitle:'GPIO · Qua mạch đệm, kích HIGH',bus:null,voltage:3.3,simulation:true,
+    pins:{...power,SIG:'none'},params:{},requiresDriver:true,hasDriver:true,
+    docs:'https://docs.sunfounder.com/projects/fusion-hat/en/latest/project/active_buzzer.html',
+    note:'Mô hình cụm còi 3,3 V có tầng đệm, SIG kích HIGH. Chỉ nối chân logic vào GPIO, không cấp tải còi trực tiếp. Xác minh nguồn và mạch đệm thực tế.'},
+  led:{title:'LED',subtitle:'GPIO · LED có điện trở nối tiếp',bus:null,voltage:3.3,simulation:true,
     pins:{GND:'GND',OUT:'none'},params:{},docs:'https://docs.arduino.cc/built-in-examples/basics/Blink/',
     note:'Chỉ dùng LED báo có điện trở hạn dòng nối tiếp phù hợp 3,3 V. OUT là ngõ ra GPIO, cực âm về GND.'},
-  button:{title:'Nút nhấn',subtitle:'GPIO · INPUT_PULLUP',bus:null,voltage:3.3,simulation:false,
+  button:{title:'Nút nhấn',subtitle:'GPIO · INPUT_PULLUP',bus:null,voltage:3.3,simulation:true,
     pins:{GND:'GND',IN:'none'},params:{},docs:gpioDocs,
     note:'Tiếp điểm thường hở giữa IN và GND. INPUT_PULLUP, nhấn đọc LOW.'}
 }
 export const MAX_MODULES = 16
 export const typeOf = cfg => cfg.screen==='spi' ? 'st7789' : cfg.driver==='wire' ? 'i2c-scan' : 'ssd1306'
 export const moduleName = m => m.name || catalog[m.type].title
-export const isSimulatable = p => p.modules.length===1 && catalog[p.modules[0].type].simulation
+export const hasSingleDisplay = p => p.modules.length===1 && !!catalog[p.modules[0].type].bus
+export const isSimulatable = p => p.modules.every(m=>catalog[m.type]?.simulation)
 export const busLabels = {spi:{SCK:'SCL',MOSI:'SDA'},i2c:{SCL:'SCL',SDA:'SDA'}}
 export function titleOf(p,m){
   const name=moduleName(m), peers=p.modules.filter(x=>moduleName(x)===name)

@@ -137,7 +137,7 @@ export function assertProject(p){
   }
   for(const b of p.buses){
     shape(b,['id','kind','lines'],'bus')
-    requireValue(['spi','i2c'].includes(b.kind)&&!kinds.has(b.kind)&&p.modules.some(m=>m.busId===b.id),'V2 hỗ trợ một bus đang dùng mỗi loại')
+    requireValue(['spi','i2c'].includes(b.kind)&&!kinds.has(b.kind)&&p.modules.some(m=>m.busId===b.id),'PinLab hỗ trợ một bus đang dùng mỗi loại')
     kinds.add(b.kind)
     const fields=Object.keys(busLabels[b.kind])
     shape(b.lines,fields,'dây bus')

@@ -1,5 +1,6 @@
+import {thermometer} from './core/examples.mjs'
 import {boards,preset,label,signals} from './core/boards.mjs'
-import {catalog,titleOf,isSimulatable} from './core/catalog.mjs'
+import {catalog,titleOf,isSimulatable,hasSingleDisplay} from './core/catalog.mjs'
 import {byId,fromLegacy,addModule,removeModule,setPin,modulePins,changeBoard,nameOf,assertProject} from './core/project.mjs'
 import {validate,suggestPins} from './core/validate.mjs'
 import {historyFor} from './core/history.mjs'
@@ -136,7 +137,7 @@ function highlight(key=picked,id=selected){
   all('.pin').forEach(row=>row.classList.toggle('lit',id===selected&&key===row.dataset.pin))
   const val=modulePins(read(),byId(read(),id))[key]
   $('hint').innerHTML=icon('info')+esc(key&&signals[key]?key+' · '+label(val)+' · '+signals[key]:
-    isSimulatable(read())?'Nối theo tên chân, không theo vị trí trên hình.':'Kéo để di chuyển module · Chọn dây để xem chân')
+    hasSingleDisplay(read())?'Nối theo tên chân, không theo vị trí trên hình.':'Kéo để di chuyển module · Chọn dây để xem chân')
 }
 
 $('pinRows').onchange=e=>{
@@ -168,7 +169,7 @@ $('board').onchange=e=>{
   const next=structuredClone(read()),board=e.target.value
   e.target.value=read().board.id
   const lost=changeBoard(next,board)
-  const usePreset=isSimulatable(next)
+  const usePreset=hasSingleDisplay(next)
   const info=lost.length?'Chân không có trên bo mới · '+esc(lost.join(', ')):'Có thể giữ các GPIO đang dùng.'
   confirmChange('Đổi sang '+boards[board].name,'<p>'+info+'</p><p>Giữ mã nháp. Các chân không còn trên bo sẽ chuyển sang chưa gán.</p>'+
     (usePreset?'<label class="check"><input id="defaults" type="checkbox" checked>Dùng bộ chân mẫu của bo mới</label>':''),()=>{
@@ -179,7 +180,7 @@ $('board').onchange=e=>{
 function resetPins(p,m){
   const kind=catalog[m.type].bus
   if(!kind){
-    const k=m.type==='led'?'OUT':'IN'
+    const k=Object.keys(m.pins).find(k=>!['GND','VCC'].includes(k))
     m.pins[k]='none'
     m.pins[k]=suggestPins(p).project.modules.find(x=>x.id===m.id).pins[k]
     return
@@ -206,7 +207,7 @@ $('editModule').onclick=()=>{
   moduleOptions(p,byId(p,selected),commit)
 }
 $('docs').onclick=()=>popup('Tài liệu kỹ thuật','book',guide(read().board.id)+
-  '<h3>Thiết bị V2</h3>'+Object.values(catalog).map(d=>'<p><a href="'+d.docs+'" target="_blank" rel="noopener">'+d.title+'</a> · '+d.note+'</p>').join('')+
+  '<h3>Thiết bị V3</h3>'+Object.values(catalog).map(d=>'<p><a href="'+d.docs+'" target="_blank" rel="noopener">'+d.title+'</a> · '+d.note+'</p>').join('')+
   '<p>Một bus mỗi loại. Hai thiết bị I2C dùng chung dây phải khác địa chỉ. Các màn SPI dùng chung cần CS riêng. <a target="_blank" rel="noopener" href="https://learn.adafruit.com/working-with-i2c-devices/address-conflicts">Adafruit · I2C</a> · <a target="_blank" rel="noopener" href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/spi_master.html">Espressif · SPI</a></p>')
 $('download').onclick=()=>{
   const wrap=document.createElement('div')
@@ -243,5 +244,21 @@ try{
 window.addEventListener('beforeunload',event=>{
   if(!saved){event.preventDefault();event.returnValue=true}
 })
+const demo=location.hash==='#demo-dht22'
+if(demo){
+  initial=thermometer()
+  layout(initial)
+  window.history.replaceState(null,'',location.pathname+location.search)
+}
 start(initial||fromLegacy(preset()))
-editorActions({read,save,backup,render})
+const openEditor=editorActions({read,save,backup,render})
+function runExample(){
+  const next=thermometer()
+  layout(next);start(next)
+  if(read()===next)openEditor(true)
+}
+$('demo').onclick=runExample
+window.addEventListener('hashchange',()=>{
+  if(location.hash==='#demo-dht22')runExample()
+})
+if(demo)openEditor(true)

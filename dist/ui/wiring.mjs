@@ -1,5 +1,5 @@
 import {boards,colors,label} from '../core/boards.mjs'
-import {titleOf, isSimulatable, addrHex} from '../core/catalog.mjs'
+import {titleOf, hasSingleDisplay, addrHex} from '../core/catalog.mjs'
 import {asLegacy,modulePins} from '../core/project.mjs'
 import {defs,s3,c3,display,circuit} from '../diagram.mjs'
 import {landscape, bitmap} from '../pattern.mjs'
@@ -28,6 +28,15 @@ function padPosition(board,n,dy){
   }
 }
 function drawing(m,p){
+  if(m.type==='dht22')return `<g transform="translate(218 44)">
+    <rect width="66" height="63" fill="#cee4ed" rx="5" stroke="#89a9be" stroke-width="2"/>
+    ${Array.from({length:6},(_,i)=>`<path d="M9 ${10+i*8}h48" stroke="#415971" stroke-width="4" stroke-dasharray="13 4"/>`).join('')}
+    <circle cx="32" cy="56" r="3" fill="#829aa7"/></g>`
+  if(m.type==='buzzer')return `<g transform="translate(250 74)">
+    <rect x="-37" y="-32" width="74" height="63" rx="4" fill="#12624e" stroke="#349782"/>
+    <circle r="28" fill="#14191f" stroke="#91abb7" stroke-width="2"/>
+    <circle r="8" fill="#080b13" stroke="#414b58"/>
+    <path d="M12 -13h8m-4 -4v8" stroke="#e1edf0" stroke-width="2"/></g>`
   if(m.type==='led') return `<g transform="translate(234 48)">
     <path d="M12 30v26m16-26v26" stroke="#b5bbc3" stroke-width="4"/>
     <path d="M3 34V17a17 17 0 0 1 34 0v17Z" fill="#ec4458" stroke="#ff8092" stroke-width="2"/>
@@ -40,7 +49,7 @@ function drawing(m,p){
   return `<g transform="translate(202 ${height(m)/2+15}) scale(.35) translate(-589 -230)">${display(asLegacy(p,m),img)}</g>`
 }
 export function wiring(p,selected,issues,compact=false,bounds=null){
-  if(isSimulatable(p))return circuit(asLegacy(p),img,issues,compact)
+  if(hasSingleDisplay(p))return circuit(asLegacy(p),img,issues,compact)
   const board=p.board.id
   const h=bounds?.height??Math.max(487,...p.modules.map(m=>m.position.y+height(m)+30))
   const w=bounds?.width??Math.max(830,...p.modules.map(m=>m.position.x+350))

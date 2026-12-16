@@ -1,10 +1,19 @@
 import {icon} from './icons.mjs'
 import {boards,sketch} from './model.mjs'
-import {makeDisplay} from './screen.mjs'
+import {simulationPanel} from './ui/simulation.mjs'
+import {sketchRunner} from './ui/run.mjs'
+import {hasSingleDisplay,titleOf} from './core/catalog.mjs'
 import {patternCode,landscape} from './pattern.mjs'
 
 const $=id=>document.getElementById(id)
 const button=(id,symbol,title)=>'<button class="square" id="'+id+'" title="'+title+'" aria-label="'+title+'">'+icon(symbol)+'</button>'
+// Opening a file never executes its draft. Only a generated TFT can be previewed implicitly.
+export function onEditorOpen(project,requested=false){
+  if(requested)return 'run'
+  if(project.code.text===null&&hasSingleDisplay(project)&&project.modules[0].type==='st7789')return 'preview'
+  return 'idle'
+}
+
 let dispose=null
 export function leaveStudio(){
   if(dispose)dispose()
@@ -116,10 +125,11 @@ void loop() {
 }
 export function enterStudio({cfg,revision,download,syntax,notify,onExit,project,generated,canRun,saveDraft,preview=false}){
   if(dispose)return true
-  const studio=$('studio'),spi=cfg.screen==='spi',scan=!spi&&cfg.driver==='wire'
+  const single=hasSingleDisplay(project)
+  const studio=$('studio'),spi=single&&cfg.screen==='spi',scan=single&&!spi&&cfg.driver==='wire'
   const {ino:base,ini:config}=generated
   const cached=project.code.text
-  const samples=canRun?examples(cfg,revision):new Map([['base',['Mã từ sơ đồ',()=>base]]])
+  const samples=single?examples(cfg,revision):new Map([['base',['Mã từ sơ đồ',()=>base]]])
   let canSave=true
   const title=spi?'ST7789':scan?'Bus I2C':'OLED SSD1306'
   const detail=spi?'240 × 240 · SPI_MODE'+cfg.mode:scan?'Thiết bị ảo':'128 × '+(cfg.driver==='oled32'?32:64)+' · '+cfg.address
@@ -156,7 +166,8 @@ export function enterStudio({cfg,revision,download,syntax,notify,onExit,project,
     </section>
     <div class="results">
       <section class="panel previewPanel">
-        <div class="resultTitle"><h2>${icon('display')}Mô phỏng</h2><span id="simState" role="status">Sẵn sàng</span></div>
+        <div class="resultTitle"><h2>${icon('display')}Mô phỏng</h2><span id="simState" role="status">Sẵn sàng</span><time id="simTime">0,0 s</time>
+          <button id="pause" disabled class="square" aria-label="Tạm dừng" title="Tạm dừng">${icon('pause')}</button></div>
         <div id="screenStage" class="${spi?'tft':scan?'scan':'oled'}">
           <div class="screenInfo"><strong>${title}</strong><span>${detail}</span></div>
           <div class="pcb" ${scan?'hidden':''}><canvas id="pixels" aria-label="Kết quả đồ họa mô phỏng"></canvas><i></i><i></i><i></i><i></i></div>
@@ -166,7 +177,8 @@ export function enterStudio({cfg,revision,download,syntax,notify,onExit,project,
         <div id="pinLevels" hidden></div>
       </section>
       <section class="panel consolePane">
-        <div class="resultTitle"><h2>${icon('terminal')}Serial Monitor</h2><span id="baud"></span>${button('clearSerial','trash','Xóa nhật ký')}</div>
+        <div class="resultTitle"><h2>${icon('terminal')}Serial Monitor</h2><span id="baud"></span>
+          <span id="filterWrap" class="select"><select id="logFilter" aria-label="Lọc nhật ký"><option value="">Serial</option><option value="*">Tất cả</option></select></span>${button('clearSerial','trash','Xóa nhật ký')}</div>
         <div class="logArea"><div id="log" role="log"></div><button id="errorLine" hidden></button></div>
       </section>
       <div class="simNote">${icon('info',16)}<span>Mô phỏng một phần Arduino C++ trong trình duyệt. Không biên dịch firmware hoặc giao tiếp với bo thật.</span></div>
@@ -179,6 +191,10 @@ export function enterStudio({cfg,revision,download,syntax,notify,onExit,project,
     <li><code>Serial.print()</code>, println, printf, pinMode, digitalWrite và digitalRead. Đầu vào chưa được kích ở mức 0, INPUT_PULLUP ở mức 1.</li>
     <li><code>tft.fillScreen()</code>, setRotation, setCursor, setTextColor, setTextSize, print, drawLine, drawPixel, drawRect, fillRect, fillCircle, drawCircle, drawTriangle, fillTriangle, drawRGBBitmap.</li>
     <li><code>Wire.begin()</code>, beginTransmission và endTransmission trên bus ảo. Với SSD1306, gọi <code>oled.display()</code> sau khi vẽ. Địa chỉ ảo do bạn chọn, không phải kết quả dò bo thật.</li></ul>
+    <h3>Thao tác trong V3</h3>
+    <p>Nhấn Chạy thử để chạy lại từ đầu. Dùng nút tạm dừng cạnh đồng hồ để giữ nguyên thời gian. Chỉnh đầu vào khi tạm dừng sẽ có hiệu lực khi tiếp tục.</p>
+    <p>Với DHT22, kéo thanh nhiệt độ, độ ẩm hoặc chọn Mất tín hiệu. Mẫu đọc mỗi 2 giây mô phỏng. Sửa LIMIT_C để đổi ngưỡng. Nhấn rồi nhả nút để tắt còi trong đợt nóng hiện tại. Âm thanh mặc định tắt.</p>
+    <p>Đọc cảm biến bằng DHT(pin, DHT22), begin(), readTemperature(), readHumidity() và isnan(). Mỗi OLED dùng địa chỉ riêng, mỗi TFT trên bus chung cần CS riêng. Bộ lọc Serial cho phép xem sự kiện từng module.</p>
     <h3>Phạm vi kiểm tra</h3>
     <p>PinLab đối chiếu chân trong mã với sơ đồ. Giả lập này không đo điện áp, tốc độ bus, tín hiệu BLK, bộ nhớ hay trạng thái khởi động. Phông chữ, phép tính và thời gian có thể khác phần cứng. Chưa hỗ trợ con trỏ tổng quát, lớp tự tạo, thư viện ngoài danh sách, Wi-Fi, Bluetooth hay FreeRTOS.</p>
     <p>Bản nháp được lưu trên trình duyệt này theo dự án. Khi đổi dây, mã tự viết được giữ lại. Dùng nút tải tệp để lưu lâu dài.</p></div>
@@ -186,8 +202,19 @@ export function enterStudio({cfg,revision,download,syntax,notify,onExit,project,
   window.scrollTo(0,0)
   const input=$('editorText'),pre=$('highlight'),gutter=$('gutter'),log=$('log')
   let draft=cached??base,last=null
-  let worker=null,timer,watchdog,ino=true,selection=[0,0,0,0],lastLine=0,error=0
-  let display=makeDisplay($('pixels'),cfg)
+  let timer,ino=true,selection=[0,0,0,0],lastLine=0,error=0
+  let previewing=false,paused=false
+  const runner=sketchRunner(receive,fail)
+  const panel=simulationPanel(project,(id,values)=>runner.input(id,values))
+  const names=new Map(project.modules.map(m=>[m.id,titleOf(project,m)]))
+  const filter=$('logFilter')
+  for(const [id,name] of names)filter.add(new Option(name,id))
+  const records=[]
+  let characters=0
+  filter.onchange=()=>{
+    log.replaceChildren()
+    for(const entry of records)if(visible(entry))show(entry.text,entry.style)
+  }
   function save(){
     canSave=saveDraft(draft)
     $('saveNote').textContent=canSave?'Đã lưu trên máy':'Lưu tạm trong thẻ'
@@ -226,17 +253,30 @@ export function enterStudio({cfg,revision,download,syntax,notify,onExit,project,
   function state(label,c=''){
     $('simState').textContent=label;$('simState').className=c
   }
-  function end(){
-    if(worker)worker.terminate()
-    worker=null;clearInterval(watchdog)
-    $('halt').disabled=true
+  function setPaused(flag){
+    paused=flag
+    panel.pause(flag)
+    const el=$('pause')
+    el.title=flag?'Tiếp tục':'Tạm dừng'
+    el.setAttribute('aria-label',el.title)
+    el.innerHTML=icon(flag?'play':'pause')
+  }
+  function end(clear=true){
+    runner.stop();panel.finish(clear);setPaused(false)
+    $('halt').disabled=$('pause').disabled=true
     if($('i2cChip'))$('i2cChip').disabled=false
+  }
+  $('pause').onclick=()=>{
+    if(!runner.active)return
+    runner.pause(!paused)
+    setPaused(!paused)
+    state(paused?'Tạm dừng':'Đang chạy',paused?'':'live')
   }
   function stop(){end();state('Đã dừng')}
   function clearError(){error=0;$('errorLine').hidden=true;gutter.querySelector('.bad')?.classList.remove('bad')}
   function changed(){
     if(!ino)return
-    if(worker)end()
+    if(runner.active)end()
     clearError()
     state('Chưa chạy lại');draft=input.value;paint()
     $('saveNote').textContent='Đang lưu…'
@@ -261,7 +301,26 @@ export function enterStudio({cfg,revision,download,syntax,notify,onExit,project,
       }
     }
   }
-  function append(text,style=''){
+  function visible(entry){
+    return filter.value==='*'||filter.value===(entry.id??'')
+  }
+  function clearLog(){
+    records.length=0;characters=0;log.replaceChildren()
+  }
+  function append(text,style='',id=null){
+    if(!text)return
+    text=String(text).slice(-32000)
+    const entry={text,style,id}
+    records.push(entry)
+    characters+=text.length
+    while(records.length>500||characters>36000)characters-=records.shift().text.length
+    if(visible(entry))show(text,style)
+  }
+  function event(id,text,ms){
+    if(!id)return
+    append('['+(ms/1000).toFixed(2)+' s] '+names.get(id)+' · '+text+'\n','runNote',id)
+  }
+  function show(text,style){
     if(!text)return
     const last=log.lastElementChild
     if(last&&last.className===style&&last.textContent.length<2048)last.textContent+=text
@@ -293,53 +352,55 @@ export function enterStudio({cfg,revision,download,syntax,notify,onExit,project,
     if(!el){el=document.createElement('span');el.id='live'+pin;$('pinLevels').append(el)}
     el.className=value?'high':'low';el.textContent='GPIO '+pin+' · '+(value?'HIGH':'LOW')
   }
-  function run(preview=false){
-    if(!canRun){notify('V2 hỗ trợ mô phỏng một màn hình. Bạn có thể tải mã và chạy qua PlatformIO.');return}
-    preview=preview===true
-    end();clearError()
-    if(!ino)selectTab(true)
-    if(!preview)save()
-    log.replaceChildren();$('pinLevels').hidden=true;$('pinLevels').replaceChildren()
-    $('baud').textContent=''
-    state('Đang chạy','live')
-    display=makeDisplay($('pixels'),cfg)
-    const address=Number($('i2cChip')?.value??cfg.address)
-    if(scan)append(address<0?'Bus ảo trống.\n':'Thiết bị ảo ở 0x'+address.toString(16).toUpperCase()+'.\n','runNote')
-    try{
-      worker=new Worker(new URL('./worker.mjs',import.meta.url),{type:'module'})
-      const task=worker
-      let seen=Date.now()
-      watchdog=setInterval(()=>{if(Date.now()-seen>7000)fail(0,'Đã ngắt chương trình không phản hồi. Kiểm tra vòng lặp.')},1000)
-      $('halt').disabled=false
-      if($('i2cChip'))$('i2cChip').disabled=true
-      worker.onmessage=({data})=>{
-        if(worker!==task)return
-        seen=Date.now()
-        if(data.state==='alive')return
-        try{
-          for(const [kind,...a] of data.list){
-            if(kind==='serial')append(a[0])
-            if(kind==='baud')$('baud').textContent=a[0]+' baud'
-            if(kind==='note')append(a[0]+'\n','runNote')
-            if(kind==='draw')display.draw(...a)
-            if(kind==='pin')pin(...a)
-          }
-          display.flush()
-          if(data.state==='done'){
-            end();state(preview?'Xem trước':'Đã chạy xong',preview?'':'live')
-            if(preview){
-              append('Bấm Chạy thử để xem dữ liệu Serial.','runNote')
-              if(generated.issues.length)append('\n'+generated.issues.map(i=>i.title).join(' · '),'runNote')
-            }
-            if(!log.textContent)append('Đã thực hiện setup(). Không có dữ liệu Serial.','runNote')
-          }
-          if(data.error)fail(data.error.line,data.error.message)
-        }catch(e){fail(0,e.message)}
+  function receive(data){
+    $('simTime').textContent=(data.ms/1000).toFixed(1).replace('.',',')+' s'
+    for(const [kind,id,...args] of data.list){
+      if(kind==='serial')append(args[0])
+      if(kind==='baud')$('baud').textContent=args[0]+' baud'
+      if(kind==='note')append(args[0]+'\n','runNote',id)
+      if(kind==='draw'){
+        panel.draw(id,...args)
+        if(args[0]==='print')event(id,'In '+String(args[1]).trim(),data.ms)
       }
-      worker.onerror=e=>{if(worker===task)fail(0,e.message||'Không thể mở trình mô phỏng. Thử tải lại trang.')}
-      worker.postMessage({text:draft,cfg,revision,address})
+      if(kind==='pin'){
+        panel.pin(id,args[1])
+        if(single||!id)pin(...args)
+        event(id,'GPIO '+args[0]+(args[1]?' HIGH':' LOW'),data.ms)
+      }
+      if(kind==='sample'){
+        panel.sample(id,...args)
+        event(id,args[0]===null?'Lỗi đọc':args[0]+' °C · '+args[1]+'%',data.ms)
+      }
+    }
+    if(data.list.some(([op])=>op==='draw'))panel.flush()
+    if(data.error){fail(data.error.line,data.error.message);return}
+    if(data.state==='done'){
+      end(false);state(previewing?'Xem trước':'Đã chạy xong',previewing?'':'live')
+      if(previewing)append('Bấm Chạy thử để xem dữ liệu Serial.','runNote')
+      if(!log.textContent)append('Đã thực hiện setup(). Không có dữ liệu Serial.','runNote')
+    }
+  }
+  function run(preview=false){
+    if(!canRun){notify('Dự án có module chưa hỗ trợ mô phỏng.');return}
+    previewing=preview===true
+    if(runner.active)end()
+    clearError()
+    if(!ino)selectTab(true)
+    if(!previewing)save()
+    clearLog();$('pinLevels').hidden=true;$('pinLevels').replaceChildren()
+    $('baud').textContent='';$('simTime').textContent='0,0 s'
+    state('Đang chạy','live')
+    const initial=panel.begin()
+    if(scan){
+      const address=Number($('i2cChip').value)
+      append(address<0?'Bus ảo trống.\n':'Thiết bị ảo ở 0x'+address.toString(16).toUpperCase()+'.\n','runNote')
+      $('i2cChip').disabled=true
+    }
+    try{
+      $('halt').disabled=$('pause').disabled=false
+      runner.start(draft,project,initial)
     }catch(e){fail(0,e.message)}
-    if(!preview&&matchMedia('(max-width:850px)').matches)$('screenStage').parentElement.scrollIntoView({block:'start'})
+    if(!previewing&&matchMedia('(max-width:850px)').matches)$('screenStage').parentElement.scrollIntoView({block:'start'})
   }
   function replaceCode(s){
     last=draft
@@ -370,33 +431,33 @@ export function enterStudio({cfg,revision,download,syntax,notify,onExit,project,
   }
   $('manual').onclick=()=>$('guideStudio').showModal()
   $('guideClose').onclick=()=>$('guideStudio').close()
-  $('clearSerial').onclick=()=>{log.replaceChildren();clearError()}
+  $('clearSerial').onclick=()=>{clearLog();clearError()}
   if($('i2cChip'))$('i2cChip').onchange=()=>state('Chưa chạy lại')
   const shortcut=e=>{
     if($('guideStudio').open)return
     if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}
-    if(e.key==='Escape'&&worker)stop()
+    if(e.key==='Escape'&&runner.active)stop()
     if(e.key.toLowerCase()==='s'&&(e.ctrlKey||e.metaKey)){e.preventDefault();save();notify(canSave?'Đã lưu bản nháp trên trình duyệt':'Đang lưu tạm. Hãy tải mã trước khi đóng thẻ.')}
   }
   window.addEventListener('keydown',shortcut)
-  window.addEventListener('pagehide',save)
+  const onHide=()=>{save();if(runner.active)stop()}
+  window.addEventListener('pagehide',onHide)
   dispose=()=>{
-    clearTimeout(timer);save();end()
-    window.removeEventListener('pagehide',save)
+    clearTimeout(timer);save();end();panel.dispose()
+    window.removeEventListener('pagehide',onHide)
     window.removeEventListener('keydown',shortcut)
   }
   selectTab(true)
   $('saveNote').textContent=cached!=null?'Đã mở bản nháp':'Mã từ sơ đồ'
+  if(!single)filter.value='*'
   append('Bấm Chạy thử để xem dữ liệu Serial.','runNote')
   if(generated.issues.length)append('\n'+generated.issues.map(i=>i.title).join(' · '),'runNote')
   if(!canRun){
     $('start').disabled=true
-    $('start').title='Mô phỏng chỉ hỗ trợ một màn hình'
-    $('screenStage').className='offline'
-    $('screenStage').innerHTML='<div>'+icon('layers',36)+'<h3>Mạch '+project.modules.length+' module</h3><p>V2 hỗ trợ viết và xuất mã cho mạch này. Mô phỏng hiện dùng được với một màn hình SPI hoặc I2C.</p></div>'
-    state('Chỉ soạn mã')
-    $('log').textContent='Dùng Xuất mã ở sơ đồ để tải dự án PlatformIO.'
-  }else if(preview)run()
-  else if(spi&&cached===null)run(true)
+    state('Chưa hỗ trợ')
+  }else{
+    const mode=onEditorOpen(project,preview)
+    if(mode!=='idle')run(mode==='preview')
+  }
   return true
 }

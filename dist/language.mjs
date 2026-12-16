@@ -3,9 +3,9 @@ export function problem(line,message){
   const e=new Error(message); e.line=line; throw e
 }
 const word=/^[A-Za-z_]\w*$/
-export const types=new Set('void int signed unsigned short long int8_t int16_t int32_t uint8_t uint16_t uint32_t uint64_t int64_t size_t byte word char bool boolean String float double auto Adafruit_ST7789 Adafruit_SSD1306'.split(' '))
+export const types=new Set('void int signed unsigned short long int8_t int16_t int32_t uint8_t uint16_t uint32_t uint64_t int64_t size_t byte word char bool boolean String float double auto DHT Adafruit_ST7789 Adafruit_SSD1306'.split(' '))
 const qualifiers=new Set(['static','const','constexpr','volatile','register'])
-const allowed=new Set(['Arduino.h','SPI.h','Wire.h','Adafruit_GFX.h','Adafruit_ST7789.h','Adafruit_SSD1306.h','math.h','stdint.h','cmath','stdio.h','stdlib.h'])
+const allowed=new Set(['Arduino.h','DHT.h','SPI.h','Wire.h','Adafruit_GFX.h','Adafruit_ST7789.h','Adafruit_SSD1306.h','math.h','stdint.h','cmath','stdio.h','stdlib.h'])
 const levels=[
  ['=','+=','-=','*=','/=','%=','^=','&=','|=','<<=','>>='],['?'],['||'],['&&'],['|'],['^'],['&'],['==','!='],['<','>','<=','>='],['<<','>>'],['+','-'],['*','/','%']
 ]
@@ -109,7 +109,7 @@ export function parse(source){
     const l=line(),{t,flags}=type(),items=[]
     do{
       const id=ident()
-      if(top&&peek()==='('&&!t.startsWith('Adafruit_')&&(peek(1)===')'||types.has(peek(1))||qualifiers.has(peek(1)))){
+      if(top&&peek()==='('&&t!=='DHT'&&!t.startsWith('Adafruit_')&&(peek(1)===')'||types.has(peek(1))||qualifiers.has(peek(1)))){
         take()
         const params=[]
         if(peek()==='void'&&peek(1)===')')take()
