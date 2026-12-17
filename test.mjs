@@ -151,3 +151,5 @@ import './tests/extensions.mjs'
 
 import './tests/library.mjs'
 import './tests/peripherals.mjs'
+import './tests/firmware/session.mjs'
+import './tests/firmware/import.mjs'

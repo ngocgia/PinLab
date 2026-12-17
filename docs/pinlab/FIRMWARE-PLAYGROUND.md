@@ -4,7 +4,7 @@
 
 **Quyết định đề xuất** — Xây một màn hình nhập chung và hai cách chạy. Mã nguồn đơn giản có thể dùng trình thông dịch hiện tại. Firmware đã biên dịch cần trình giả lập chip. Thử nghiệm ESP-EMU ngay với ảnh flash đã gộp, song song với phần nhập mã nguồn. Nhờ đó có thể đánh giá khả năng chạy BIN trước khi đầu tư dịch vụ biên dịch.
 
-V3.2 hiện cho sửa mã Arduino và chạy một tập con C++ trong trình duyệt. Ba cách nhập dưới đây là kế hoạch phát triển. Chưa có kết quả chạy firmware bên thứ ba trên PinLab.
+**Cập nhật 17/12/2026** · [V3.3](QA-V3.3.md) đã triển khai nhập, chọn cấu hình và báo cáo. [Thử ESP-EMU](decisions/ESP-EMU.md) đạt với hai chương trình do nhóm tự biên dịch trên trang thử riêng. Các bước chỉnh sửa, phân tích GPIO, chạy firmware và build dưới đây thuộc lộ trình tiếp theo.
 
 ## 1. Bắt đầu từ thứ người dùng đang có
 
@@ -147,6 +147,6 @@ Lưu phiên nhập `FirmwareSessionV1` riêng. Không nhét kho mã hoặc BIN v
 
 ## 7. Giao việc cho phiên phát triển tiếp theo
 
-> Đọc docs/pinlab/HANDOFF.md, FIRMWARE-PLAYGROUND.md, tasks.json và fixtures/firmware-cases.json. Bắt đầu PL-050 khi được giao triển khai. Kiểm tra git status và chạy node --test test.mjs trước khi sửa. Làm phiên nhập chỉ đọc, ba lựa chọn và trường hợp hủy giữ nguyên dự án. Chưa kết nối mạng, build, giả lập hoặc nạp. Khóa hành vi bằng test rồi cập nhật bằng chứng. Chạy node docs/pinlab/next.mjs --render và --check bằng hai lệnh riêng. Sau đó đề xuất PL-051 và PL-052. Giữ GPIO0, SPI_MODE3, nháp và hồ sơ cá nhân. Không đánh dấu tính năng hoàn thành từ kết quả mô phỏng giả của adapter.
+> Đọc HANDOFF.md, QA-V3.3.md, decisions/ESP-EMU.md và tasks.json. Bắt đầu V3.4 từ PL-056 và FP-13 sau khi kiểm tra git status, node --test test.mjs và node docs/pinlab/next.mjs --check. Giữ nguyên nháp, GPIO0, SPI_MODE3 và thư viện khi mở sketch trong bản sao. Chỉ chạy mã khi người dùng chủ động chọn và tất cả API thuộc phạm vi hỗ trợ. Tách PL-057 và PL-058 thành các bước có bằng chứng độc lập.
 
-**Bộ mẫu tối thiểu cần thu thập** gồm một ZIP do V3.2 xuất, một kho ví dụ công khai được cố định SHA và hai ảnh merged tin cậy, mỗi chip một ảnh, có bản nguồn cùng log kỳ vọng. Nếu có cả ba dạng của cùng một dự án, ưu tiên làm mẫu đối chiếu xuyên suốt. Mã băm của bản dựng khác chưa đủ kết luận firmware sai nếu môi trường hoặc thông tin build khác nhau.
+**Mẫu đã dùng** · ZIP PinLab, kho ngocgia/PinLab tại commit ghi trong QA-V3.3 và hai ảnh gộp tự dựng. Mã nguồn mẫu và cách đo nằm ở tests/firmware/emulator. Không dùng hash của một bản dựng để suy ra hành vi của bản khác.

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "purpose": "Kịch bản đề xuất cho kiểm thử, chưa phải bằng chứng đã thực hiện.",
+  "purpose": "Kịch bản nhập và thử firmware. Bằng chứng FP-01–12 trong QA-V3.3.md và decisions/ESP-EMU.md. FP-13–18 thuộc các mốc sau.",
   "inputs": {
     "A": "BIN",
     "B": "GitHub",

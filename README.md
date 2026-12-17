@@ -1,10 +1,16 @@
-# PinLab V3.2
+# PinLab V3.3
 
 Công cụ tiếng Việt để cấu hình GPIO và chạy thử mã Arduino cho ESP32-S3 N16R8 và ESP32-C3 Super Mini. Ứng dụng tĩnh, dùng HTML, CSS và JavaScript thuần. Tất cả mã chạy trên trình duyệt. Không cần tài khoản dịch vụ hay khóa API khi chạy cục bộ.
 
 [Mở PinLab](https://pinlab-esp32-vn.ngocgia-82.chatgpt.site) · [Chạy ngay nhiệt kế DHT22](https://pinlab-esp32-vn.ngocgia-82.chatgpt.site/#demo-dht22) · [Lệnh mô phỏng và kết quả kiểm thử](docs/pinlab/QA-V3.md)
 
 Trong mẫu nhiệt kế, chọn **35°** rồi đợi lần đọc tiếp theo, tối đa 2 giây mô phỏng. Nhấn và nhả nút để tắt còi trong đợt nóng hiện tại. Chọn **28°** để hạ nhiệt. Sửa `LIMIT_C` ở trình soạn thảo và nhấn **Ctrl+Enter** để chạy từ đầu với ngưỡng mới. Âm thanh mặc định tắt.
+
+## Nhập firmware
+
+[Mở BIN, GitHub hoặc ZIP](https://pinlab-esp32-vn.ngocgia-82.chatgpt.site/#firmware) · [Hướng dẫn và kiểm thử](docs/pinlab/QA-V3.3.md) · [Kết quả ESP-EMU](docs/pinlab/decisions/ESP-EMU.md)
+
+Chọn **Thử ZIP mẫu** để xem hai gốc Arduino và PlatformIO của ST7789 SPI_MODE3. Với BIN, kiểm tra chip, cấu trúc và SHA-256. Với GitHub, nhập URL kho công khai và ref tùy chọn. Chọn môi trường, xem mã, cảnh báo và tải báo cáo JSON. Phiên chỉ đọc giữ nguyên dự án đang mở. V3.3 chưa chạy hoặc nạp firmware nhập. Ứng dụng không tải tệp cục bộ lên dịch vụ ngoài.
 
 ## Thư viện cá nhân
 
@@ -22,7 +28,7 @@ V3.1 thêm GPS NEO-6M, microSD, DS3231, DS1307, SG90, A4988, INMP441, MAX98357A,
 
 ## Hướng phát triển cho BIN, GitHub và ZIP
 
-[Đề xuất Firmware Playground](docs/pinlab/FIRMWARE-PLAYGROUND.md) trình bày ba luồng nhập, cách phân biệt ảnh ứng dụng với ảnh flash đầy đủ và phương án kiểm chứng ESP-EMU cho C3 và S3. Xem [18 kịch bản nghiệm thu dự kiến](docs/pinlab/fixtures/firmware-cases.json). Đây là tài liệu thiết kế cho các phiên bản tiếp theo. V3.2 vẫn là phiên bản đang triển khai.
+[Kế hoạch tích hợp firmware](docs/pinlab/FIRMWARE-PLAYGROUND.md) và [18 kịch bản kiểm tra](docs/pinlab/fixtures/firmware-cases.json). V3.3 hoàn thành PL-050–055. V3.4 dự kiến thêm sửa nhiều tệp, xác nhận GPIO và thử ảnh đã kiểm chứng.
 
 ## Kế hoạch phát triển và bàn giao
 

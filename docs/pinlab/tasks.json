@@ -60,7 +60,7 @@
       "id": "FP",
       "title": "Nhập và thử firmware từ BIN, GitHub và ZIP",
       "release": "V3.3–V4.1 đề xuất",
-      "goal": "Xem FIRMWARE-PLAYGROUND.md. Thử trước hai ảnh merged bằng ESP-EMU song song với nhập mã nguồn. Các công việc mới đều ở mức đề xuất."
+      "goal": "V3.3 cho nhập và phân tích. ESP-EMU đã qua thử nghiệm riêng cho hai mẫu. V3.4 dự kiến cho làm việc với mã nhập, đối chiếu chân và thử chip ảo."
     }
   ],
   "tasks": [
@@ -1360,7 +1360,7 @@
       "priority": "P0",
       "size": "M",
       "title": "Phiên nhập chỉ đọc và ba lựa chọn",
-      "status": "proposed",
+      "status": "done",
       "dependsOn": [
         "PL-018",
         "PL-049"
@@ -1375,7 +1375,9 @@
         "Hủy, lỗi hoặc tệp không hỗ trợ đều giữ nguyên nháp, khóa chân, thư viện cá nhân và lịch sử.",
         "Không chạy, tải lên, build hoặc chạm USB khi vừa nhập. Mỗi nút bị khóa có lý do."
       ],
-      "evidence": [],
+      "evidence": [
+        "Phiên Worker tạm, hủy và bỏ kết quả muộn. Xem tests/firmware/session.mjs và QA-V3.3.md FP-01."
+      ],
       "blocker": null
     },
     {
@@ -1384,7 +1386,7 @@
       "priority": "P0",
       "size": "M",
       "title": "Đọc ZIP và chọn thư mục dự án",
-      "status": "proposed",
+      "status": "done",
       "dependsOn": [
         "PL-050"
       ],
@@ -1398,7 +1400,9 @@
         "ZIP V3.2 cho chọn Arduino hoặc PlatformIO. Không ghép hai bản chương trình.",
         "Dừng khi quá hạn mức thực hoặc gặp đường dẫn không hợp lệ. Dọn phiên tạm và giữ dữ liệu cũ."
       ],
-      "evidence": [],
+      "evidence": [
+        "Store và Deflate, CRC, giới hạn thực, đường dẫn và gốc Arduino, PlatformIO, ESP-IDF, bộ ảnh. Xem QA-V3.3.md FP-02–04."
+      ],
       "blocker": null
     },
     {
@@ -1407,7 +1411,7 @@
       "priority": "P0",
       "size": "L",
       "title": "Nhận dạng BIN và kiểm tra bộ ảnh flash",
-      "status": "proposed",
+      "status": "done",
       "dependsOn": [
         "PL-050"
       ],
@@ -1421,7 +1425,9 @@
         "Đối chiếu hai chip với mẫu đã biết và esptool. Thiếu layout thì liệt kê phần thiếu, không đoán offset hay bo.",
         "Chặn sai chip, sai hash đối chiếu, thiếu vùng, vượt giới hạn hoặc vùng chồng lấn. Không nhận lệnh trong manifest."
       ],
-      "evidence": [],
+      "evidence": [
+        "Hai mẫu đối chiếu esptool 5.7.0, ca âm và kiểm tra vùng trong tests/firmware/import.mjs. Xem QA-V3.3.md FP-05–07 và decisions/ESP-EMU.md."
+      ],
       "blocker": null
     },
     {
@@ -1430,7 +1436,7 @@
       "priority": "P1",
       "size": "M",
       "title": "Nhập kho GitHub công khai tại commit cố định",
-      "status": "proposed",
+      "status": "done",
       "dependsOn": [
         "PL-051"
       ],
@@ -1443,7 +1449,9 @@
         "Hai lần nhập cùng commit có cây nội dung tương ứng. Di chuyển nhánh không đổi phiên cũ.",
         "Có hướng nhập ZIP khi gặp CORS, giới hạn API, kho riêng hoặc thiếu submodule. Không lưu token."
       ],
-      "evidence": [],
+      "evidence": [
+        "Chốt SHA qua REST, ZIP hoặc cây nhỏ kiểm Git blob ID. Trình duyệt đọc 95 tệp tại 557915a, trùng hash cây với git archive. Xem QA-V3.3.md FP-08–09."
+      ],
       "blocker": null
     },
     {
@@ -1452,7 +1460,7 @@
       "priority": "P1",
       "size": "M",
       "title": "Báo cáo đầu vào và chọn môi trường",
-      "status": "proposed",
+      "status": "done",
       "dependsOn": [
         "PL-051",
         "PL-052",
@@ -1468,7 +1476,9 @@
         "Đổi môi trường cập nhật kết luận và hủy trạng thái sẵn sàng cũ. Tách chip khỏi bo cụ thể.",
         "Khi chưa đủ dữ liệu, giữ được báo cáo và danh sách bổ sung. Không tự nhận kết quả của tệp khác."
       ],
-      "evidence": [],
+      "evidence": [
+        "Đổi gốc, môi trường, chip, xem tệp và tải JSON. Xem QA-V3.3.md FP-10 và tests/firmware/import.mjs."
+      ],
       "blocker": null
     },
     {
@@ -1477,7 +1487,7 @@
       "priority": "P0",
       "size": "M",
       "title": "Đo khả năng chạy ESP-EMU trên trình duyệt",
-      "status": "proposed",
+      "status": "done",
       "dependsOn": [
         "PL-052"
       ],
@@ -1491,7 +1501,9 @@
         "Ghi riêng hash, log ứng dụng, hai lần chạy, khởi động lại, dừng, thời gian, RAM, hạn chế, quyền phân phối và quyết định từng chip.",
         "Có kết quả âm cho ảnh sai đích, thiếu vùng hoặc chỉ có log ROM. Không tuyên bố ngoại vi hay bo đã hoạt động khi chưa có bằng chứng."
       ],
-      "evidence": [],
+      "evidence": [
+        "Đo hai lượt và thử dừng mỗi chip với ESP-EMU v1.6.0. Xem decisions/ESP-EMU.md, tests/firmware/emulator/ và QA-V3.3.md FP-11–12."
+      ],
       "blocker": null
     },
     {
@@ -1500,7 +1512,7 @@
       "priority": "P1",
       "size": "L",
       "title": "Trình soạn thảo nhiều tệp và chạy nhanh sketch",
-      "status": "proposed",
+      "status": "todo",
       "dependsOn": [
         "PL-054",
         "PL-024"

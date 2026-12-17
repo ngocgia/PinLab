@@ -2,11 +2,11 @@
 
 **Bản kế hoạch ngày 15/12/2026** · [Mã nguồn gốc a5d7577](https://github.com/ngocgia/PinLab/tree/a5d75777698bee8fe139a62ea7421e0fb0dd805c) · [Bộ bàn giao trên GitHub](https://github.com/ngocgia/PinLab/tree/main/docs/pinlab)
 
-## Tiến độ ngày 16/12/2026
+## Tiến độ ngày 17/12/2026
 
 Đã triển khai PL-001 đến PL-024. Xem [nghiệm thu V2](QA-V2.md), [V3](QA-V3.md) và [V3.1](QA-V3.1.md). [V3.2](QA-V3.2.md) hoàn thành mô phỏng bảy nhóm PL-040, PL-042 đến 044, PL-046 đến 048, cùng PL-049 về thư viện cá nhân. V4 tạm dừng. Dùng `node docs/pinlab/next.mjs` để xem trạng thái mới nhất.
 
-**Đề xuất sau V3.2** · [Nhập và thử firmware từ BIN, GitHub và ZIP](FIRMWARE-PLAYGROUND.md) có 11 việc PL-050–060 và [18 kịch bản nghiệm thu](fixtures/firmware-cases.json). Chưa triển khai các việc mới. PL-050 là điểm vào khi chọn nhánh này. PL-055 thử ảnh flash gộp độc lập với bộ biên dịch V4.
+**[V3.3](QA-V3.3.md)** · PL-050–054 cho nhập BIN, GitHub và ZIP. PL-055 [thử nghiệm riêng với ESP-EMU](decisions/ESP-EMU.md) trên C3 và S3. Chưa chạy BIN trong bản công khai. Bước tiếp theo của [nhánh firmware](FIRMWARE-PLAYGROUND.md) là PL-056, PL-057 và PL-058.
 
 ## Mục tiêu V2.0 khi lập kế hoạch
 
@@ -660,7 +660,7 @@ V3.2 · Tạo, sửa, tìm kiếm, xóa và nhập xuất hồ sơ GPIO, SPI, I2
 
 ## FP · Nhập và thử firmware từ BIN, GitHub và ZIP (V3.3–V4.1 đề xuất)
 
-Xem FIRMWARE-PLAYGROUND.md. Thử trước hai ảnh merged bằng ESP-EMU song song với nhập mã nguồn. Các công việc mới đều ở mức đề xuất.
+V3.3 cho nhập và phân tích. ESP-EMU đã qua thử nghiệm riêng cho hai mẫu. V3.4 dự kiến cho làm việc với mã nhập, đối chiếu chân và thử chip ảo.
 
 ### PL-050 · Phiên nhập chỉ đọc và ba lựa chọn
 

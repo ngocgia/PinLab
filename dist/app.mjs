@@ -1,3 +1,4 @@
+import {openFirmware} from './ui/firmware-import.mjs'
 import {choices,library} from './ui/library.mjs'
 import {thermometer,fieldKit} from './core/examples.mjs'
 import {boards,preset,label,signals} from './core/boards.mjs'
@@ -300,3 +301,13 @@ function routeLibrary(){
 }
 window.addEventListener('hashchange',routeLibrary)
 routeLibrary()
+
+$('firmware').onclick=openFirmware
+function routeFirmware(){
+  if(location.hash==='#firmware'&&$('studio').hidden&&!modal.open){
+    window.history.replaceState(null,'',location.pathname+location.search)
+    openFirmware()
+  }
+}
+window.addEventListener('hashchange',routeFirmware)
+routeFirmware()

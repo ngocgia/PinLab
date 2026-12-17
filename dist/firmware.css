@@ -1,0 +1,52 @@
+#firmware{color:#c7d9ec}
+dialog.firmwareModal{width:min(730px,95vw)}
+.firmwareModal #content{display:grid;gap:17px;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.fwTabs,.fwPick{display:grid;gap:10px}
+.fwTabs{grid-template-columns:repeat(3,minmax(0,1fr));padding:5px;background:var(--base);border:1px solid var(--line);border-radius:13px;gap:4px}
+.fwTabs button{min-height:44px;background:transparent;border-color:transparent;color:var(--muted)}
+.fwTabs button:hover{color:white;background:var(--elev)}
+.fwTabs button[aria-pressed=true]{background:#143128;color:var(--mint);border-color:#326556}
+#fwForm{display:grid;gap:16px;min-width:0;grid-template-columns:minmax(0,1fr)}
+#fwDrop{display:flex;width:100%;min-width:0;min-height:172px;background:#10181c;border:1px dashed #497268;flex-direction:column;gap:10px;white-space:normal;padding:18px}
+#fwDrop:hover,#fwDrop.over{border-color:var(--mint);background:#142421}
+#fwDrop svg,#fwProgress{color:var(--mint)}
+#fwFilename{font-size:1.04rem;max-width:100%}
+#fwLimit,.fwHint,.fwTop>span{color:var(--muted);font-size:.89rem;line-height:1.55;font-weight:400}
+.fwHint,.fwActions,.fwTop,.fwTop>div,.fwIssues strong{display:flex;align-items:center;gap:10px}
+.fwHint{border-top:1px solid var(--line);padding-top:17px;align-items:flex-start}
+.fwHint svg{margin-top:2px}
+.fwTop,.fwActions{flex-wrap:wrap;justify-content:space-between}
+.fwTop svg,#fwDemo{color:var(--mint)}
+.fwTop>div{min-width:0}
+.fwActions>button:first-child{margin-right:auto}
+.fwActions{justify-content:flex-end;margin-top:3px}
+.fwPick{grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr))}
+.fwPick label:first-child:nth-last-child(3){grid-column:1/-1}
+.firmwareModal label{display:grid;gap:7px;color:#c8d3e0;font-size:.93rem;min-width:0}
+.firmwareModal #content input:not([type=checkbox]),.firmwareModal #content .select{margin:0;min-width:0;font-size:1rem}
+.firmwareModal #content select{height:44px;font-size:.95rem;min-width:0;text-overflow:ellipsis;padding-right:34px}
+.fwFacts{display:grid;grid-template-columns:minmax(100px,24%) minmax(0,1fr);font-size:.92rem;margin:0;gap:8px 16px;padding:16px;background:#0e131a;border-radius:12px}
+.fwFacts dt{color:var(--muted)}
+.fwFacts dd{margin:0;font-family:var(--mono);color:#ccebe4;overflow-wrap:anywhere}
+.fwIssues,#fwError{padding:14px 16px;border-radius:10px;font-size:.93rem;color:var(--amber);background:#2b231a}
+#content .fwIssues ul{margin:5px 0 0}
+#content .fwIssues li{color:#edd5b8;font-size:.9rem}
+#fwError{background:#341e23;color:#ffb4b7}
+.firmwareModal details{border-top:1px solid var(--line);padding-top:12px;min-width:0}
+.firmwareModal details>*+*{margin-top:11px}
+.firmwareModal summary{cursor:pointer;color:#bdcde2;font-size:.94rem;font-weight:550}
+.firmwareModal summary svg{vertical-align:middle}
+#fwCode{background:var(--base);border-radius:10px;padding:14px;overflow:auto;max-height:36dvh;color:#cde2fa;font: .91rem/1.55 var(--mono);white-space:pre;user-select:text}
+@media(max-width:1120px){#demo{display:none}#projects{min-width:0}}
+@media(max-width:850px){#firmware span{display:none}#firmware{padding:0;width:36px;min-height:35px;flex:none}}
+@media(max-width:540px){
+  .fwActions{gap:7px}
+  .fwActions button{padding:0 9px;font-size:.86rem;white-space:normal}
+  .fwActions svg{display:none}
+  .fwTabs button{font-size:.88rem;padding:0 4px;gap:5px}
+  #fwDrop{min-height:148px}
+  .fwFacts{gap:7px;font-size:.88rem;padding:11px}
+  #fwDemo{padding:0}
+  #fwLimit{font-size:.84rem}
+}
+@media(max-width:390px){.fwTabs button svg{display:none}.fwActions button{flex:1}.projectBar #projects>svg{display:none}}

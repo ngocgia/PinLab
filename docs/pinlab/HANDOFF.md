@@ -1,6 +1,6 @@
 # Bắt đầu tại đây · Bàn giao PinLab cho AI và lập trình viên
 
-**Hiện trạng**　V3.2 đã có thư viện cá nhân và mô phỏng 7 nhóm. Xem [QA-V3.2.md](QA-V3.2.md), [ADD-MODULE.md](ADD-MODULE.md) và [QA-V3.1.md](QA-V3.1.md). Mục 2 và 4 ghi mốc lịch sử V1.
+**Hiện trạng**　V3.3 đã có [nhập và phân tích firmware](QA-V3.3.md). Đã đo [ESP-EMU trên C3 và S3](decisions/ESP-EMU.md) trong trang thử tách biệt. Xem [QA-V3.2.md](QA-V3.2.md) cho thư viện cá nhân và mô phỏng 7 nhóm. Mục 2 và 4 ghi mốc lịch sử V1.
 
 | Cần biết | Mở tệp |
 |---|---|
@@ -51,7 +51,7 @@ Mở [trang nối dây](http://127.0.0.1:8000/) và [trình soạn thảo](http:
 
 ## 3. Giao việc tiếp theo
 
-**Nếu được giao nhánh firmware** · Đọc [định hướng](FIRMWARE-PLAYGROUND.md) và [18 kịch bản dự kiến](fixtures/firmware-cases.json). Chạy `node docs/pinlab/next.mjs PL-050`. PL-050–060 đều ở trạng thái `proposed`, chưa có bằng chứng triển khai. Khi bắt đầu, chỉ chuyển việc được chọn sang `todo` rồi `doing`. PL-051 đọc ZIP và PL-052 đọc ảnh có thể làm độc lập sau PL-050. PL-055 cần mẫu kiểm chứng của hai chip. Giữ PL-025–028 ở trạng thái đề xuất đến khi có yêu cầu triển khai V4.
+**Nhánh firmware** · PL-050–055 đã có bằng chứng. Khi bắt đầu V3.4, đọc [phạm vi](FIRMWARE-PLAYGROUND.md), [nghiệm thu](QA-V3.3.md) và chạy `node docs/pinlab/next.mjs PL-056`. Ưu tiên mở sketch tương thích trong bản sao có thể bỏ đi. Giữ bản nháp hiện tại đến khi người dùng quyết định tạo dự án. PL-057 cần chứng cứ đến tệp và dòng, PL-058 cần xử lý cách ly, giấy phép và ảnh đủ điều kiện. V4 vẫn tạm dừng.
 
 
 > Đọc QA-V3.2.md, ADD-MODULE.md và CONTRACTS.md. Chạy node --test test.mjs và node docs/pinlab/next.mjs --check. PL-040, PL-042 đến 044 và PL-046 đến 049 đã có kiểm thử. V4 vẫn tạm dừng. Nếu tiếp tục nhánh MX, ưu tiên yêu cầu mới của người dùng. PL-041 và PL-045 vẫn là đề xuất. Chưa xác minh kết quả Prompt API với mô hình thật hoặc kiểm thử trên bo vật lý.
@@ -133,3 +133,9 @@ Thêm một bản ghi bên dưới, dùng ngày thực hiện và kết quả th
 - Dữ liệu khai báo nằm ở `core/personal.mjs`, trích đoạn ở `core/datasheet.mjs`, giao diện ở `ui/library.mjs`. Không cho tệp JSON đăng ký mã thực thi.
 - Kiểm tra mô phỏng bằng `tests/lab.mjs` với thời gian ảo. Phân biệt khối setup đã nhận dạng trong adapter với các lệnh của trình thông dịch. Giữ tương thích các mạch và nháp cũ.
 - Xem [QA-V3.2](QA-V3.2.md) để thử lại 101 bài, kiểm tra giới hạn và tái lập bốn kịch bản trên trình duyệt.
+
+### 2026-12-17 · V3.3 · Nhập firmware
+
+- `dist/ui/firmware-import.mjs` mở từ thanh dự án và #firmware. `dist/import/session.mjs` quản lý vòng đời Worker. `report.mjs` tổng hợp kết quả và lý do chặn. Mỗi lần đổi gốc hoặc env phải tính lại.
+- `zip.mjs`, `github.mjs`, `detect.mjs` quản lý nguồn. `image.mjs` và `manifest.mjs` kiểm tra ảnh và vùng. Chưa có đường từ tệp nhập vào bộ thực thi.
+- 119 bài đạt. PL-055 có mã thử trong `tests/firmware/emulator/`. Không đóng gói WASM, ROM, .pio hoặc ảnh dựng vào website. Xem [quyết định](decisions/ESP-EMU.md) trước PL-058.

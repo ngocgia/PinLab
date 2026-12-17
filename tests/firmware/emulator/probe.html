@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<title>PinLab · Thử ngoại tuyến ESP-EMU</title>
+<h1>Kiểm tra firmware mẫu PinLab</h1>
+<p>Chỉ dùng hai tệp do nhóm tự biên dịch và gói ESP-EMU đã đối chiếu. Không có kết nối bo hoặc relay.</p>
+<button id="start">Chạy kiểm tra</button>
+<button id="stop">Dừng</button>
+<pre id="log"></pre>
+<script type="module">
+import {inspectImage} from './image.mjs'
+const log=document.getElementById('log'),start=document.getElementById('start')
+let worker,stop,halt=false
+document.getElementById('stop').onclick=()=>{halt=true;stop?.()}
+function append(text){log.textContent+=text+'\n'}
+function run(chip,bytes,cancel){
+  return new Promise(resolve=>{
+    const begin=performance.now()
+    worker=new Worker('./probe-worker.mjs',{type:'module'})
+    const timer=setTimeout(()=>finish('TIMEOUT'),15000)
+    function finish(reason){
+      clearTimeout(timer)
+      worker.terminate()
+      stop=null
+      append(chip+' · '+reason+' · '+Math.round(performance.now()-begin)+' ms')
+      resolve()
+    }
+    stop=()=>finish('STOP')
+    worker.onerror=e=>finish(e.message)
+    worker.onmessage=({data})=>{
+      if(data.first&&cancel)return finish('STOP sau tick 1')
+      if(data.done)finish(JSON.stringify(data))
+    }
+    worker.postMessage({chip,bytes})
+  })
+}
+start.onclick=async()=>{
+  start.disabled=true
+  halt=false
+  try{
+    for(const chip of ['c3','s3']){
+      const response=await fetch('./'+chip+'.bin')
+      if(!response.ok){append(chip+' thiếu tệp');continue}
+      const bytes=new Uint8Array(await response.arrayBuffer())
+      const meta=await inspectImage(bytes)
+      append(chip+' '+meta.sha+' · '+meta.kind+' · '+meta.appName)
+      if(!meta.integrity||meta.chip!==chip||!meta.appAt)continue
+      const short=await inspectImage(bytes.subarray(0,meta.appAt))
+      append('Chặn khi thiếu app = '+!short.integrity+' · chặn sai chip = '+(meta.chip!==(chip==='c3'?'s3':'c3')))
+      for(const cancel of [false,true,false]){
+        if(halt)return
+        await run(chip,bytes,cancel)
+      }
+    }
+  }catch(e){append(String(e))}finally{start.disabled=false}
+}
+</script>
+</html>

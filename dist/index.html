@@ -7,7 +7,7 @@
 <meta name="description" content="Tạo thư viện module cá nhân, kiểm tra GPIO trên ESP32, viết và xuất mã Arduino, PlatformIO cho màn hình, GPS, microSD, RTC, động cơ, âm thanh I2S, Wi-Fi và BLE. Mô phỏng các thiết bị được hỗ trợ.">
 <link rel="icon" href="mark.svg"><link rel="preload" href="Inter.woff2" as="font" type="font/woff2" crossorigin>
 <title>PinLab · Thiết kế và mô phỏng ESP32</title>
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="workspace.css"><link rel="stylesheet" href="simulation.css"><link rel="stylesheet" href="modules.css"><link rel="stylesheet" href="library.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="workspace.css"><link rel="stylesheet" href="simulation.css"><link rel="stylesheet" href="modules.css"><link rel="stylesheet" href="library.css"><link rel="stylesheet" href="firmware.css">
 <script type="module" src="app.mjs"></script>
 </head>
 <body>
@@ -27,6 +27,7 @@
   <div class="projectBar">
     <button id="projects" title="Lưu, mở và nhập dự án"><i data-i="folder"></i><span id="projectName"></span><i data-i="down"></i></button>
     <span id="saved" role="status"></span>
+    <button id="firmware" title="Nhập firmware" aria-label="Nhập firmware"><i data-i="upload"></i><span>Nhập firmware</span></button>
     <button id="library" title="Thư viện cá nhân" aria-label="Thư viện cá nhân"><i data-i="layers"></i><span>Thư viện</span></button>
     <button id="demo" class="subtle" title="Mở mạch mẫu và chạy thử nhiệt kế DHT22"><i data-i="thermometer"></i>Thử DHT22</button>
     <button id="undo" class="square" title="Hoàn tác nối dây" aria-label="Hoàn tác"><i data-i="undo"></i></button>
