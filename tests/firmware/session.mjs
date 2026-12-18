@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {importSession,checkSize,limits} from '../../dist/import/session.mjs'
+import {importSession,checkSize,limits} from '../../web/import/session.mjs'
 
 test('FP-01 · Hủy và đổi nguồn chấm dứt Worker, bỏ qua kết quả đến muộn',()=>{
   const workers=[],events=[]

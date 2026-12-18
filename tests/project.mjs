@@ -1,16 +1,16 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {preset,ini,sketch} from '../dist/model.mjs'
+import {preset,ini,sketch} from '../web/model.mjs'
 import {asLegacy,fromLegacy,readProject,addModule,removeModule,changeBoard,assertProject,
-  modulePins,setPin,endpoints,legacyKey,importFile,exportJSON} from '../dist/core/project.mjs'
-import {isSimulatable,titleOf} from '../dist/core/catalog.mjs'
-import {validate,resourceIssues,spiReadIssues,suggestPins,blocking} from '../dist/core/validate.mjs'
-import {historyFor} from '../dist/core/history.mjs'
-import {fork,projectStore,projectKey} from '../dist/core/storage.mjs'
-import {generate,mergeLibraries} from '../dist/core/generate.mjs'
-import {archive} from '../dist/core/archive.mjs'
-import {wiring,layout} from '../dist/ui/wiring.mjs'
+  modulePins,setPin,endpoints,legacyKey,importFile,exportJSON} from '../web/core/project.mjs'
+import {isSimulatable,titleOf} from '../web/core/catalog.mjs'
+import {validate,resourceIssues,spiReadIssues,suggestPins,blocking} from '../web/core/validate.mjs'
+import {historyFor} from '../web/core/history.mjs'
+import {fork,projectStore,projectKey} from '../web/core/storage.mjs'
+import {generate,mergeLibraries} from '../web/core/generate.mjs'
+import {archive} from '../web/core/archive.mjs'
+import {wiring,layout} from '../web/ui/wiring.mjs'
 
 const fixture=name=>JSON.parse(readFileSync(new URL('../docs/pinlab/fixtures/'+name+'.json',import.meta.url),'utf8'))
 const codes=p=>validate(p).map(i=>i.code)

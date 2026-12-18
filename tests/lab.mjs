@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
-import {generate} from '../dist/core/generate.mjs'
-import {channel,createEngine} from '../dist/sim/protocol.mjs'
+import {generate} from '../web/core/generate.mjs'
+import {channel,createEngine} from '../web/sim/protocol.mjs'
 
 // Deterministic virtual timers exercise the same generator, engine and transport as worker.mjs.
 export function lab(project,text=generate(project).ino,initial=[]){

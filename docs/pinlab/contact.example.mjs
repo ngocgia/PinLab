@@ -1,4 +1,4 @@
-// Example only. Copy to dist/modules/contact.mjs, then register it in index.mjs.
+// Example only. Copy to web/modules/contact.mjs, then register it in index.mjs.
 export const contact={
   title:'Tiếp điểm khô',subtitle:'GPIO · Kéo lên nội bộ',badge:'GPIO',icon:'button',
   voltage:3.3,pins:{GND:'GND',IN:'none'},

@@ -1,6 +1,6 @@
-# PinLab V3.5
+# PinLab V3.5.1 · Node.js
 
-Công cụ tiếng Việt để cấu hình GPIO và chạy thử mã Arduino cho ESP32-S3 N16R8 và ESP32-C3 Super Mini. Ứng dụng tĩnh, dùng HTML, CSS và JavaScript thuần. Tất cả mã chạy trên trình duyệt. Không cần tài khoản dịch vụ hay khóa API khi chạy cục bộ.
+Công cụ tiếng Việt để cấu hình GPIO và chạy thử mã Arduino cho ESP32-S3 N16R8 và ESP32-C3 Super Mini. Máy chủ Node.js cung cấp giao diện và API v1. Sơ đồ, soạn thảo, nháp và mô phỏng vẫn chạy trên trình duyệt. Không cần tài khoản dịch vụ hay khóa API khi chạy cục bộ.
 
 [Mở PinLab](https://pinlab-esp32-vn.ngocgia-82.chatgpt.site) · [Chạy ngay nhiệt kế DHT22](https://pinlab-esp32-vn.ngocgia-82.chatgpt.site/#demo-dht22) · [Lệnh mô phỏng và kết quả kiểm thử](docs/pinlab/QA-V3.md)
 
@@ -48,21 +48,15 @@ node docs/pinlab/next.mjs
 
 ## Chạy trên máy tính
 
-Cài Python 3, mở terminal ở thư mục gốc và chạy một trong các lệnh sau.
-
-**Windows**
-
-```powershell
-py -m http.server 8000 --bind 127.0.0.1 --directory dist
-```
-
-**Linux và macOS**
+Dùng Node.js 22 trở lên. Mở terminal tại thư mục gốc và chạy lệnh sau.
 
 ```sh
-python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+npm start
 ```
 
-Mở [trang nối dây](http://127.0.0.1:8000/) hoặc [trình soạn thảo](http://127.0.0.1:8000/#code). Trình duyệt cần hỗ trợ ES modules, Web Worker và Canvas. Mở bằng máy chủ HTTP để trình duyệt tải được các mô-đun và worker. Có thể triển khai nguyên thư mục `dist/` trên dịch vụ web tĩnh. Dịch vụ cần trả tệp `.mjs` với kiểu MIME JavaScript.
+Mở [PinLab](http://127.0.0.1:3000/) hoặc [API](http://127.0.0.1:3000/api/v1/health). Máy chủ Node.js chạy được ngay từ mã nguồn. Dùng `npm start -- --port 8000` để giữ địa chỉ của bản Python trước đây. Dữ liệu trình duyệt phụ thuộc cả tên máy và cổng.
+
+[Hướng dẫn Node.js, API và triển khai](docs/pinlab/NODEJS.md) có ví dụ PowerShell để lấy mẫu, kiểm tra GPIO và xuất Arduino, PlatformIO hoặc ZIP. Website công khai dùng Worker với cùng mã API. Giao diện chỉ gọi API để lấy mẫu công khai. Bản nháp, cấu hình riêng và BIN không tự động tải lên máy chủ.
 
 ## Cách sử dụng
 
@@ -88,16 +82,18 @@ PinLab không tạo firmware và không đọc, nạp hay điều khiển bo th�
 
 ## Kiểm thử
 
-Dùng Node.js 22 trở lên, không cần cài thêm gói.
+Chạy `npm test` để kiểm tra ứng dụng và HTTP Node. Cài công cụ đóng gói và kiểm tra thêm Worker bằng hai lệnh sau.
 
 ```sh
-node --test test.mjs
-node docs/pinlab/next.mjs --check
+npm ci
+npm run check
 ```
 
 ## Mã nguồn
 
-| Tệp trong dist | Chức năng |
+`server.js` khởi động HTTP. `server/` chứa API và hai cách chạy Node.js hoặc Worker. `scripts/build.mjs` tạo bản Worker trong `dist/`. `web/` chứa giao diện, dữ liệu và quy tắc dùng chung.
+
+| Tệp trong web | Chức năng |
 | --- | --- |
 | app.mjs, index.html, style.css, workspace.css | Kết nối các thao tác, trạng thái và bố cục |
 | core/boards.mjs, core/catalog.mjs | Hồ sơ bo, chân, loại thiết bị và nguồn kỹ thuật |
@@ -118,4 +114,4 @@ node docs/pinlab/next.mjs --check
 | screen.mjs | Mỗi màn hình dùng một Canvas |
 | icons.mjs, mark.svg, Inter.woff2 | Biểu tượng và phông chữ |
 
-Phông Inter đi kèm giấy phép SIL Open Font License trong [Inter-LICENSE.txt](dist/Inter-LICENSE.txt).
+Phông Inter đi kèm giấy phép SIL Open Font License trong [Inter-LICENSE.txt](web/Inter-LICENSE.txt).

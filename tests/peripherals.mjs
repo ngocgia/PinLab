@@ -1,12 +1,12 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {kit,fieldKit,radioKit,audioKit} from '../dist/core/examples.mjs'
-import {generate} from '../dist/core/generate.mjs'
+import {kit,fieldKit,radioKit,audioKit} from '../web/core/examples.mjs'
+import {generate} from '../web/core/generate.mjs'
 import {lab} from './lab.mjs'
-import {decodeRMC,sentence} from '../dist/sim/nmea.mjs'
-import {extensions} from '../dist/modules/index.mjs'
-import {catalog} from '../dist/core/catalog.mjs'
-import {extraSamples} from '../dist/ui/peripheral-panel.mjs'
+import {decodeRMC,sentence} from '../web/sim/nmea.mjs'
+import {extensions} from '../web/modules/index.mjs'
+import {catalog} from '../web/core/catalog.mjs'
+import {extraSamples} from '../web/ui/peripheral-panel.mjs'
 
 const make=(...types)=>kit('s3','Test',types)
 const events=(s,m)=>s.events('device',m.id).map(e=>e[2])

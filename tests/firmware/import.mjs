@@ -1,13 +1,13 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {deflateRawSync} from 'node:zlib'
-import {archive,crc32} from '../../dist/core/archive.mjs'
-import {preset,sketch,ini} from '../../dist/model.mjs'
-import {readZip} from '../../dist/import/zip.mjs'
-import {inspectImage} from '../../dist/import/image.mjs'
-import {sha256} from '../../dist/import/session.mjs'
-import {analyze,report} from '../../dist/import/report.mjs'
-import {github,repository} from '../../dist/import/github.mjs'
+import {archive,crc32} from '../../web/core/archive.mjs'
+import {preset,sketch,ini} from '../../web/model.mjs'
+import {readZip} from '../../web/import/zip.mjs'
+import {inspectImage} from '../../web/import/image.mjs'
+import {sha256} from '../../web/import/session.mjs'
+import {analyze,report} from '../../web/import/report.mjs'
+import {github,repository} from '../../web/import/github.mjs'
 
 function zip(rows){
   const body=[],dir=[]

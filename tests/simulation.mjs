@@ -1,15 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {generate} from '../dist/core/generate.mjs'
-import {channel,createEngine} from '../dist/sim/protocol.mjs'
-import {thermometer,dualOled,buttonDemo} from '../dist/core/examples.mjs'
-import {addModule,removeModule,fromLegacy,readProject} from '../dist/core/project.mjs'
-import {defaultInputs,applyInput} from '../dist/core/inputs.mjs'
-import {isSimulatable,hasSingleDisplay} from '../dist/core/catalog.mjs'
-import {validate} from '../dist/core/validate.mjs'
-import {simulateProject} from '../dist/runtime.mjs'
-import {preset} from '../dist/model.mjs'
-import {wiring,layout} from '../dist/ui/wiring.mjs'
+import {generate} from '../web/core/generate.mjs'
+import {channel,createEngine} from '../web/sim/protocol.mjs'
+import {thermometer,dualOled,buttonDemo} from '../web/core/examples.mjs'
+import {addModule,removeModule,fromLegacy,readProject} from '../web/core/project.mjs'
+import {defaultInputs,applyInput} from '../web/core/inputs.mjs'
+import {isSimulatable,hasSingleDisplay} from '../web/core/catalog.mjs'
+import {validate} from '../web/core/validate.mjs'
+import {simulateProject} from '../web/runtime.mjs'
+import {preset} from '../web/model.mjs'
+import {wiring,layout} from '../web/ui/wiring.mjs'
 
 import {lab} from './lab.mjs'
 function code(project,source){
@@ -252,7 +252,7 @@ test('Mẫu C3 vẫn báo nhiệt khi Wire hoặc OLED không khởi tạo đư�
 })
 
 test('Mở lại JSON có mã người dùng chỉ hiển thị nháp đến khi bấm chạy',async()=>{
-  const {onEditorOpen}=await import('../dist/studio.mjs')
+  const {onEditorOpen}=await import('../web/studio.mjs')
   assert.equal(onEditorOpen(fromLegacy(preset())),'preview')
   for(const p of [fromLegacy(preset()),thermometer(),dualOled()]){
     p.code={source:'user',text:'void setup(){while(true){}}void loop(){}',baseHash:generate(p).baseHash}

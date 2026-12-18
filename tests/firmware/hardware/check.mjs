@@ -2,11 +2,11 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {join} from 'node:path'
-import {verifyEngine} from '../../../dist/emulation/engine.mjs'
-import {diagnostic} from '../../../dist/emulation/samples.mjs'
-import {decision,uartTrace} from '../../../dist/emulation/policy.mjs'
-import {inspectTrace} from '../../../dist/emulation/parts/trace.mjs'
-import {analyze} from '../../../dist/import/report.mjs'
+import {verifyEngine} from '../../../web/emulation/engine.mjs'
+import {diagnostic} from '../../../web/emulation/samples.mjs'
+import {decision,uartTrace} from '../../../web/emulation/policy.mjs'
+import {inspectTrace} from '../../../web/emulation/parts/trace.mjs'
+import {analyze} from '../../../web/import/report.mjs'
 const dir=process.argv[2]
 if(!dir)throw Error('Truyền đường dẫn thư mục www/pkg của ESP-EMU 1.6.0.')
 const js=await verifyEngine(await readFile(join(dir,'esp_emu.js')),0)

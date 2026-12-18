@@ -1,11 +1,11 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {diagnostic,probes} from '../../dist/emulation/samples.mjs'
-import {decision} from '../../dist/emulation/policy.mjs'
-import {emulator} from '../../dist/emulation/runner.mjs'
-import {analyze,report} from '../../dist/import/report.mjs'
-import {inspectTrace,level} from '../../dist/emulation/parts/trace.mjs'
+import {diagnostic,probes} from '../../web/emulation/samples.mjs'
+import {decision} from '../../web/emulation/policy.mjs'
+import {emulator} from '../../web/emulation/runner.mjs'
+import {analyze,report} from '../../web/import/report.mjs'
+import {inspectTrace,level} from '../../web/emulation/parts/trace.mjs'
 const recorded=chip=>JSON.parse(readFileSync(new URL('./hardware/'+chip+'.json',import.meta.url)))
 async function sample(chip,probe=true){
   const file=diagnostic(chip,probe)

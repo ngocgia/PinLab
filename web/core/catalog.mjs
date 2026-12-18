@@ -4,7 +4,7 @@ import {extensions} from '../modules/index.mjs'
 const power = {GND:'GND', VCC:'3V3'}
 const display = {pins:power, voltage:3.3, simulation:true}
 const gpioDocs = 'https://docs.espressif.com/projects/arduino-esp32/en/latest/api/gpio.html'
-export const catalog = {
+export let catalog = {
   st7789: {...display, title:'ST7789', subtitle:'SPI · 240 × 240', bus:'spi',
     pins:{...power,RES:'none',DC:'none',BLK:'omit',CS:'omit'},
     params:{width:240,height:240,mode:3,polarity:'HIGH'},
@@ -53,4 +53,12 @@ export function registerPersonal(spec,expected){
   if(!Object.hasOwn(catalog,type))Object.defineProperty(catalog,type,{value:profile,enumerable:false})
   else if(JSON.stringify(catalog[type].spec)!==JSON.stringify(profile.spec))throw Error('Trùng mã hồ sơ cá nhân.')
   return type
+}
+
+// A synchronous API operation may register embedded module specs. Start with
+// only enumerable built-ins and discard personal entries, even on exceptions.
+export function withProjectCatalog(operation){
+  const previous=catalog
+  catalog={...previous}
+  try{return operation()}finally{catalog=previous}
 }

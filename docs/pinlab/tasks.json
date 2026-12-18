@@ -79,7 +79,7 @@
       "scope": "Tạo bộ dữ liệu mẫu cho preset, check, sketch, ini và khóa lưu nháp. Bao phủ hai bo, SPI, I2C quét bus và hai cỡ OLED. Chỉ thêm kiểm thử ở bước này.",
       "acceptance": [
         "Giữ 12 bài gốc và thêm phép so sánh với kết quả cố định cho 8 tổ hợp. Xác nhận đúng SPI_MODE3, CS = -1, sáu dây, cảnh báo UART và GPIO0.",
-        "Chạy bằng node --test test.mjs. Đổi thử một giá trị kỳ vọng phải làm bài tương ứng thất bại. Hoàn tác thay đổi thử và xác nhận dist/ nguyên vẹn."
+        "Chạy bằng node --test test.mjs. Đổi thử một giá trị kỳ vọng phải làm bài tương ứng thất bại. Hoàn tác thay đổi thử và xác nhận web/ nguyên vẹn."
       ],
       "evidence": [
         "2026-12-16 · 8 bộ dữ liệu cố định ở tests/legacy và kiểm tra khóa nháp, revision trong tests/legacy.mjs. Cố tình đổi SPI_MODE3 làm đúng một bài lỗi. Phục hồi đạt 21/21 trước khi refactor."
@@ -97,8 +97,8 @@
         "PL-001"
       ],
       "paths": [
-        "dist/project.mjs",
-        "dist/model.mjs",
+        "web/project.mjs",
+        "web/model.mjs",
         "test.mjs"
       ],
       "scope": "Định nghĩa ProjectV2 và chuyển cfg cũ sang mô hình mới. Giữ nguyên revision, chế độ SPI, cực tính BLK, địa chỉ, bản nháp và ý nghĩa từng dây.",
@@ -122,8 +122,8 @@
         "PL-002"
       ],
       "paths": [
-        "dist/storage.mjs",
-        "dist/studio.mjs"
+        "web/storage.mjs",
+        "web/studio.mjs"
       ],
       "scope": "Đọc khóa cũ khi mở đúng cấu hình, lưu bản mới theo projectId. Ghi bản tạm, đọc lại, chỉ đổi bản đang dùng khi hợp lệ. Cho tải bản sao nếu trình duyệt chặn lưu.",
       "acceptance": [
@@ -146,9 +146,9 @@
         "PL-002"
       ],
       "paths": [
-        "dist/catalog.mjs",
-        "dist/model.mjs",
-        "dist/guide.mjs"
+        "web/catalog.mjs",
+        "web/model.mjs",
+        "web/guide.mjs"
       ],
       "scope": "Tạo danh mục theo loại và phiên bản, mô tả chân, nguồn, tham số, liên kết tài liệu và từng khả năng. Chuyển ST7789, Wire, SSD1306 sang danh mục. Khai báo LED và nút.",
       "acceptance": [
@@ -172,8 +172,8 @@
         "PL-004"
       ],
       "paths": [
-        "dist/validate.mjs",
-        "dist/model.mjs",
+        "web/validate.mjs",
+        "web/model.mjs",
         "test.mjs"
       ],
       "scope": "Lập bảng sử dụng GPIO cho toàn dự án. Tái dùng pinInfo theo bo và revision. Xét chân thiếu, trùng, không có trên header, USB, bộ nhớ, UART và chân khởi động.",
@@ -197,8 +197,8 @@
         "PL-005"
       ],
       "paths": [
-        "dist/validate.mjs",
-        "dist/project.mjs"
+        "web/validate.mjs",
+        "web/project.mjs"
       ],
       "scope": "Dùng chung một cặp SDA và SCL theo busId. Chuẩn hóa địa chỉ 7 bit về số, phân biệt thiết bị thật và thao tác quét.",
       "acceptance": [
@@ -221,8 +221,8 @@
         "PL-005"
       ],
       "paths": [
-        "dist/validate.mjs",
-        "dist/catalog.mjs"
+        "web/validate.mjs",
+        "web/catalog.mjs"
       ],
       "scope": "Dùng chung đường dữ liệu đúng vai trò. Kiểm tra CS riêng, khả năng nhả bus, chế độ mỗi thiết bị và yêu cầu MISO. Lưu nhãn in SCL/SDA của TFT.",
       "acceptance": [
@@ -245,9 +245,9 @@
         "PL-005"
       ],
       "paths": [
-        "dist/catalog.mjs",
-        "dist/validate.mjs",
-        "dist/guide.mjs"
+        "web/catalog.mjs",
+        "web/validate.mjs",
+        "web/guide.mjs"
       ],
       "scope": "Kiểm tra ràng buộc đã có bằng chứng về nguồn, mức logic, hướng chân, ADC, PWM và UART. Ghi rõ phạm vi dữ liệu, tách cảnh báo phần mềm khỏi thông số vật lý.",
       "acceptance": [
@@ -272,8 +272,8 @@
         "PL-008"
       ],
       "paths": [
-        "dist/suggest.mjs",
-        "dist/app.mjs"
+        "web/suggest.mjs",
+        "web/app.mjs"
       ],
       "scope": "Giữ chân đã khóa, ưu tiên thay ít dây và kiểm tra lại toàn dự án sau khi đề xuất. Hiển thị chân cũ, mới, lý do và nút áp dụng.",
       "acceptance": [
@@ -298,9 +298,9 @@
         "PL-005"
       ],
       "paths": [
-        "dist/app.mjs",
-        "dist/index.html",
-        "dist/style.css"
+        "web/app.mjs",
+        "web/index.html",
+        "web/style.css"
       ],
       "scope": "Cho tìm theo tên hoặc giao tiếp, thêm và đổi tên thiết bị, sửa tham số, nhân bản không sao chép chân độc quyền. Xóa theo ID và dọn tham chiếu.",
       "acceptance": [
@@ -326,9 +326,9 @@
         "PL-010"
       ],
       "paths": [
-        "dist/app.mjs",
-        "dist/style.css",
-        "dist/guide.mjs"
+        "web/app.mjs",
+        "web/style.css",
+        "web/guide.mjs"
       ],
       "scope": "Chọn chân theo từng thiết bị, hiển thị chân trống, đã dùng, bị chặn và lý do. Bấm cảnh báo để chọn đúng chân cùng tài liệu nguồn.",
       "acceptance": [
@@ -351,9 +351,9 @@
         "PL-011"
       ],
       "paths": [
-        "dist/diagram.mjs",
-        "dist/app.mjs",
-        "dist/style.css"
+        "web/diagram.mjs",
+        "web/app.mjs",
+        "web/style.css"
       ],
       "scope": "Vẽ một bo và nhiều module theo đúng vị trí chân. Tách tọa độ khỏi tín hiệu, kéo thả, thu phóng, căn vừa, tô sáng cả hai đầu dây. Có bảng nối thay thế.",
       "acceptance": [
@@ -377,8 +377,8 @@
         "PL-011"
       ],
       "paths": [
-        "dist/history.mjs",
-        "dist/app.mjs"
+        "web/history.mjs",
+        "web/app.mjs"
       ],
       "scope": "Gộp một lần kéo, đổi bus hay áp dụng gợi ý thành một bước lịch sử. Tách lịch sử dây khỏi lịch sử văn bản.",
       "acceptance": [
@@ -403,9 +403,9 @@
         "PL-011"
       ],
       "paths": [
-        "dist/storage.mjs",
-        "dist/project.mjs",
-        "dist/app.mjs"
+        "web/storage.mjs",
+        "web/project.mjs",
+        "web/app.mjs"
       ],
       "scope": "Tải dự án về máy, nhập có xem trước, đổi tên, lưu thành bản sao. Kiểm tra dữ liệu, kích thước và phiên bản trước khi thay thế. Mặc định không tự chạy mã nhập.",
       "acceptance": [
@@ -431,9 +431,9 @@
         "PL-010"
       ],
       "paths": [
-        "dist/generate.mjs",
-        "dist/model.mjs",
-        "dist/catalog.mjs"
+        "web/generate.mjs",
+        "web/model.mjs",
+        "web/catalog.mjs"
       ],
       "scope": "Sinh include, ký hiệu theo ID, khai báo, khởi tạo bus, setup và loop có thứ tự ổn định. Hỗ trợ các màn hiện có, LED, nút. Trả chẩn đoán cho loại chưa hỗ trợ.",
       "acceptance": [
@@ -456,9 +456,9 @@
         "PL-015"
       ],
       "paths": [
-        "dist/generate.mjs",
-        "dist/model.mjs",
-        "dist/app.mjs"
+        "web/generate.mjs",
+        "web/model.mjs",
+        "web/app.mjs"
       ],
       "scope": "Xuất .ino, src/main.cpp và platformio.ini cùng cấu hình. Gộp thư viện theo định danh, phát hiện xung đột phiên bản. Cho sao chép riêng và tải một gói.",
       "acceptance": [
@@ -483,9 +483,9 @@
         "PL-015"
       ],
       "paths": [
-        "dist/studio.mjs",
-        "dist/app.mjs",
-        "dist/storage.mjs"
+        "web/studio.mjs",
+        "web/app.mjs",
+        "web/storage.mjs"
       ],
       "scope": "Phân biệt mã sinh và mã người dùng. So sánh thay đổi khi cấu hình lệch, cho giữ nháp, tạo bản sao hoặc nhận mã mới. Chọn nguồn khi xuất.",
       "acceptance": [
@@ -538,9 +538,9 @@
         "PL-018"
       ],
       "paths": [
-        "dist/sim/protocol.mjs",
-        "dist/worker.mjs",
-        "dist/ui/run.mjs",
+        "web/sim/protocol.mjs",
+        "web/worker.mjs",
+        "web/ui/run.mjs",
         "tests/simulation.mjs"
       ],
       "scope": "Thêm phiên chạy, số thứ tự, sự kiện đầu vào và đích moduleId. Duy trì cơ chế dừng, tín hiệu báo worker còn hoạt động và giới hạn dữ liệu.",
@@ -564,10 +564,10 @@
         "PL-019"
       ],
       "paths": [
-        "dist/runtime.mjs",
-        "dist/sim/devices.mjs",
-        "dist/core/inputs.mjs",
-        "dist/sim/protocol.mjs"
+        "web/runtime.mjs",
+        "web/sim/devices.mjs",
+        "web/core/inputs.mjs",
+        "web/sim/protocol.mjs"
       ],
       "scope": "Ánh xạ thiết bị vào GPIO đã kiểm tra. Thêm đọc nút, điều khiển LED, trạng thái theo thời gian, delay và millis theo đồng hồ mô phỏng. Dùng đầu vào đã ghi cho kiểm thử.",
       "acceptance": [
@@ -591,9 +591,9 @@
         "PL-020"
       ],
       "paths": [
-        "dist/sim/devices.mjs",
-        "dist/ui/simulation.mjs",
-        "dist/screen.mjs",
+        "web/sim/devices.mjs",
+        "web/ui/simulation.mjs",
+        "web/screen.mjs",
         "tests/simulation.mjs"
       ],
       "scope": "Tạo trạng thái màn hình riêng cho mỗi đối tượng. Định tuyến SPI theo bus và CS, I2C theo bus và địa chỉ. Quét theo thiết bị hiện có.",
@@ -618,10 +618,10 @@
         "PL-021"
       ],
       "paths": [
-        "dist/ui/simulation.mjs",
-        "dist/ui/run.mjs",
-        "dist/studio.mjs",
-        "dist/simulation.css"
+        "web/ui/simulation.mjs",
+        "web/ui/run.mjs",
+        "web/studio.mjs",
+        "web/simulation.css"
       ],
       "scope": "Thêm nút nhấn, thanh trượt, công tắc lỗi, trạng thái ngõ ra và lọc log theo thiết bị. Cho tạm dừng, tiếp tục, chạy lại và chọn dòng lỗi.",
       "acceptance": [
@@ -645,11 +645,11 @@
         "PL-022"
       ],
       "paths": [
-        "dist/core/catalog.mjs",
-        "dist/core/generate.mjs",
-        "dist/core/thermometer.mjs",
-        "dist/sim/devices.mjs",
-        "dist/ui/wiring.mjs"
+        "web/core/catalog.mjs",
+        "web/core/generate.mjs",
+        "web/core/thermometer.mjs",
+        "web/sim/devices.mjs",
+        "web/ui/wiring.mjs"
       ],
       "scope": "Thêm kiểu DHT22 và còi chủ động theo hồ sơ xác minh, hỗ trợ mã mẫu đọc nhiệt độ, độ ẩm, lỗi cảm biến. Mặc định chỉ hiển thị còi bằng hình ảnh.",
       "acceptance": [
@@ -675,7 +675,7 @@
       ],
       "paths": [
         "tests/simulation.mjs",
-        "dist/core/examples.mjs",
+        "web/core/examples.mjs",
         "docs/pinlab/QA-V3.md",
         "README.md"
       ],
@@ -745,9 +745,9 @@
         "PL-026"
       ],
       "paths": [
-        "dist/build.mjs",
-        "dist/studio.mjs",
-        "dist/studio.css"
+        "web/build.mjs",
+        "web/studio.mjs",
+        "web/studio.css"
       ],
       "scope": "Hiện nơi chạy, nội dung sắp gửi, hàng đợi, hủy, kết quả và liên kết dòng lỗi. Tách yêu cầu theo mã băm của đầu vào.",
       "acceptance": [
@@ -771,7 +771,7 @@
       "paths": [
         "builder/",
         "tests/build/",
-        "dist/build.mjs"
+        "web/build.mjs"
       ],
       "scope": "Xuất danh sách tệp, offset lấy từ kết quả build, bo, chip, phân vùng, phiên bản và SHA-256 từng tệp. Tải gói kèm hướng dẫn và hạn lưu.",
       "acceptance": [
@@ -792,8 +792,8 @@
         "PL-018"
       ],
       "paths": [
-        "dist/serial.mjs",
-        "dist/studio.mjs",
+        "web/serial.mjs",
+        "web/studio.mjs",
         "tests/serial/"
       ],
       "scope": "Kiểm tra khả năng của trình duyệt, yêu cầu chọn cổng bằng nút bấm. Chọn baud, đọc log, dừng, đóng cổng và tách log thật khỏi log mô phỏng.",
@@ -816,8 +816,8 @@
         "PL-029"
       ],
       "paths": [
-        "dist/flash.mjs",
-        "dist/serial.mjs",
+        "web/flash.mjs",
+        "web/serial.mjs",
         "tests/flash/"
       ],
       "scope": "Chọn công cụ nạp đã thử nghiệm, kiểm tra chip, bo, phân vùng, nguồn firmware, độ toàn vẹn và quyền truy cập. Dừng monitor trước khi nạp. Hiện bản tóm tắt để xác nhận.",
@@ -861,7 +861,7 @@
         "PL-018"
       ],
       "paths": [
-        "dist/assistant.mjs",
+        "web/assistant.mjs",
         "docs/pinlab/decisions/",
         "tests/assistant/"
       ],
@@ -885,9 +885,9 @@
         "PL-032"
       ],
       "paths": [
-        "dist/assistant.mjs",
-        "dist/validate.mjs",
-        "dist/guide.mjs"
+        "web/assistant.mjs",
+        "web/validate.mjs",
+        "web/guide.mjs"
       ],
       "scope": "Gửi các mã lỗi đã chọn và hồ sơ phần cứng tối thiểu. Yêu cầu trả lý do, nguồn và đề xuất thay đổi có cấu trúc. Kiểm tra lại bằng quy tắc cục bộ.",
       "acceptance": [
@@ -910,8 +910,8 @@
         "PL-033"
       ],
       "paths": [
-        "dist/assistant.mjs",
-        "dist/studio.mjs",
+        "web/assistant.mjs",
+        "web/studio.mjs",
         "tests/assistant/"
       ],
       "scope": "Hiện bản so sánh trước và sau, cho chọn thay đổi, kiểm tra trên bản sao và chạy thử sau thao tác chủ động. Giữ bản phục hồi.",
@@ -934,9 +934,9 @@
         "PL-022"
       ],
       "paths": [
-        "dist/catalog.mjs",
-        "dist/runtime.mjs",
-        "dist/generate.mjs"
+        "web/catalog.mjs",
+        "web/runtime.mjs",
+        "web/generate.mjs"
       ],
       "scope": "Gắn đầu vào tương tự theo khả năng từng chân. Dùng thanh trượt và hiển thị giá trị đọc, phân biệt giá trị thô với giá trị đã hiệu chuẩn.",
       "acceptance": [
@@ -957,9 +957,9 @@
         "PL-023"
       ],
       "paths": [
-        "dist/catalog.mjs",
-        "dist/runtime.mjs",
-        "dist/language.mjs"
+        "web/catalog.mjs",
+        "web/runtime.mjs",
+        "web/language.mjs"
       ],
       "scope": "Tách DHT11 khỏi DHT22. Mô hình DS18B20 có định danh và chu kỳ chuyển đổi riêng. Bổ sung tạo mã và thư viện theo từng loại.",
       "acceptance": [
@@ -981,9 +981,9 @@
         "PL-022"
       ],
       "paths": [
-        "dist/catalog.mjs",
-        "dist/generate.mjs",
-        "dist/runtime.mjs"
+        "web/catalog.mjs",
+        "web/generate.mjs",
+        "web/runtime.mjs"
       ],
       "scope": "Lần lượt thêm áp suất, nhiệt độ, độ ẩm và độ sáng theo khả năng đã xác minh từng loại. Cho đổi giá trị trong lúc chạy.",
       "acceptance": [
@@ -1005,10 +1005,10 @@
         "PL-022"
       ],
       "paths": [
-        "dist/catalog.mjs",
-        "dist/screen.mjs",
-        "dist/generate.mjs",
-        "dist/runtime.mjs"
+        "web/catalog.mjs",
+        "web/screen.mjs",
+        "web/generate.mjs",
+        "web/runtime.mjs"
       ],
       "scope": "Chọn đúng mạch chuyển I2C và thư viện tương thích. Mô phỏng hai hàng ký tự, vị trí con trỏ, xóa và đèn nền.",
       "acceptance": [
@@ -1030,9 +1030,9 @@
         "PL-022"
       ],
       "paths": [
-        "dist/catalog.mjs",
-        "dist/runtime.mjs",
-        "dist/generate.mjs"
+        "web/catalog.mjs",
+        "web/runtime.mjs",
+        "web/generate.mjs"
       ],
       "scope": "Cho chỉnh khoảng cách, xung phản hồi, mất phản hồi và trạng thái có chuyển động. Xác minh mạch chuyển mức theo biến thể.",
       "acceptance": [
@@ -1054,14 +1054,14 @@
         "PL-022"
       ],
       "paths": [
-        "dist/modules/rtc.mjs",
-        "dist/core/inputs.mjs",
-        "dist/sim/devices.mjs",
-        "dist/ui/simulation.mjs",
+        "web/modules/rtc.mjs",
+        "web/core/inputs.mjs",
+        "web/sim/devices.mjs",
+        "web/ui/simulation.mjs",
         "tests/extensions.mjs",
         "tests/simulation.mjs",
-        "dist/sim/peripherals.mjs",
-        "dist/ui/peripheral-panel.mjs",
+        "web/sim/peripherals.mjs",
+        "web/ui/peripheral-panel.mjs",
         "tests/peripherals.mjs"
       ],
       "scope": "V3.2 · Dùng giờ khởi tạo do người dùng đặt và đồng hồ mô phỏng, tách thông tin nguồn dự phòng của từng module.",
@@ -1087,9 +1087,9 @@
         "PL-022"
       ],
       "paths": [
-        "dist/catalog.mjs",
-        "dist/runtime.mjs",
-        "dist/generate.mjs"
+        "web/catalog.mjs",
+        "web/runtime.mjs",
+        "web/generate.mjs"
       ],
       "scope": "Cho nhập gia tốc và vận tốc góc ba trục, chọn đơn vị và phát lại một chuỗi mẫu.",
       "acceptance": [
@@ -1112,14 +1112,14 @@
         "PL-022"
       ],
       "paths": [
-        "dist/modules/motors.mjs",
-        "dist/core/inputs.mjs",
-        "dist/sim/devices.mjs",
-        "dist/ui/simulation.mjs",
+        "web/modules/motors.mjs",
+        "web/core/inputs.mjs",
+        "web/sim/devices.mjs",
+        "web/ui/simulation.mjs",
         "tests/extensions.mjs",
         "tests/simulation.mjs",
-        "dist/sim/peripherals.mjs",
-        "dist/ui/peripheral-panel.mjs",
+        "web/sim/peripherals.mjs",
+        "web/ui/peripheral-panel.mjs",
         "tests/peripherals.mjs"
       ],
       "scope": "V3.2 · Khai báo tài nguyên PWM và yêu cầu nguồn theo hồ sơ. Hiển thị góc lệnh mô phỏng và trạng thái ngắt điều khiển.",
@@ -1146,14 +1146,14 @@
         "PL-022"
       ],
       "paths": [
-        "dist/modules/motors.mjs",
-        "dist/core/inputs.mjs",
-        "dist/sim/devices.mjs",
-        "dist/ui/simulation.mjs",
+        "web/modules/motors.mjs",
+        "web/core/inputs.mjs",
+        "web/sim/devices.mjs",
+        "web/ui/simulation.mjs",
         "tests/extensions.mjs",
         "tests/simulation.mjs",
-        "dist/sim/peripherals.mjs",
-        "dist/ui/peripheral-panel.mjs",
+        "web/sim/peripherals.mjs",
+        "web/ui/peripheral-panel.mjs",
         "tests/peripherals.mjs"
       ],
       "scope": "V3.2 · Chọn một driver đã xác minh, mô phỏng tín hiệu bước, hướng và cho phép chạy. Ghi riêng cấu hình cấp nguồn.",
@@ -1180,14 +1180,14 @@
         "PL-022"
       ],
       "paths": [
-        "dist/modules/microsd.mjs",
-        "dist/core/inputs.mjs",
-        "dist/sim/devices.mjs",
-        "dist/ui/simulation.mjs",
+        "web/modules/microsd.mjs",
+        "web/core/inputs.mjs",
+        "web/sim/devices.mjs",
+        "web/ui/simulation.mjs",
         "tests/extensions.mjs",
         "tests/simulation.mjs",
-        "dist/sim/peripherals.mjs",
-        "dist/ui/peripheral-panel.mjs",
+        "web/sim/peripherals.mjs",
+        "web/ui/peripheral-panel.mjs",
         "tests/peripherals.mjs"
       ],
       "scope": "V3.2 · Bổ sung CS, đường đọc và thao tác tệp ảo trong bộ nhớ riêng từng dự án. Giới hạn kích thước, chỉ dùng tệp được chọn.",
@@ -1214,9 +1214,9 @@
         "PL-022"
       ],
       "paths": [
-        "dist/catalog.mjs",
-        "dist/runtime.mjs",
-        "dist/generate.mjs"
+        "web/catalog.mjs",
+        "web/runtime.mjs",
+        "web/generate.mjs"
       ],
       "scope": "Chọn dung lượng và quy tắc trang theo mã linh kiện. Thiết kế bộ nhớ ảo có thể đặt lại.",
       "acceptance": [
@@ -1239,14 +1239,14 @@
         "PL-022"
       ],
       "paths": [
-        "dist/modules/gps.mjs",
-        "dist/core/inputs.mjs",
-        "dist/sim/devices.mjs",
-        "dist/ui/simulation.mjs",
+        "web/modules/gps.mjs",
+        "web/core/inputs.mjs",
+        "web/sim/devices.mjs",
+        "web/ui/simulation.mjs",
         "tests/extensions.mjs",
         "tests/simulation.mjs",
-        "dist/sim/peripherals.mjs",
-        "dist/ui/peripheral-panel.mjs",
+        "web/sim/peripherals.mjs",
+        "web/ui/peripheral-panel.mjs",
         "tests/peripherals.mjs"
       ],
       "scope": "V3.2 · Bổ sung cổng UART theo khả năng bo, tốc độ và luồng NMEA mẫu tổng hợp. Hiển thị trạng thái có hoặc mất định vị.",
@@ -1273,14 +1273,14 @@
         "PL-022"
       ],
       "paths": [
-        "dist/modules/audio.mjs",
-        "dist/core/inputs.mjs",
-        "dist/sim/devices.mjs",
-        "dist/ui/simulation.mjs",
+        "web/modules/audio.mjs",
+        "web/core/inputs.mjs",
+        "web/sim/devices.mjs",
+        "web/ui/simulation.mjs",
         "tests/extensions.mjs",
         "tests/simulation.mjs",
-        "dist/sim/peripherals.mjs",
-        "dist/ui/peripheral-panel.mjs",
+        "web/sim/peripherals.mjs",
+        "web/ui/peripheral-panel.mjs",
         "tests/peripherals.mjs"
       ],
       "scope": "V3.2 · Tách nguồn và đích âm thanh. Dùng mẫu tổng hợp để kiểm tra định dạng, đồng hồ và tranh chấp tài nguyên.",
@@ -1306,14 +1306,14 @@
         "PL-022"
       ],
       "paths": [
-        "dist/modules/wireless.mjs",
-        "dist/core/inputs.mjs",
-        "dist/sim/devices.mjs",
-        "dist/ui/simulation.mjs",
+        "web/modules/wireless.mjs",
+        "web/core/inputs.mjs",
+        "web/sim/devices.mjs",
+        "web/ui/simulation.mjs",
         "tests/extensions.mjs",
         "tests/simulation.mjs",
-        "dist/sim/peripherals.mjs",
-        "dist/ui/peripheral-panel.mjs",
+        "web/sim/peripherals.mjs",
+        "web/ui/peripheral-panel.mjs",
         "tests/peripherals.mjs"
       ],
       "scope": "V3.2 · Mô phỏng kết nối, ngắt, thời gian chờ, dữ liệu mạng và đặc tính BLE trong tập ví dụ được công bố. Dùng thông tin giả.",
@@ -1339,9 +1339,9 @@
         "PL-020"
       ],
       "paths": [
-        "dist/core/personal.mjs",
-        "dist/core/datasheet.mjs",
-        "dist/ui/library.mjs",
+        "web/core/personal.mjs",
+        "web/core/datasheet.mjs",
+        "web/ui/library.mjs",
         "tests/library.mjs"
       ],
       "scope": "V3.2 · Tạo, sửa, tìm kiếm, xóa và nhập xuất hồ sơ GPIO, SPI, I2C, UART1. Chuẩn bị nháp từ trích đoạn với mô hình sẵn có hoặc quy tắc và trao đổi JSON thủ công.",
@@ -1366,8 +1366,8 @@
         "PL-049"
       ],
       "paths": [
-        "dist/import/session.mjs",
-        "dist/ui/firmware-import.mjs",
+        "web/import/session.mjs",
+        "web/ui/firmware-import.mjs",
         "tests/firmware/"
       ],
       "scope": "Mở BIN, GitHub hoặc ZIP trong phiên tạm độc lập với ProjectV2. Tính lại quyền thao tác dựa trên dữ liệu đã xác thực.",
@@ -1391,8 +1391,8 @@
         "PL-050"
       ],
       "paths": [
-        "dist/import/zip.mjs",
-        "dist/import/detect.mjs",
+        "web/import/zip.mjs",
+        "web/import/detect.mjs",
         "tests/firmware/"
       ],
       "scope": "Đọc có giới hạn trong Worker, liệt kê gốc Arduino, PlatformIO, ESP-IDF và gói ảnh.",
@@ -1416,8 +1416,8 @@
         "PL-050"
       ],
       "paths": [
-        "dist/import/image.mjs",
-        "dist/import/manifest.mjs",
+        "web/import/image.mjs",
+        "web/import/manifest.mjs",
         "tests/firmware/"
       ],
       "scope": "Phân biệt ảnh ứng dụng, ảnh gộp, thành phần rời, dữ liệu chưa rõ. Gắn bằng chứng cho từng trường.",
@@ -1441,7 +1441,7 @@
         "PL-051"
       ],
       "paths": [
-        "dist/import/github.mjs",
+        "web/import/github.mjs",
         "tests/firmware/"
       ],
       "scope": "Nhận kho công khai và ref riêng, chọn commit SHA, tải ZIP qua API được phép, dùng lại PL-051.",
@@ -1467,8 +1467,8 @@
         "PL-053"
       ],
       "paths": [
-        "dist/import/report.mjs",
-        "dist/ui/firmware-import.mjs",
+        "web/import/report.mjs",
+        "web/ui/firmware-import.mjs",
         "tests/firmware/"
       ],
       "scope": "Hợp nhất báo cáo A, B, C. Chọn cấu hình khi có nhiều thư mục, nhiều môi trường hoặc cả nguồn và BIN.",
@@ -1518,9 +1518,9 @@
         "PL-024"
       ],
       "paths": [
-        "dist/ui/workbench.mjs",
-        "dist/import/workspace.mjs",
-        "dist/import/saved.mjs",
+        "web/ui/workbench.mjs",
+        "web/import/workspace.mjs",
+        "web/import/saved.mjs",
         "tests/firmware/workbench.mjs"
       ],
       "scope": "Giữ cây nguồn và bản sửa riêng, ánh xạ lỗi về đúng tệp. Chỉ chạy sketch trong khả năng của V3.2.",
@@ -1546,9 +1546,9 @@
         "PL-011"
       ],
       "paths": [
-        "dist/analysis/",
-        "dist/core/validate.mjs",
-        "dist/ui/workbench.mjs",
+        "web/analysis/",
+        "web/core/validate.mjs",
+        "web/ui/workbench.mjs",
         "tests/firmware/workbench.mjs"
       ],
       "scope": "Phân tích hằng, chân ngoại vi, constructor, điều kiện build. Xác nhận đề xuất rồi tạo mạch mới.",
@@ -1574,8 +1574,8 @@
         "PL-055"
       ],
       "paths": [
-        "dist/emulation/",
-        "dist/ui/chip.mjs",
+        "web/emulation/",
+        "web/ui/chip.mjs",
         "tests/firmware/diagnostic/",
         "tests/firmware/workbench.mjs"
       ],
@@ -1603,7 +1603,7 @@
       ],
       "paths": [
         "builder/",
-        "dist/import/manifest.mjs",
+        "web/import/manifest.mjs",
         "tests/firmware/"
       ],
       "scope": "Chỉ sau khi V4 được mở lại. Dùng cấu hình đã duyệt, xuất gói và đưa lại qua PL-052.",
@@ -1626,8 +1626,8 @@
         "PL-058"
       ],
       "paths": [
-        "dist/emulation/parts/trace.mjs",
-        "dist/ui/scope.mjs",
+        "web/emulation/parts/trace.mjs",
+        "web/ui/scope.mjs",
         "tests/firmware/hardware/",
         "tests/firmware/scope.mjs"
       ],

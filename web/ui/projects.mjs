@@ -1,9 +1,9 @@
 import {choices,install} from './library.mjs'
-import {thermometer,dualOled,buttonDemo,fieldKit,audioKit,radioKit,kit} from '../core/examples.mjs'
+import {templates} from '../core/templates.mjs'
 import {$,all,esc,glyph,modal,popup,confirmChange,download,notify} from './common.mjs'
 import {icon} from '../icons.mjs'
 import {boards,preset} from '../core/boards.mjs'
-import {suggest} from '../model.mjs'
+import {loadTemplate} from './api.mjs'
 import {catalog,titleOf,MAX_MODULES} from '../core/catalog.mjs'
 import {addModule,removeModule,fromLegacy,nameOf,importFile,exportJSON} from '../core/project.mjs'
 import {fork} from '../core/storage.mjs'
@@ -53,30 +53,17 @@ export function projectMenu(p,store,start,commit){
   }))
 }
 export function presets(start){
-  const rows=[
-    ['GPS + microSD + RTC','S3 · UART1, SPI và I2C · Mô phỏng',()=>fieldKit()],
-    ['Micro và loa I2S','S3 · INMP441 và MAX98357A · Mô phỏng',()=>audioKit()],
-    ['Wi-Fi + BLE','C3 · Kết nối tích hợp · Mô phỏng',()=>radioKit()],
-    ['Servo và động cơ bước','S3 · SG90 và A4988 · Mô phỏng',()=>kit('s3','Động cơ',['sg90','a4988'])],
-    ['Nhiệt kế DHT22 · S3','ST7789 · Còi và nút tắt tiếng · Ngưỡng 30 °C',()=>thermometer()],
-    ['Nhiệt kế DHT22 · C3','OLED SSD1306 · Còi và nút tắt tiếng',()=>thermometer('c3')],
-    ['ST7789 + 2 LED + nút nhấn','S3 · Nhấn nút để bật hai LED',()=>buttonDemo()],
-    ['Hai màn hình OLED','C3 · GPIO0 và GPIO1 · địa chỉ 0x3C và 0x3D',()=>dualOled()],
-    ['Mẫu ST7789 · SPI_MODE3','S3 · SCK 42 · MOSI 41 · RES 44 · DC 43 · CS −1','s3','spi'],
-    ['ST7789 tránh UART0','S3 · SCK 42 · MOSI 41 · RES 16 · DC 17',()=>fromLegacy(suggest(preset()))],
-    ['ESP32-C3 Super Mini · ST7789','SCK 6 · MOSI 7 · RES 3 · DC 1','c3','spi'],
-    ['ESP32-S3 · Quét I2C','SDA 8 · SCL 9','s3','i2c'],
-    ['ESP32-C3 · Quét I2C','SDA 0 · SCL 1','c3','i2c']
-  ]
   popup('Cấu hình mẫu','layers','<p>Mở thành dự án mới. Kiểm tra nhãn chân, nguồn và địa chỉ trên module thật trước khi nối.</p><div class="choices">'+
-    rows.map(([t,d],i)=>choice('data-preset="'+i+'"',['gps','mic','wifi','motor','thermometer','thermometer','layers','layers'][i]||'display',t,d)).join('')+'</div>')
-  all('[data-preset]').forEach(button=>button.onclick=()=>{
-    const i=+button.dataset.preset,[title,,board,screen]=rows[i]
-    const next=typeof board==='function'?board():fromLegacy(preset(board,screen))
-    next.name=title
+    templates.map(({id,icon,title,description})=>choice('data-preset="'+id+'"',icon,title,description)).join('')+'</div>')
+  const buttons=all('[data-preset]')
+  for(const button of buttons)button.onclick=async()=>{
+    buttons.forEach(b=>b.disabled=true)
+    button.setAttribute('aria-busy','true')
+    const next=await loadTemplate(button.dataset.preset)
+    if(!button.isConnected||!modal.open)return
     layout(next)
     modal.close();start(next)
-  })
+  }
 }
 export function modulePicker(p,commit,start){
   const full=p.modules.length>=MAX_MODULES

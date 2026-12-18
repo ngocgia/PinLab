@@ -1,6 +1,8 @@
 # Giao ước kỹ thuật và cách kiểm thử PinLab
 
-**Trạng thái**　Ngày 16/12/2026, [V3.1](QA-V3.1.md) có hồ sơ trong [dist/modules/](../../dist/modules/). Khi thêm loại mới, dùng [quy ước hiện hành](ADD-MODULE.md). Các ví dụ thiết kế cũ bên dưới cần đối chiếu với mã. V3 đọc ProjectV2 và chạy nhiều thiết bị qua worker. Định dạng hiện hành nằm ở `dist/core/project.mjs` và `dist/sim/protocol.mjs`. Các tệp fixtures là ví dụ thiết kế. Biên dịch firmware là đề xuất V4.
+**V3.5.1** · [Node.js và API](NODEJS.md) dùng chung quy tắc với giao diện trong `web/`. Chạy `npm run check` sau khi cài công cụ bằng `npm ci`.
+
+**Trạng thái**　Ngày 16/12/2026, [V3.1](QA-V3.1.md) có hồ sơ trong [web/modules/](../../web/modules/). Khi thêm loại mới, dùng [quy ước hiện hành](ADD-MODULE.md). Các ví dụ thiết kế cũ bên dưới cần đối chiếu với mã. V3 đọc ProjectV2 và chạy nhiều thiết bị qua worker. Định dạng hiện hành nằm ở `web/core/project.mjs` và `web/sim/protocol.mjs`. Các tệp fixtures là ví dụ thiết kế. Biên dịch firmware là đề xuất V4.
 
 **Bổ sung V3.2**　[Thư viện cá nhân](QA-V3.2.md) dùng định dạng thư viện phiên bản 1. Loại cá nhân có `modules[].spec` trong ProjectV2. Kiểm tra cấu trúc và đối chiếu định nghĩa chuẩn trước khi dùng. Tách danh mục tích hợp khỏi hồ sơ cá nhân, giữ bản trong mạch ngay cả khi thư viện đổi. Worker bổ sung sự kiện `["device", moduleId, text, percent]` với −1 khi không có thang đo. Đầu vào chỉ gồm số và cờ được khai báo theo module.
 
@@ -59,7 +61,7 @@ Mỗi loại có định nghĩa trong danh mục do dự án quản lý. Cấu h
 
 ### Phạm vi nguồn cần đối chiếu
 
-`dist/guide.mjs` đang chứa danh sách tham chiếu. Dùng các liên kết sau làm điểm bắt đầu khi xác minh lại hồ sơ. Ghi phiên bản cụ thể trước khi công bố hỗ trợ mới.
+`web/guide.mjs` đang chứa danh sách tham chiếu. Dùng các liên kết sau làm điểm bắt đầu khi xác minh lại hồ sơ. Ghi phiên bản cụ thể trước khi công bố hỗ trợ mới.
 
 - [Espressif · ESP32-S3-DevKitC-1](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html) cho hàng chân, biến thể và khác biệt phiên bản.
 - [Apache NuttX · ESP32-C3 Super Mini](https://nuttx.apache.org/docs/latest/platforms/risc-v/esp32c3/boards/esp32c3-supermini/index.html) cho bo tham chiếu. Kiểm tra thêm sơ đồ nhà sản xuất của bo thực tế.

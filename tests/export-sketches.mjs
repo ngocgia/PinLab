@@ -1,9 +1,9 @@
 // Usage: node tests/export-sketches.mjs /path/to/new-output-folder
 import {mkdir,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
-import {kit,fieldKit,audioKit,radioKit} from '../dist/core/examples.mjs'
-import {extensions} from '../dist/modules/index.mjs'
-import {generate} from '../dist/core/generate.mjs'
+import {kit,fieldKit,audioKit,radioKit} from '../web/core/examples.mjs'
+import {extensions} from '../web/modules/index.mjs'
+import {generate} from '../web/core/generate.mjs'
 
 const dest=process.argv[2]
 if(!dest)throw Error('Cần đường dẫn thư mục mới để xuất các dự án kiểm thử.')

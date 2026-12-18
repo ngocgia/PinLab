@@ -30,7 +30,7 @@ node docs/pinlab/next.mjs PL-024
 - Sửa `LIMIT_C` từ 30 thành 39 rồi bấm chạy ở 35 °C, còi tắt. Khôi phục 30 và chạy lại, còi bật. Xác nhận khi mở lại dự án nhiều thiết bị, trạng thái là **Sẵn sàng**.
 - Giao diện 390 × 832 px trong khung trình duyệt hiển thị nhiệt kế, nút, trạng thái còi và nhật ký. Thử liên kết trực tiếp, chọn 35 °C và tắt tiếng. ST7789 giữ `HOT / MUTE`. Chưa thử trên điện thoại vật lý.
 - C3 hiển thị hai địa chỉ trên hai Canvas độc lập. Mẫu C3 DHT22 và SSD1306 đọc được 25 °C. Đã đối chiếu clipboard của cả sketch và cấu hình PlatformIO có thư viện DHT. S3 bật và tắt hai LED theo nút. Mẫu SPI_MODE3 gốc vẫn mở được bản xem trước và chạy.
-- Lỗi ban đầu `Illegal invocation` xuất hiện sau khung đầu tiên do gọi bộ hẹn giờ trình duyệt sai ngữ cảnh. Đã sửa trong `dist/sim/protocol.mjs`, thêm kiểm thử riêng và chạy lại trên Chrome.
+- Lỗi ban đầu `Illegal invocation` xuất hiện sau khung đầu tiên do gọi bộ hẹn giờ trình duyệt sai ngữ cảnh. Đã sửa trong `web/sim/protocol.mjs`, thêm kiểm thử riêng và chạy lại trên Chrome.
 
 ## Lệnh Arduino được mô phỏng
 
@@ -39,7 +39,7 @@ node docs/pinlab/next.mjs PL-024
 | Chương trình | `setup`, `loop`, hàm tự viết, biến, mảng một chiều, điều kiện, `for`, `while`, `delay`, `millis`, `micros`, `random` có thể tái hiện. Thời gian ảo có thể chậm khi tab ở nền. |
 | GPIO, Serial | `pinMode`, `digitalWrite`, `digitalRead`, `INPUT_PULLUP`, `Serial.begin`, `print`, `println`, một phần `printf`. Trạng thái nút được giữ đến khi nhả. |
 | I2C và SPI | `Wire.begin`, `beginTransmission`, `endTransmission`, `SPI.begin`, `Adafruit_ST7789.init`, `Adafruit_SSD1306.begin`. Kiểm tra khớp dây, mode, CS và địa chỉ. Không mô phỏng từng bit trên bus. |
-| Hiển thị | `fillScreen`, `clearDisplay`, `display`, `setCursor`, `setRotation`, `setTextColor`, `setTextSize`, `print`, các lệnh vẽ điểm, đường, hình và `drawRGBBitmap` cho TFT. Xem danh sách chính xác trong [devices.mjs](../../dist/sim/devices.mjs). |
+| Hiển thị | `fillScreen`, `clearDisplay`, `display`, `setCursor`, `setRotation`, `setTextColor`, `setTextSize`, `print`, các lệnh vẽ điểm, đường, hình và `drawRGBBitmap` cho TFT. Xem danh sách chính xác trong [devices.mjs](../../web/sim/devices.mjs). |
 | DHT22 | `DHT(pin, DHT22)`, `begin`, `readTemperature`, `readHumidity`, `isnan`. Bộ nhớ mẫu riêng 2 giây mỗi cảm biến. Mẫu dùng cảm biến đầu tiên điều khiển màn hình và còi, các cảm biến còn lại ghi ra Serial. |
 | Còi | Mô phỏng mức SIG bằng GPIO số. Tắt âm thanh mặc định, chọn **Âm thanh** để nghe khi còi bật. Âm thanh là tín hiệu minh họa. Chưa xác nhận âm lượng qua loa thật. |
 

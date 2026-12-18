@@ -1,8 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {boards,check,suggest,preset,ini,sketch,gpio,pinInfo,activeWires} from './dist/model.mjs'
-import {circuit} from './dist/diagram.mjs'
-import {landscape,patternCode} from './dist/pattern.mjs'
+import {boards,check,suggest,preset,ini,sketch,gpio,pinInfo,activeWires} from './web/model.mjs'
+import {circuit} from './web/diagram.mjs'
+import {landscape,patternCode} from './web/pattern.mjs'
 
 test('Mẫu SPI_MODE3 và cấu hình tránh UART0',()=>{
   const a=preset(),b=suggest(a)
@@ -88,8 +88,8 @@ test('Giải nén từng điểm ảnh trong hình RGB565 xuất cho Arduino',()
   assert.equal(at,240*240)
 })
 
-import {simulate} from './dist/runtime.mjs'
-import {examples} from './dist/studio.mjs'
+import {simulate} from './web/runtime.mjs'
+import {examples} from './web/studio.mjs'
 function run(code,cfg=preset(),limit=12,address=Number(cfg.address)){
   const out=[]
   let time=0

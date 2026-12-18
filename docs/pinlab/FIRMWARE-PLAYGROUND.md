@@ -1,5 +1,7 @@
 # PinLab · Nhập và thử firmware từ BIN, GitHub và ZIP
 
+**V3.5.1** · [Node.js và API](NODEJS.md) dùng chung quy tắc với giao diện trong `web/`. Chạy `npm run check` sau khi cài công cụ bằng `npm ci`.
+
 **Đề xuất kỹ thuật ngày 16/12/2026** · [Bản nền V3.2](https://github.com/ngocgia/PinLab/commit/5cb934e40047f1286f13e6e1fa1d42ef9e9718d8) · [Danh sách công việc](tasks.json) · [Kịch bản nghiệm thu](fixtures/firmware-cases.json)
 
 **Quyết định đề xuất** — Xây một màn hình nhập chung và hai cách chạy. Mã nguồn đơn giản có thể dùng trình thông dịch hiện tại. Firmware đã biên dịch cần trình giả lập chip. Thử nghiệm ESP-EMU ngay với ảnh flash đã gộp, song song với phần nhập mã nguồn. Nhờ đó có thể đánh giá khả năng chạy BIN trước khi đầu tư dịch vụ biên dịch.
@@ -56,7 +58,7 @@ Tách kết quả chip C3 khỏi xác minh pinout Super Mini. Với S3 N16R8, ki
 
 ## 4. B và C · Một quy trình cho mã nguồn
 
-**Làm ZIP trước.** Dùng chính ZIP PinLab xuất làm mẫu đầu tiên. Trong [archive.mjs](../../dist/core/archive.mjs), một ZIP có cả `Arduino/PinLab/PinLab.ino` và `PlatformIO/src/main.cpp` cùng `PlatformIO/platformio.ini`. Trình nhập phải đề xuất hai lựa chọn. Nếu ghép cả hai, chương trình sẽ có hai bản setup và loop.
+**Làm ZIP trước.** Dùng chính ZIP PinLab xuất làm mẫu đầu tiên. Trong [archive.mjs](../../web/core/archive.mjs), một ZIP có cả `Arduino/PinLab/PinLab.ino` và `PlatformIO/src/main.cpp` cùng `PlatformIO/platformio.ini`. Trình nhập phải đề xuất hai lựa chọn. Nếu ghép cả hai, chương trình sẽ có hai bản setup và loop.
 
 | Dạng dự án | Dấu hiệu cần đọc | Phạm vi đầu tiên |
 |---|---|---|
@@ -106,10 +108,10 @@ flowchart TD
 
 | Thành phần dự kiến | Trách nhiệm và ranh giới |
 |---|---|
-| `dist/import/` | Đọc tệp, GitHub, ZIP, phân loại dự án, xác định khả năng thao tác. Không thực thi nội dung nhập |
-| `dist/analysis/` | Lấy bằng chứng theo tệp, dòng, điều kiện build. Chỉ chuyển kết quả đã xác nhận cho [project.mjs](../../dist/core/project.mjs) và [validate.mjs](../../dist/core/validate.mjs) |
-| `dist/ui/firmware-import.mjs` | Tạo bản xem trước và dự án mới sau xác nhận. Tách khỏi [firmware.mjs](../../dist/ui/firmware.mjs) vốn hiển thị sơ đồ trong trình soạn thảo |
-| `dist/emulation/` | Adapter riêng cho chip, Worker riêng, giới hạn thời gian và log, cấu hình chip, khả năng từng ngoại vi. Tái sử dụng nguyên tắc runId và seq từ [protocol.mjs](../../dist/sim/protocol.mjs) |
+| `web/import/` | Đọc tệp, GitHub, ZIP, phân loại dự án, xác định khả năng thao tác. Không thực thi nội dung nhập |
+| `web/analysis/` | Lấy bằng chứng theo tệp, dòng, điều kiện build. Chỉ chuyển kết quả đã xác nhận cho [project.mjs](../../web/core/project.mjs) và [validate.mjs](../../web/core/validate.mjs) |
+| `web/ui/firmware-import.mjs` | Tạo bản xem trước và dự án mới sau xác nhận. Tách khỏi [firmware.mjs](../../web/ui/firmware.mjs) vốn hiển thị sơ đồ trong trình soạn thảo |
+| `web/emulation/` | Adapter riêng cho chip, Worker riêng, giới hạn thời gian và log, cấu hình chip, khả năng từng ngoại vi. Tái sử dụng nguyên tắc runId và seq từ [protocol.mjs](../../web/sim/protocol.mjs) |
 | `builder/` | Phạm vi V4. Tác vụ độc lập theo PL-025–028, khóa phiên bản, lưu kết quả theo hash của toàn bộ đầu vào |
 | `tests/firmware/` | Mẫu tổng hợp, kiểm thử phân loại, chống mất dữ liệu, test adapter giả và bằng chứng thực nghiệm tách riêng |
 

@@ -39,12 +39,12 @@ PINLAB_TICK 3
 
 ## Tái lập ngoài bản phát hành
 
-Chạy từ tests/firmware/emulator trong môi trường phát triển có PlatformIO, esptool và các phiên bản nêu trên. Tạo thư mục thử tạm ngoài dist. Đặt biến ESP_EMU_WWW trỏ tới thư mục www của gói đã xác minh. Chỉ dùng các địa chỉ dưới đây với đúng build mẫu này. Khi thay bo hoặc cấu hình, đọc lại FLASH_EXTRA_IMAGES, ESP32_APP_OFFSET và partitions.bin. Mỗi lần biên dịch có thể làm đổi hash.
+Chạy từ tests/firmware/emulator trong môi trường phát triển có PlatformIO, esptool và các phiên bản nêu trên. Tạo thư mục thử tạm ngoài web. Đặt biến ESP_EMU_WWW trỏ tới thư mục www của gói đã xác minh. Chỉ dùng các địa chỉ dưới đây với đúng build mẫu này. Khi thay bo hoặc cấu hình, đọc lại FLASH_EXTRA_IMAGES, ESP32_APP_OFFSET và partitions.bin. Mỗi lần biên dịch có thể làm đổi hash.
 
 ```sh
 pio run -e c3 -e s3
 probe=$(mktemp -d)
-cp probe.html probe-worker.mjs verdict.mjs ../../../dist/import/{session,image}.mjs "$probe/"
+cp probe.html probe-worker.mjs verdict.mjs ../../../web/import/{session,image}.mjs "$probe/"
 mkdir "$probe/pkg"
 cp "$ESP_EMU_WWW"/pkg/{esp_emu.js,esp_emu_bg.wasm} "$probe/pkg/"
 for target in c3 s3; do

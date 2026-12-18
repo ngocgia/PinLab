@@ -28,7 +28,7 @@ node docs/pinlab/next.mjs
 
 ## Bổ sung loại thiết bị sau V2
 
-1. Định nghĩa chân, mức logic, tham số, tài liệu đúng biến thể và khả năng mô phỏng ở `dist/core/catalog.mjs`. Không cho phép thực thi mã trong JSON.
+1. Định nghĩa chân, mức logic, tham số, tài liệu đúng biến thể và khả năng mô phỏng ở `web/core/catalog.mjs`. Không cho phép thực thi mã trong JSON.
 2. Mở rộng kiểm tra cấu trúc và tham số ở `core/project.mjs`. Chỉ thêm quy tắc điện vào `core/validate.mjs` khi có căn cứ. Kiểm tra trùng với cả bus và chân riêng.
 3. Cập nhật `core/generate.mjs`, `ui/pins.mjs` và `ui/wiring.mjs`. Thêm kiểm thử cho một thiết bị, hai thiết bị cùng loại, thiếu chân, xung đột, nhập lại JSON và mã được tạo.
 4. Chỉ bật khả năng chạy thử sau khi bộ phân tích và runtime cùng hỗ trợ. Không ghi nhận đã thử bo từ kết quả mô phỏng.

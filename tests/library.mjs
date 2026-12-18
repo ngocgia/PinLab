@@ -1,14 +1,14 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {spawnSync} from 'node:child_process'
-import {definition,parseLibrary,encodeLibrary,localShelf,typeKey} from '../dist/core/personal.mjs'
-import {extract,readDraft,onDevice,requestFor} from '../dist/core/datasheet.mjs'
-import {registerPersonal,terminal,isSimulatable} from '../dist/core/catalog.mjs'
-import {generate} from '../dist/core/generate.mjs'
-import {addModule,exportJSON,readProject,setPin,removeModule} from '../dist/core/project.mjs'
-import {kit} from '../dist/core/examples.mjs'
-import {wiring,layout} from '../dist/ui/wiring.mjs'
-import {validate} from '../dist/core/validate.mjs'
+import {definition,parseLibrary,encodeLibrary,localShelf,typeKey} from '../web/core/personal.mjs'
+import {extract,readDraft,onDevice,requestFor} from '../web/core/datasheet.mjs'
+import {registerPersonal,terminal,isSimulatable} from '../web/core/catalog.mjs'
+import {generate} from '../web/core/generate.mjs'
+import {addModule,exportJSON,readProject,setPin,removeModule} from '../web/core/project.mjs'
+import {kit} from '../web/core/examples.mjs'
+import {wiring,layout} from '../web/ui/wiring.mjs'
+import {validate} from '../web/core/validate.mjs'
 const spec={name:'Tiếp điểm',bus:'gpio',address:null,baud:null,miso:false,power:'passive',signals:[{label:'IN',mode:'pullup'}],source:'Nguồn mẫu',note:''}
 const defs=[spec,{...spec,name:'SPI thử',bus:'spi',power:'external',miso:true,signals:[{label:'IRQ',mode:'in'}]},
   {...spec,name:'I2C thử',bus:'i2c',power:'3V3',address:104,signals:[]},
@@ -31,7 +31,7 @@ for(const d of defs)test('Khởi tạo và phục hồi hồ sơ '+d.bus,()=>{
 test('JSON dự án tự mở được trên máy chưa có thư viện',()=>{
   const p=kit('s3','Test',defs.map(d=>registerPersonal(d)))
   const other=spawnSync(process.execPath,['--input-type=module','-e',
-    'import {readProject} from "./dist/core/project.mjs";import {generate} from "./dist/core/generate.mjs";import {readFileSync} from "node:fs";process.stdout.write(generate(readProject(readFileSync(0,"utf8"))).ino)'],
+    'import {readProject} from "./web/core/project.mjs";import {generate} from "./web/core/generate.mjs";import {readFileSync} from "node:fs";process.stdout.write(generate(readProject(readFileSync(0,"utf8"))).ino)'],
   {input:exportJSON(p),encoding:'utf8',cwd:new URL('../',import.meta.url)})
   assert.equal(other.status,0,other.stderr)
   assert(other.stdout.includes('INPUT_PULLUP'));assert.equal(other.stdout,generate(p).ino)

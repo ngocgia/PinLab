@@ -41,7 +41,7 @@ Mở **Cấu hình mẫu**, chọn mạch, vào **Viết & chạy**, nhấn **Ch
 | PL-047 · I2S | Hai đầu thử tín hiệu 1 kHz độc lập, đo đỉnh mẫu số. Thử im lặng, sai định dạng và hết kênh. Không phát, thu, mô phỏng DMA hoặc truyền audio trực tiếp qua bo. |
 | PL-048 · Wi-Fi và BLE | Thử kết nối, từ chối, hết thời gian chờ, ngắt và nối lại. IP và số gói là dữ liệu mẫu. BLE mô phỏng quảng bá và đọc đặc tính GATT cố định. Không kết nối mạng hay Bluetooth thật. |
 
-Trình thông dịch chạy một tập con Arduino C++ trong Worker. `dist/sim/adapter.mjs` nhận dạng nguyên khối khởi tạo I2S, BLE và nhánh LEDC chuẩn từ bộ sinh mã. Sửa thông số các khối này từ sơ đồ. Cú pháp vượt phạm vi sẽ báo lỗi. Thời gian trễ ngắn trong Worker được làm tròn, nên chỉ dùng để thử logic.
+Trình thông dịch chạy một tập con Arduino C++ trong Worker. `web/sim/adapter.mjs` nhận dạng nguyên khối khởi tạo I2S, BLE và nhánh LEDC chuẩn từ bộ sinh mã. Sửa thông số các khối này từ sơ đồ. Cú pháp vượt phạm vi sẽ báo lỗi. Thời gian trễ ngắn trong Worker được làm tròn, nên chỉ dùng để thử logic.
 
 ## Kết quả kiểm tra
 

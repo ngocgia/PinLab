@@ -14,7 +14,7 @@ Phạm vi gồm cấu hình, sơ đồ logic, kiểm tra tài nguyên, nhập/xu
 | Wi-Fi | Chế độ STA, có thời gian chờ. Để trống SSID thì bỏ qua kết nối | [Arduino Wi-Fi](https://docs.espressif.com/projects/arduino-esp32/en/latest/api/wifi.html). Chỉ điền bí mật ở bản riêng trên máy. Mã nháp nằm trong JSON và có thể được đưa vào ZIP. |
 | BLE | Dịch vụ GATT chỉ đọc, mặc định tắt quảng bá | [Arduino BLE](https://docs.espressif.com/projects/arduino-esp32/en/latest/api/ble.html). Wi-Fi và BLE tích hợp không tốn GPIO. Khi dùng BLE trên C3, cấu hình PlatformIO chọn huge_app.csv cho flash 4 MB, không dành phân vùng OTA. |
 
-Các giới hạn của PinLab là một bus mỗi loại SPI, I2C và I2S, một GPS trên UART1, một thẻ qua SD, một mic và một amp. Dùng tối đa 8 kênh LEDC trên S3 và 6 trên C3. Kiểm tra số GPIO thực tế và các chân dùng chung JTAG trước khi nối. Xem [hồ sơ bo](../../dist/core/boards.mjs). Không diễn giải giới hạn trong ứng dụng thành toàn bộ khả năng của chip.
+Các giới hạn của PinLab là một bus mỗi loại SPI, I2C và I2S, một GPS trên UART1, một thẻ qua SD, một mic và một amp. Dùng tối đa 8 kênh LEDC trên S3 và 6 trên C3. Kiểm tra số GPIO thực tế và các chân dùng chung JTAG trước khi nối. Xem [hồ sơ bo](../../web/core/boards.mjs). Không diễn giải giới hạn trong ứng dụng thành toàn bộ khả năng của chip.
 
 ## Kiểm thử mã và giao diện
 

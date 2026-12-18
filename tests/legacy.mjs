@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {preset, activeWires, check, sketch, ini, pinInfo} from '../dist/model.mjs'
+import {preset, activeWires, check, sketch, ini, pinInfo} from '../web/model.mjs'
 const read = file => JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'))
 
 for (const board of ['s3','c3']) for (const kind of ['spi','wire','oled32','oled64']) {

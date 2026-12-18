@@ -18,7 +18,7 @@
       "id": "FP-02",
       "task": "PL-051",
       "input": "C",
-      "setup": "Dùng ZIP từ dist/core/archive.mjs, có cả Arduino/PinLab và PlatformIO",
+      "setup": "Dùng ZIP từ web/core/archive.mjs, có cả Arduino/PinLab và PlatformIO",
       "expected": "Hai lựa chọn độc lập, chỉ một setup và loop cho gốc đã chọn."
     },
     {

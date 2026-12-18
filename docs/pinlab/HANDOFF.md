@@ -1,6 +1,6 @@
 # Bắt đầu tại đây · Bàn giao PinLab cho AI và lập trình viên
 
-**Hiện trạng**　[V3.5](QA-V3.5.md) thêm bàn đo GPIO và đối chiếu SPI, I2C cho hai BIN mẫu. [V3.4](QA-V3.4.md) có Xưởng mã, kiểm tra GPIO theo tệp và dòng, chạy nhanh sketch và thử bốn ảnh trên chip ảo. Đọc [V3.3](QA-V3.3.md) về nhập firmware và [V3.2](QA-V3.2.md) về thư viện cá nhân. Mục 2 và 4 ghi mốc lịch sử V1.
+**Hiện trạng**　[V3.5.1](NODEJS.md) chuyển sang Node.js và API v1. [V3.5](QA-V3.5.md) thêm bàn đo GPIO và đối chiếu SPI, I2C cho hai BIN mẫu. [V3.4](QA-V3.4.md) có Xưởng mã, kiểm tra GPIO theo tệp và dòng, chạy nhanh sketch và thử bốn ảnh trên chip ảo. Đọc [V3.3](QA-V3.3.md) về nhập firmware và [V3.2](QA-V3.2.md) về thư viện cá nhân. Mục 2 và 4 ghi mốc lịch sử V1.
 
 | Cần biết | Mở tệp |
 |---|---|
@@ -24,22 +24,13 @@ git log -1 --oneline
 node --version
 node docs/pinlab/next.mjs --check
 node docs/pinlab/next.mjs
-node --test test.mjs
+npm ci
+npm run check
 ```
 
 Mở chi tiết một việc bằng `node docs/pinlab/next.mjs PL-001`. Nếu có việc `doing` thì xem bản ghi bàn giao trước khi tiếp tục. Nếu chỉ có `todo` thì ưu tiên việc sẵn sàng đầu tiên. Kiểm tra mã thật vì phiên bản trong kho có thể đã tiến xa hơn tài liệu.
 
-Chạy thử giao diện bằng một lệnh phù hợp với máy.
-
-```powershell
-py -m http.server 8000 --bind 127.0.0.1 --directory dist
-```
-
-```sh
-python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
-```
-
-Mở [trang nối dây](http://127.0.0.1:8000/) và [trình soạn thảo](http://127.0.0.1:8000/#code). Bản đối chiếu dùng JavaScript thuần. Không cần cài npm để chạy hoặc kiểm tra. `dist/` chứa **mã nguồn đang dùng trực tiếp**. Giữ thư mục này khi dọn tệp build.
+Dùng `npm start` rồi mở [trang nối dây](http://127.0.0.1:3000/) hoặc [trình soạn thảo](http://127.0.0.1:3000/#code). Mã web đã chuyển từ `dist/` sang `web/`. Tệp trong `dist/` hiện do công cụ build Worker sinh ra. Xem [kiến trúc Node.js](NODEJS.md) trước khi sửa API hoặc quy trình đóng gói.
 
 ## 2. Phiên bàn giao ban đầu · 15/12/2026
 
@@ -56,21 +47,21 @@ Mở [trang nối dây](http://127.0.0.1:8000/) và [trình soạn thảo](http:
 
 > Đọc QA-V3.2.md, ADD-MODULE.md và CONTRACTS.md. Chạy node --test test.mjs và node docs/pinlab/next.mjs --check. PL-040, PL-042 đến 044 và PL-046 đến 049 đã có kiểm thử. V4 vẫn tạm dừng. Nếu tiếp tục nhánh MX, ưu tiên yêu cầu mới của người dùng. PL-041 và PL-045 vẫn là đề xuất. Chưa xác minh kết quả Prompt API với mô hình thật hoặc kiểm thử trên bo vật lý.
 
-**Điểm nối sau refactor**　`dist/app.mjs` giữ dự án. Các quy tắc nằm trong `dist/core/`. Bộ sinh mã `generate.mjs` và `archive.mjs` cung cấp đầu vào cho thử nghiệm biên dịch. `dist/studio.mjs` gọi `ui/run.mjs` để điều khiển worker qua `sim/protocol.mjs`. Tách phần cứng mô phỏng trong `sim/devices.mjs` khỏi giao diện `ui/simulation.mjs`. Giữ API cũ của `dist/model.mjs` và `simulate` khi sửa.
+**Điểm nối sau refactor**　`web/app.mjs` giữ dự án. Các quy tắc nằm trong `web/core/`. Bộ sinh mã `generate.mjs` và `archive.mjs` cung cấp đầu vào cho thử nghiệm biên dịch. `web/studio.mjs` gọi `ui/run.mjs` để điều khiển worker qua `sim/protocol.mjs`. Tách phần cứng mô phỏng trong `sim/devices.mjs` khỏi giao diện `ui/simulation.mjs`. Giữ API cũ của `web/model.mjs` và `simulate` khi sửa.
 
 ## 4. Bản đồ mã nguồn ở mốc đối chiếu
 
 | Tệp | Điểm vào | Việc cần lưu ý |
 |---|---|---|
-| `dist/index.html`, `dist/style.css`, `dist/icons.mjs` | Khung giao diện và biểu tượng | Giữ tiếng Việt, điều hướng bàn phím và khả năng đọc trên màn nhỏ |
-| `dist/app.mjs` | `loadPreset`, `paintPins`, `physical`, `render`, `drawCircuit`, `codeModal`, `openEditor` | Đang giữ `cfg` và `revision` riêng. Chuyển từng bước qua bộ chuyển đổi |
-| `dist/model.mjs` | `boards`, `preset`, `gpio`, `pinInfo`, `check`, `suggest`, `sketch`, `ini` | Hiện kiểm tra trùng số GPIO theo bảng đơn. Không bỏ toàn bộ kiểm tra trùng khi thêm bus |
-| `dist/diagram.mjs`, `dist/guide.mjs` | `circuit` và `guide` | Đổi cách vẽ khi có nhiều thiết bị. Giữ nhãn in trên module và nguồn theo bo |
-| `dist/studio.mjs`, `dist/studio.css` | `enterStudio`, `leaveStudio`, `examples` | Bản nháp khóa theo cfg và revision. Đường `#code` và thao tác chạy, dừng phải tiếp tục hoạt động |
-| `dist/language.mjs` | `parse` và tập kiểu, hàm đã hỗ trợ | Mỗi API mới cần kiểm tra bộ phân tích, hàm khởi tạo và thực thi |
-| `dist/runtime.mjs` | `hardware`, `simulate` | Trạng thái một màn và một địa chỉ. Tách theo từng thiết bị trước khi thêm cảm biến |
-| `dist/worker.mjs` | `self.onmessage`, hàng đợi và thời gian | Mỗi thông điệp hiện tạo lượt mới. Phải tách lệnh khởi động với sự kiện đầu vào |
-| `dist/screen.mjs`, `dist/pattern.mjs` | `makeDisplay`, `landscape`, `patternCode` | Giữ đầu ra Canvas và ảnh RGB565. Một vùng vẽ cho mỗi màn |
+| `web/index.html`, `web/style.css`, `web/icons.mjs` | Khung giao diện và biểu tượng | Giữ tiếng Việt, điều hướng bàn phím và khả năng đọc trên màn nhỏ |
+| `web/app.mjs` | `loadPreset`, `paintPins`, `physical`, `render`, `drawCircuit`, `codeModal`, `openEditor` | Đang giữ `cfg` và `revision` riêng. Chuyển từng bước qua bộ chuyển đổi |
+| `web/model.mjs` | `boards`, `preset`, `gpio`, `pinInfo`, `check`, `suggest`, `sketch`, `ini` | Hiện kiểm tra trùng số GPIO theo bảng đơn. Không bỏ toàn bộ kiểm tra trùng khi thêm bus |
+| `web/diagram.mjs`, `web/guide.mjs` | `circuit` và `guide` | Đổi cách vẽ khi có nhiều thiết bị. Giữ nhãn in trên module và nguồn theo bo |
+| `web/studio.mjs`, `web/studio.css` | `enterStudio`, `leaveStudio`, `examples` | Bản nháp khóa theo cfg và revision. Đường `#code` và thao tác chạy, dừng phải tiếp tục hoạt động |
+| `web/language.mjs` | `parse` và tập kiểu, hàm đã hỗ trợ | Mỗi API mới cần kiểm tra bộ phân tích, hàm khởi tạo và thực thi |
+| `web/runtime.mjs` | `hardware`, `simulate` | Trạng thái một màn và một địa chỉ. Tách theo từng thiết bị trước khi thêm cảm biến |
+| `web/worker.mjs` | `self.onmessage`, hàng đợi và thời gian | Mỗi thông điệp hiện tạo lượt mới. Phải tách lệnh khởi động với sự kiện đầu vào |
+| `web/screen.mjs`, `web/pattern.mjs` | `makeDisplay`, `landscape`, `patternCode` | Giữ đầu ra Canvas và ảnh RGB565. Một vùng vẽ cho mỗi màn |
 | `test.mjs` | `node:test` | Thêm ca hồi quy, kiểm tra dữ liệu và chạy lại ví dụ hiện có |
 
 Các tệp `project.mjs`, `catalog.mjs`, `storage.mjs`, `validate.mjs`, `generate.mjs`, `protocol.mjs` cùng các đường dẫn mới trong lộ trình là **đề xuất**. Chỉ tạo phần cần cho việc hiện tại. Chưa có yêu cầu chuyển framework, thay trình soạn thảo hay đưa backend vào V2.
@@ -124,7 +115,7 @@ Thêm một bản ghi bên dưới, dùng ngày thực hiện và kết quả th
 
 ### 2026-12-16 · V3.1 · Phần cấu hình và sinh mã của MX
 
-- 10 hồ sơ trong `dist/modules/`. Đã kiểm tra 79/79 bài và liên kết 30/30 dự án C++ cho hai bo. Xem [QA-V3.1.md](QA-V3.1.md) để biết môi trường, giới hạn và thao tác trên Chrome.
+- 10 hồ sơ trong `web/modules/`. Đã kiểm tra 79/79 bài và liên kết 30/30 dự án C++ cho hai bo. Xem [QA-V3.1.md](QA-V3.1.md) để biết môi trường, giới hạn và thao tác trên Chrome.
 - Giữ schemaVersion 2, thêm một bus I2S và MISO có điều kiện trên SPI. Giữ bản sao JSON trước khi quay về V3.0 vì phiên bản cũ chưa biết các kiểu mới.
 - Bảy việc MX chuyển sang todo để thực hiện phần mô phỏng sau. Việc PL-025 chưa bắt đầu. Việc kiểm tra trình biên dịch cục bộ phục vụ nghiệm thu mã mẫu V3.1.
 
@@ -136,7 +127,7 @@ Thêm một bản ghi bên dưới, dùng ngày thực hiện và kết quả th
 
 ### 2026-12-17 · V3.3 · Nhập firmware
 
-- `dist/ui/firmware-import.mjs` mở từ thanh dự án và #firmware. `dist/import/session.mjs` quản lý vòng đời Worker. `report.mjs` tổng hợp kết quả và lý do chặn. Mỗi lần đổi gốc hoặc env phải tính lại.
+- `web/ui/firmware-import.mjs` mở từ thanh dự án và #firmware. `web/import/session.mjs` quản lý vòng đời Worker. `report.mjs` tổng hợp kết quả và lý do chặn. Mỗi lần đổi gốc hoặc env phải tính lại.
 - `zip.mjs`, `github.mjs`, `detect.mjs` quản lý nguồn. `image.mjs` và `manifest.mjs` kiểm tra ảnh và vùng. Chưa có đường từ tệp nhập vào bộ thực thi.
 - 119 bài đạt. PL-055 có mã thử trong `tests/firmware/emulator/`. Không đóng gói WASM, ROM, .pio hoặc ảnh dựng vào website. Xem [quyết định](decisions/ESP-EMU.md) trước PL-058.
 
@@ -149,5 +140,11 @@ Thêm một bản ghi bên dưới, dùng ngày thực hiện và kết quả th
 
 ### 2026-12-18 · V3.5 · Bàn đo tín hiệu
 
-- `dist/emulation/runner.mjs` chỉ bật lấy mẫu cho hash có cờ probe. `parts/trace.mjs` xử lý tín hiệu và `dist/ui/scope.mjs` vẽ đồ thị từ dữ liệu phiên hiện tại.
+- `web/emulation/runner.mjs` chỉ bật lấy mẫu cho hash có cờ probe. `parts/trace.mjs` xử lý tín hiệu và `web/ui/scope.mjs` vẽ đồ thị từ dữ liệu phiên hiện tại.
 - [QA-V3.5](QA-V3.5.md) có ma trận, cách dựng và lệnh chạy lại bằng WASM. Hai tệp JSON trong `tests/firmware/hardware/` chỉ để so sánh khi kiểm thử. Mẫu dùng GPIO phát bằng phần mềm, chưa có mô hình nhận.
+
+### 2026-12-18 · V3.5.1 · Node.js
+
+- Điểm vào Node là `server.js`. Dùng chung `server/app.mjs` với bản Worker. Thư mục `web/` vẫn được phục vụ tại gốc URL. Các đường dẫn mã nguồn trong tài liệu được cập nhật theo vị trí hiện hành.
+- `npm run check` gồm 146 ca cũ, 8 ca HTTP và ứng dụng Node, 7 ca Worker. Đã chạy giao diện qua Node.js 24.24.0, chọn mẫu ST7789 SPI_MODE3 và kiểm tra xuất mã.
+- Không đổi schema hay khóa lưu. API không tự đồng bộ nháp. Giữ nguyên phạm vi firmware và 42/60 đầu việc chức năng. V4 vẫn tạm dừng.
