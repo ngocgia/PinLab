@@ -1,3 +1,4 @@
+import {manageFirmwareDialog} from '../../dist/ui/firmware-import.mjs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {preset,sketch,ini} from '../../dist/model.mjs'
@@ -176,4 +177,19 @@ test('FP-16 · Log ROM, log ứng dụng và reset phân biệt dù bị chia g�
   assert.equal(accept('ESP-ROM\nPINLAB_SET').packets[0].app,false)
   assert.equal(accept('UP chip=ESP32-C3\nPINLAB_TICK 1\n').packets[0].app,true)
   assert.equal(accept('rst:0x1\nPINLAB_TICK 2\nPINLAB_TICK 3\n').pass,false)
+})
+
+test('FP-16 · Đóng C3 và mở ngay S3, sự kiện đóng muộn không xóa phiên mới',()=>{
+  const dialog=Object.assign(new EventTarget(),{open:true,classList:{contains:c=>c==='firmwareModal'}})
+  const exits=[]
+  manageFirmwareDialog(dialog,()=>exits.push('c3'))
+  dialog.open=false
+  manageFirmwareDialog(dialog,()=>exits.push('s3'))
+  dialog.open=true
+  dialog.dispatchEvent(new Event('close'))
+  assert.deepEqual(exits,['c3'])
+  dialog.open=false
+  dialog.dispatchEvent(new Event('close'))
+  dialog.dispatchEvent(new Event('close'))
+  assert.deepEqual(exits,['c3','s3'])
 })

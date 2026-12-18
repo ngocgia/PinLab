@@ -145,4 +145,4 @@ Thêm một bản ghi bên dưới, dùng ngày thực hiện và kết quả th
 - PL-056 dùng `import/workspace.mjs` và `ui/workbench.mjs`. Bản sao lưu riêng tại IndexedDB PinLabFirmware, không tự ghi vào ProjectV2. Mạch xác nhận mới nhận mã đã ghép.
 - PL-057 dùng `analysis/worker.mjs`, `review.mjs` và `pins.mjs`. Giữ ánh xạ tệp và dòng trong lúc ghép, không đưa chân mặc định vào kết quả thiếu căn cứ.
 - PL-058 dùng `emulation/policy.mjs`, `engine.mjs`, `runner.mjs` và `ui/chip.mjs`. Không nhận hash mới qua biểu mẫu. Nếu bộ giả lập trên máy chủ thay đổi, dùng gói đúng phiên bản và kiểm chứng lại trước khi nâng.
-- [134 bài đạt và kịch bản trình duyệt](QA-V3.4.md). Khi thay đổi giao thức, thử lại việc dừng, chuyển chip và bỏ qua phản hồi của phiên cũ.
+- [135 bài đạt và kịch bản trình duyệt](QA-V3.4.md). Khi thay đổi giao thức, thử lại việc dừng, chuyển chip và bỏ qua phản hồi của phiên cũ.

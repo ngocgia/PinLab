@@ -50,14 +50,14 @@ node --test tests/firmware/*.mjs
 node docs/pinlab/next.mjs --check
 ```
 
-134/134 bài đạt, trong đó 33 bài thuộc nhóm firmware. Bộ tự động dùng mô hình thay thế cho môi trường thực thi ESP-EMU. Các lần chạy trên trình duyệt bên dưới dùng JS và WASM thật.
+135/135 bài đạt, trong đó 34 bài thuộc nhóm firmware. Bộ tự động dùng mô hình thay thế cho môi trường thực thi ESP-EMU. Các lần chạy trên trình duyệt bên dưới dùng JS và WASM thật.
 
 | Ca | Đã kiểm tra |
 |---|---|
 | FP-13 | Trình duyệt hiển thị chữ PinLab trên ST7789 240×240, sửa header, tải ZIP, lưu và mở lại bản sao sau khi tải lại trang. Kiểm thử tự động đối chiếu byte ZIP và dòng lỗi thư viện. |
 | FP-14 | Đến dòng khai báo SCK, thấy lỗi trùng GPIO 41 và nút chạy bị khóa. Đổi thành 12, xác nhận tạo mạch mới giữ SPI_MODE3. Mẫu thiếu constructor không tự điền chân màn. |
 | FP-15 | Bài tự động tách nhánh S3 và C3, giữ GPIO0, đánh dấu khi chưa chọn chip, loại chú thích và chuỗi. Có ca thẻ nhớ thiếu MISO, trùng tín hiệu và OLED. |
-| FP-16 | Trình duyệt nhận đủ ba lần đếm với cả hai BIN chẩn đoán. Thử dừng giữa chừng, chọn sai chip và chạy lại. Bài tự động kiểm tra log phiên cũ, reset, hết giờ và BIN đã sửa. |
+| FP-16 | Trình duyệt nhận đủ ba lần đếm với cả hai BIN chẩn đoán. Thử dừng giữa chừng, chọn sai chip và chạy lại. Bài tự động kiểm tra sự kiện đóng đến muộn khi đổi mẫu, log phiên cũ, reset, hết giờ và BIN đã sửa. |
 | Đối chiếu V3.3 | Đã đọc lại hai ảnh gộp, xác nhận đúng hash, ứng dụng ở `0x10000` và đúng điều kiện chạy. Kết quả thực thi riêng từng ảnh gộp nằm trong [biên bản V3.3](decisions/ESP-EMU.md). |
 
 FP-17 và FP-18 còn ở dạng đề xuất. Trước khi mở thêm ảnh, cần kiểm tra nguồn gốc, cách dựng và hành vi kỳ vọng trên từng chip, đo trong môi trường cô lập rồi bổ sung kiểm thử cho cả trường hợp từ chối.

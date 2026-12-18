@@ -42,6 +42,22 @@ ${kind==='github'?`
 <div id="fwResume" class="fwTop" hidden><button id="fwReopen">Mở bản sao đã lưu</button><button class="subtle" id="fwForget">Xóa bản sao</button></div>
 <div class="fwHint">${icon('lock')}<span>Tệp trên máy được đọc tại chỗ. Bạn có thể sửa trên bản sao. Mạch hiện tại và tệp gốc vẫn được giữ nguyên.</span></div>`
 
+// A dialog's close event may arrive after the next route has reopened it.
+const sessions=new WeakMap()
+export function manageFirmwareDialog(dialog,exit){
+  sessions.get(dialog)?.()
+  function dispose(){
+    dialog.removeEventListener('close',closed)
+    sessions.delete(dialog)
+    exit()
+  }
+  function closed(){
+    if(!dialog.open||!dialog.classList.contains('firmwareModal'))dispose()
+  }
+  sessions.set(dialog,dispose)
+  dialog.addEventListener('close',closed)
+}
+
 export function openFirmware(create,demo){
   let bench,chip,auto=false,chosenTarget
   function sourceDemo(){
@@ -241,8 +257,8 @@ export function openFirmware(create,demo){
     $('fwClose').onclick=()=>modal.close()
     ;($('fwChoice')||$('fwEnv')||$('fwTarget')).focus()
   }
+  manageFirmwareDialog(modal,exit)
   page('bin')
   if(demo==='code')sourceDemo()
   if(['s3','c3'].includes(demo))binDemo(demo)
-  modal.addEventListener('close',exit,{once:true})
 }
