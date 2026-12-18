@@ -59,8 +59,8 @@
     {
       "id": "FP",
       "title": "Nhập và thử firmware từ BIN, GitHub và ZIP",
-      "release": "V3.3–V3.5 và đề xuất V4",
-      "goal": "V3.3 nhập và phân tích. V3.4 sửa mã và thử ảnh đã xác minh. V3.5 đo GPIO và đối chiếu phía phát trên hai mẫu. Build vẫn chờ V4."
+      "release": "V3.3–V3.6 và đề xuất V4",
+      "goal": "V3.3 nhập và phân tích. V3.4 sửa mã và thử ảnh đã xác minh. V3.5 đo GPIO và đối chiếu phía phát trên hai mẫu. V3.6 nhận SPI từ BIN để vẽ ST7789. Build vẫn chờ V4."
     }
   ],
   "tasks": [
@@ -1639,6 +1639,32 @@
       "evidence": [
         "docs/pinlab/QA-V3.5.md · Hai ảnh ESP-EMU 1.6.0 khớp 58 mẫu mỗi chip. Đã đối chiếu UART, GPIO, SPI và I2C phía phát.",
         "FP-18 · Thử sai CS và mode. Không xác nhận hiển thị, ACK hay bo thật."
+      ],
+      "blocker": null
+    },
+    {
+      "id": "PL-061",
+      "milestone": "FP",
+      "priority": "P2",
+      "size": "L",
+      "title": "Điều khiển ST7789 ảo trực tiếp từ BIN",
+      "status": "done",
+      "dependsOn": [
+        "PL-060"
+      ],
+      "paths": [
+        "web/emulation/parts/st7789.mjs",
+        "web/emulation/runner.mjs",
+        "web/ui/tft.mjs",
+        "tests/firmware/display/"
+      ],
+      "scope": "Hai BIN riêng của C3 và S3 vẽ bằng SPI_MODE3 qua GPIO trên ESP-EMU.",
+      "acceptance": [
+        "Thay đổi GPIO 1 đổi bảng màu khi chạy lại.",
+        "Kiểm tra CS, UART, toàn bộ RAM RGB565 và khóa PNG khi dừng sớm."
+      ],
+      "evidence": [
+        "docs/pinlab/QA-V3.6.md · FP-19 khớp bốn mã băm của khung 240 × 240."
       ],
       "blocker": null
     }

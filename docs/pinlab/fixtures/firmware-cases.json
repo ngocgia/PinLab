@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "purpose": "Kịch bản nhập và thử firmware. FP-01–12 trong QA-V3.3.md và decisions/ESP-EMU.md. FP-13–16 trong QA-V3.4.md. FP-18 trong QA-V3.5.md. FP-17 chờ V4.",
+  "purpose": "Kịch bản nhập và thử firmware. FP-01–12 trong QA-V3.3.md và decisions/ESP-EMU.md. FP-13–16 trong QA-V3.4.md. FP-18 trong QA-V3.5.md. FP-17 chờ V4. FP-19 trong QA-V3.6.md.",
   "inputs": {
     "A": "BIN",
     "B": "GitHub",
@@ -132,6 +132,13 @@
       "input": "A",
       "setup": "Ảnh in log đúng nhưng chưa có cầu nối ST7789",
       "expected": "Chỉ xác nhận log, báo chưa xác minh màn hình. Không hiển thị khung ảnh giả."
+    },
+    {
+      "id": "FP-19",
+      "task": "PL-061",
+      "input": "A",
+      "setup": "Chạy hai BIN ST7789, mỗi BIN ở cả hai mức GPIO 1.",
+      "expected": "Đủ 57.600 điểm ảnh và khớp SHA-256 theo chip và bảng màu. Dừng giữa chừng khóa PNG."
     }
   ]
 }

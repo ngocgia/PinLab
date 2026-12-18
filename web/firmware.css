@@ -131,3 +131,13 @@ dialog.wbModal{width:min(1260px,97vw);max-height:96dvh}
   .scopePlot svg{min-width:0}
   .vmControls{flex-wrap:wrap}
 }
+
+.vmTft{display:grid;grid-template-columns:240px minmax(0,1fr);align-items:center;gap:20px;padding:8px}
+.vmTft canvas{display:block;width:100%;max-width:240px;height:auto;image-rendering:pixelated;background:#000;box-shadow:0 0 0 6px #050b10,0 0 0 7px #41625e;border-radius:3px}
+.vmTft>div{display:grid;gap:6px;min-width:0}
+.vmTft small{color:#b7cad1;line-height:1.45}
+.vmTft label{margin-top:4px;font-size:13px}
+.vmTft select{color:#effffb;background:#1b3132;border:1px solid #41625e;border-radius:7px;padding:7px;min-width:0}
+.vmTft progress{accent-color:#52dfbb;width:100%;height:10px;margin-top:5px}
+.vmTft button{justify-self:start}
+@media(max-width:620px){.vmTft{grid-template-columns:minmax(0,1fr)}.vmTft canvas{justify-self:center}}

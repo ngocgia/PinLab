@@ -1,5 +1,7 @@
 # PinLab · Nhập và thử firmware từ BIN, GitHub và ZIP
 
+**[V3.6](QA-V3.6.md)** · PL-061 thêm hai BIN vẽ trực tiếp lên ST7789 ảo.
+
 **V3.5.1** · [Node.js và API](NODEJS.md) dùng chung quy tắc với giao diện trong `web/`. Chạy `npm run check` sau khi cài công cụ bằng `npm ci`.
 
 **Đề xuất kỹ thuật ngày 16/12/2026** · [Bản nền V3.2](https://github.com/ngocgia/PinLab/commit/5cb934e40047f1286f13e6e1fa1d42ef9e9718d8) · [Danh sách công việc](tasks.json) · [Kịch bản nghiệm thu](fixtures/firmware-cases.json)
@@ -141,6 +143,7 @@ Lưu phiên nhập `FirmwareSessionV1` riêng. Không nhét kho mã hoặc BIN v
 | V3.3 · Nhập và phân tích | PL-050–054 | ZIP xuất từ PinLab nhập lại được. GitHub chốt được commit hoặc có đường lui ZIP. BIN có báo cáo loại và phần thiếu. Cả ba không làm mất nháp |
 | Thử nghiệm song song V3.3 | PL-055 | Báo cáo chạy ESP-EMU riêng cho C3 và S3, có log, thời gian, bộ nhớ và quyết định tiếp tục hoặc hoãn theo từng chip |
 | V3.4 · Làm việc với dự án | PL-056–058 | Sửa được nhiều tệp, chạy sketch tương thích, xác nhận sơ đồ. Chỉ mở thử nghiệm BIN cho đích vượt qua kiểm chứng |
+| V3.6 · ST7789 | PL-061 | [Bốn khung đã xác minh](QA-V3.6.md) từ hai BIN và hai bảng màu. |
 | V3.5 · Bàn đo GPIO | PL-060 | [Ma trận đã đo](QA-V3.5.md) cho C3 và S3, kiểm tra SPI và I2C phía phát, không suy ra hiển thị hay ACK từ UART |
 | V4.0 · Biên dịch | PL-025–028 và PL-059 | Nguồn đã duyệt tạo được gói tái lập có layout và hash. Tệp ứng dụng đơn lẻ vẫn được phân biệt với gói đầy đủ |
 | V5 · Bo thật | PL-029–031 | Theo lộ trình hiện hành. Tách xem Serial khỏi đồng ý nạp, kiểm tra riêng từng bo |

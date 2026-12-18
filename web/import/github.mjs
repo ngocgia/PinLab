@@ -68,7 +68,7 @@ async function snapshot(source,base,progress,request){
   const listing=JSON.parse(new TextDecoder().decode(await bounded(tree,1024*1024)))
   if(listing.truncated||!Array.isArray(listing.tree))throw Error()
   const entries=listing.tree.filter(e=>e.type!=='tree')
-  if(!entries.length||entries.length>160)throw Error()
+  if(!entries.length||entries.length>180)throw Error()
   let size=0,index=0,loaded=0
   for(const e of entries){
     if(!['100644','100755'].includes(e.mode)||e.type!=='blob'||!Number.isSafeInteger(e.size)||e.size<0||!e.path||safePath(e.path)!==e.path)throw Error()

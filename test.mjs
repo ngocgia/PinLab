@@ -156,3 +156,4 @@ import './tests/firmware/import.mjs'
 import './tests/firmware/workbench.mjs'
 
 import './tests/firmware/scope.mjs'
+import './tests/firmware/display.mjs'

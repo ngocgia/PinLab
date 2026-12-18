@@ -1,3 +1,4 @@
+import {tftMarkup,tftPanel} from './tft.mjs'
 import {scopePanel} from './scope.mjs'
 import {decision} from '../emulation/policy.mjs'
 import {emulator} from '../emulation/runner.mjs'
@@ -13,10 +14,10 @@ export function chipPanel(item,target,extract){
   }
   el.innerHTML=`<div class="vmBox">
     <div class="fwTop"><strong>${icon('chip')} ESP32-${target.toUpperCase()} ảo</strong><span>ESP-EMU 1.6.0</span></div>
-    <p>${config.probe?'BIN mẫu phát SPI và I2C bằng GPIO trên chip ảo.':config.demo?'Chương trình chẩn đoán UART độc lập, chỉ dành cho chip ảo.':'Ảnh PinLab đã đối chiếu với mẫu thử V3.3.'} Khi chạy, trình duyệt tải bộ giả lập từ Espressif (~7,5 MB). BIN ở lại trên máy.</p>
+    <p>${config.display?'BIN vẽ trực tiếp qua các chân SPI ảo riêng của mẫu.':config.probe?'BIN mẫu phát SPI và I2C bằng GPIO trên chip ảo.':config.demo?'Chương trình chẩn đoán UART độc lập, chỉ dành cho chip ảo.':'Ảnh PinLab đã đối chiếu với mẫu thử V3.3.'} Khi chạy, trình duyệt tải bộ giả lập từ Espressif (~7,5 MB). BIN ở lại trên máy.</p>
     <div class="vmControls"><button id="vmRun" class="primary">${icon('play')}Chạy chip ảo</button><button id="vmStop" disabled>${icon('stop')}Dừng</button></div>
     <div id="vmState" role="status">Đã khớp SHA-256 với mẫu kiểm chứng.</div>
-    ${config.probe?'<section id="vmScope"></section>':'<small>Chỉ kiểm tra UART0. Chưa xác minh GPIO, SPI, màn hình hoặc I2C của BIN này.</small>'}
+    ${config.display?tftMarkup:config.probe?'<section id="vmScope"></section>':'<small>Chỉ kiểm tra UART0. Chưa xác minh GPIO, SPI, màn hình hoặc I2C của BIN này.</small>'}
     <div class="fwTop"><b>Serial Monitor · UART0</b><span id="vmRam"></span></div>
     <pre id="vmSerial" class="fwConsole">Chờ ứng dụng…</pre>
     <details><summary>Nhật ký khởi động</summary><pre class="fwConsole" id="vmBoot">Chưa quan sát thấy log ROM.</pre></details>
@@ -25,13 +26,16 @@ export function chipPanel(item,target,extract){
     <input type="file" id="vmFiles" multiple accept=".js,.wasm" aria-label="Hai tệp ESP-EMU"></details>
   </div>`
   const scope=config.probe?scopePanel(config):null
+  const screen=config.display?tftPanel(target):null
   const busy=on=>{
+    screen?.busy(on)
     $('vmRun').disabled=on
     $('vmStop').disabled=!on
     $('vmFiles').disabled=on
   }
   let waiting=false,boot='',app=''
   const runner=emulator(event=>{
+    if(event.state==='display'){screen?.draw(event);return}
     if(event.state==='capture'){scope?.show(event.samples,app);return}
     if(event.state==='serial'){
       for(const row of event.packets){
@@ -46,11 +50,12 @@ export function chipPanel(item,target,extract){
     const status=$('vmState')
     status.textContent=event.message||({loading:'Đang tải và kiểm tra ESP-EMU…',running:'Đang chạy trong vùng cách ly…'})[event.state]
     status.className=event.state
-    if(event.message)busy(false)
+    if(event.message){busy(false);screen?.finish(event.state)}
   })
   $('vmRun').onclick=()=>{
     busy(true)
     scope?.reset()
+    screen?.reset()
     waiting=true
     app=boot=''
     $('vmSerial').textContent='Chờ ứng dụng…'
@@ -66,6 +71,6 @@ export function chipPanel(item,target,extract){
     if(!waiting)return
     waiting=false
     const files=$('vmFiles').files
-    runner.start(item,target,entries[0][1],files.length?files:null)
+    runner.start(item,target,entries[0][1],files.length?files:null,screen?.theme())
   },stop:runner.stop}
 }

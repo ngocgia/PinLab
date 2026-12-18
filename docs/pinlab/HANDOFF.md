@@ -1,6 +1,6 @@
 # Bắt đầu tại đây · Bàn giao PinLab cho AI và lập trình viên
 
-**Hiện trạng**　[V3.5.1](NODEJS.md) chuyển sang Node.js và API v1. [V3.5](QA-V3.5.md) thêm bàn đo GPIO và đối chiếu SPI, I2C cho hai BIN mẫu. [V3.4](QA-V3.4.md) có Xưởng mã, kiểm tra GPIO theo tệp và dòng, chạy nhanh sketch và thử bốn ảnh trên chip ảo. Đọc [V3.3](QA-V3.3.md) về nhập firmware và [V3.2](QA-V3.2.md) về thư viện cá nhân. Mục 2 và 4 ghi mốc lịch sử V1.
+**Hiện trạng**　[V3.6](QA-V3.6.md) thêm màn hình ST7789 cho hai BIN riêng. [V3.5.1](NODEJS.md) chuyển sang Node.js và API v1. [V3.5](QA-V3.5.md) thêm bàn đo GPIO và đối chiếu SPI, I2C cho hai BIN mẫu. [V3.4](QA-V3.4.md) có Xưởng mã, kiểm tra GPIO theo tệp và dòng, chạy nhanh sketch và thử bốn ảnh trên chip ảo. Đọc [V3.3](QA-V3.3.md) về nhập firmware và [V3.2](QA-V3.2.md) về thư viện cá nhân. Mục 2 và 4 ghi mốc lịch sử V1.
 
 | Cần biết | Mở tệp |
 |---|---|
@@ -42,7 +42,7 @@ Dùng `npm start` rồi mở [trang nối dây](http://127.0.0.1:3000/) hoặc [
 
 ## 3. Giao việc tiếp theo
 
-**Nhánh firmware** · PL-050–058 và PL-060 đã có bằng chứng. Đọc [phạm vi](FIRMWARE-PLAYGROUND.md), [nghiệm thu](QA-V3.4.md) và [quyết định ESP-EMU](decisions/ESP-EMU.md). Giữ V4 tạm dừng. PL-059 cần PL-028 trước khi build nguồn nhập. PL-060 có dữ liệu kiểm thử cho hai chip và FP-18. Đọc QA-V3.5.md trước khi thêm mô hình nhận hoặc ảnh mới.
+**Nhánh firmware** · PL-050–058 và PL-060 đã có bằng chứng. Đọc [phạm vi](FIRMWARE-PLAYGROUND.md), [nghiệm thu](QA-V3.4.md) và [quyết định ESP-EMU](decisions/ESP-EMU.md). Giữ V4 tạm dừng. PL-059 cần PL-028 trước khi build nguồn nhập. PL-060 có dữ liệu kiểm thử cho hai chip và FP-18. Đọc QA-V3.6.md trước khi thêm mô hình nhận hoặc ảnh mới.
 
 
 > Đọc QA-V3.2.md, ADD-MODULE.md và CONTRACTS.md. Chạy node --test test.mjs và node docs/pinlab/next.mjs --check. PL-040, PL-042 đến 044 và PL-046 đến 049 đã có kiểm thử. V4 vẫn tạm dừng. Nếu tiếp tục nhánh MX, ưu tiên yêu cầu mới của người dùng. PL-041 và PL-045 vẫn là đề xuất. Chưa xác minh kết quả Prompt API với mô hình thật hoặc kiểm thử trên bo vật lý.
@@ -148,3 +148,7 @@ Thêm một bản ghi bên dưới, dùng ngày thực hiện và kết quả th
 - Điểm vào Node là `server.js`. Dùng chung `server/app.mjs` với bản Worker. Thư mục `web/` vẫn được phục vụ tại gốc URL. Các đường dẫn mã nguồn trong tài liệu được cập nhật theo vị trí hiện hành.
 - `npm run check` gồm 146 ca cũ, 8 ca HTTP và ứng dụng Node, 7 ca Worker. Đã chạy giao diện qua Node.js 24.24.0, chọn mẫu ST7789 SPI_MODE3 và kiểm tra xuất mã.
 - Không đổi schema hay khóa lưu. API không tự đồng bộ nháp. Giữ nguyên phạm vi firmware và 42/60 đầu việc chức năng. V4 vẫn tạm dừng.
+
+### 2026-12-18 · V3.6 · ST7789
+
+PL-061 hoàn tất, 43/61 nhiệm vụ. Chạy thêm phép thử WASM trong [QA-V3.6](QA-V3.6.md) khi đổi bộ đọc SPI. Giữ riêng cấu hình GPIO mô phỏng và preset bo thật.

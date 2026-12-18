@@ -1,5 +1,7 @@
+import {displays} from './display-samples.mjs'
 import {demos,probes} from './samples.mjs'
 const trusted=new Map([
+  ...Object.entries(displays).map(([chip,{hash}])=>[hash,{chip,demo:true,display:true}]),
   ...Object.entries(probes).map(([chip,{hash}])=>[hash,{chip,demo:true,probe:true}]),
   [demos.c3.hash,{chip:'c3',demo:true}],[demos.s3.hash,{chip:'s3',demo:true}],
   ['a319541390ece83c7d33c04fc7528137c4e8027428266fcbf63153f3355396dd',{chip:'c3'}],
@@ -11,7 +13,7 @@ export function decision(item,target){
   const profile=trusted.get(item.sha)
   if(!profile||profile.chip!==target)return {reason:'Ảnh này chưa có trong danh sách SHA-256 đã thử nghiệm. Mã băm tự nhập chỉ để đối chiếu.'}
   if(!profile.demo&&!item.appAt)return {reason:'Thiếu ứng dụng trong ảnh gộp.'}
-  return {chip:target,demo:!!profile.demo,probe:!!profile.probe,hash:item.sha}
+  return {chip:target,demo:!!profile.demo,probe:!!profile.probe,display:!!profile.display,hash:item.sha}
 }
 
 export function uartTrace(chip){

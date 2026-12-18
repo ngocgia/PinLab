@@ -1,5 +1,7 @@
 # PinLab · Kế hoạch chức năng và lộ trình phát triển
 
+**[V3.6](QA-V3.6.md)** · PL-061 thêm hai BIN vẽ trực tiếp lên ST7789 ảo.
+
 **V3.5.1** · [Node.js và API](NODEJS.md) dùng chung quy tắc với giao diện trong `web/`. Chạy `npm run check` sau khi cài công cụ bằng `npm ci`.
 
 **Bản kế hoạch ngày 15/12/2026** · [Mã nguồn gốc a5d7577](https://github.com/ngocgia/PinLab/tree/a5d75777698bee8fe139a62ea7421e0fb0dd805c) · [Bộ bàn giao trên GitHub](https://github.com/ngocgia/PinLab/tree/main/docs/pinlab)
@@ -48,7 +50,7 @@ Mốc đối chiếu là `a5d75777698bee8fe139a62ea7421e0fb0dd805c`. Đã chạy
 | M4 · V2.0 | PL-015–018 | Xuất một bộ Arduino và PlatformIO từ toàn sơ đồ mà vẫn còn nháp |
 | M5 · V3.0 | PL-019–024 | Viết và chạy ví dụ nhiệt kế, đổi nhiệt độ trực tiếp, thấy cảnh báo bật và tắt |
 | MX · V3.x+ | PL-035–049 | Thêm từng nhóm cảm biến, chuyển động, lưu trữ, âm thanh và kết nối theo nhu cầu |
-| FP · V3.3–V3.5 và đề xuất V4 | PL-050–060 | Nhập, sửa mã và kiểm tra GPIO. Thử chip ảo theo bằng chứng riêng từng đích |
+| FP · V3.3–V3.6 và đề xuất V4 | PL-050–061 | Nhập, sửa mã và kiểm tra GPIO. Thử chip ảo theo bằng chứng riêng từng đích |
 | M6 · V4.0 | PL-025–028 | Biên dịch thật, xem lỗi theo dòng, tải gói firmware đã kiểm tra |
 | M7 · V5.0 | PL-029–031 | Xem Serial thật, chọn cổng, xác nhận đúng bo rồi mới nạp |
 | M8 · V6.0 | PL-032–034 | Hỏi về lỗi, xem bản sửa và quyết định có áp dụng hay không |
@@ -664,9 +666,9 @@ V3.2 · Tạo, sửa, tìm kiếm, xóa và nhập xuất hồ sơ GPIO, SPI, I2
 - Mở được dự án trên máy chưa có thư viện, kiểm tra JSON và chặn trường mã thực thi, giữ bản trong mạch khi xóa.
 - Cho kiểm tra nháp trước khi lưu, xử lý rõ khi thiếu mô hình và không tự gửi trích đoạn đi.
 
-## FP · Nhập và thử firmware từ BIN, GitHub và ZIP (V3.3–V3.5 và đề xuất V4)
+## FP · Nhập và thử firmware từ BIN, GitHub và ZIP (V3.3–V3.6 và đề xuất V4)
 
-V3.3 nhập và phân tích. V3.4 sửa mã và thử ảnh đã xác minh. V3.5 đo GPIO và đối chiếu phía phát trên hai mẫu. Build vẫn chờ V4.
+V3.3 nhập và phân tích. V3.4 sửa mã và thử ảnh đã xác minh. V3.5 đo GPIO và đối chiếu phía phát trên hai mẫu. V3.6 nhận SPI từ BIN để vẽ ST7789. Build vẫn chờ V4.
 
 ### PL-050 · Phiên nhập chỉ đọc và ba lựa chọn
 
@@ -788,6 +790,17 @@ Chỉ sau khi V4 được mở lại. Dùng cấu hình đã duyệt, xuất gó
 
 - Có bảng mức hỗ trợ từng tổ hợp, so sánh log, sự kiện bus và đầu ra với mẫu kỳ vọng.
 - Thử sai mode hoặc sai CS. Nếu cầu nối thiếu thì thông báo chưa hỗ trợ. Không dùng hình dựng sẵn làm bằng chứng.
+
+### PL-061 · Điều khiển ST7789 ảo trực tiếp từ BIN
+
+**P2 · L**　Cần hoàn thành trước PL-060
+
+Hai BIN riêng của C3 và S3 vẽ bằng SPI_MODE3 qua GPIO trên ESP-EMU.
+
+**Tệp dự kiến**　`web/emulation/parts/st7789.mjs`, `web/emulation/runner.mjs`, `web/ui/tft.mjs`, `tests/firmware/display/`
+
+- Thay đổi GPIO 1 đổi bảng màu khi chạy lại.
+- Kiểm tra CS, UART, toàn bộ RAM RGB565 và khóa PNG khi dừng sớm.
 
 <!-- TASKS:END -->
 

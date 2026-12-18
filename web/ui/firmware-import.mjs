@@ -1,3 +1,4 @@
+import {displayFile} from '../emulation/display-samples.mjs'
 import {workbench} from './workbench.mjs'
 import {draft} from '../import/saved.mjs'
 import {diagnostic} from '../emulation/samples.mjs'
@@ -40,6 +41,11 @@ ${kind==='github'?`
   <button id="fwS3">${icon('chip')}Thử BIN S3</button>
 </div>
 <div class="fwSamples fwProbes">
+  <b>ST7789 · 240 × 240</b>
+  <button id="fwTftC3">Vẽ bằng C3</button>
+  <button id="fwTftS3">Vẽ bằng S3</button>
+</div>
+<div class="fwSamples fwProbes">
   <b>Đo GPIO · SPI · I2C</b>
   <button id="fwProbeC3">Đo trên C3</button>
   <button id="fwProbeS3">Đo trên S3</button>
@@ -73,9 +79,9 @@ export function openFirmware(create,demo){
     auto=true
     launch({kind:'zip',file:new File([zip],'PinLab-ST7789.zip')})
   }
-  function binDemo(id,probe=false){
+  function binDemo(id,kind='uart'){
     chosenTarget=id
-    launch({kind:'bin',file:diagnostic(id,probe)})
+    launch({kind:'bin',file:kind==='tft'?displayFile(id):diagnostic(id,kind==='scope')})
   }
   function extracted(entries){
     if(chip)return chip.load(entries)
@@ -152,8 +158,10 @@ export function openFirmware(create,demo){
     content.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>page(b.dataset.kind))
     $('fwC3').onclick=()=>binDemo('c3')
     $('fwS3').onclick=()=>binDemo('s3')
-    $('fwProbeC3').onclick=()=>binDemo('c3',true)
-    $('fwProbeS3').onclick=()=>binDemo('s3',true)
+    $('fwProbeC3').onclick=()=>binDemo('c3','scope')
+    $('fwProbeS3').onclick=()=>binDemo('s3','scope')
+    $('fwTftC3').onclick=()=>binDemo('c3','tft')
+    $('fwTftS3').onclick=()=>binDemo('s3','tft')
     $('fwCodeDemo').onclick=sourceDemo
     const resume=$('fwResume')
     draft().then(saved=>{
@@ -266,7 +274,7 @@ export function openFirmware(create,demo){
   }
   manageFirmwareDialog(modal,exit)
   page('bin')
-  if(['scope-c3','scope-s3'].includes(demo))binDemo(demo.slice(-2),true)
+  if(['scope-c3','scope-s3','tft-c3','tft-s3'].includes(demo))binDemo(demo.slice(-2),demo.split('-')[0])
   if(demo==='code')sourceDemo()
   if(['s3','c3'].includes(demo))binDemo(demo)
 }
