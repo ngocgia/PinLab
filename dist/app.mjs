@@ -302,11 +302,18 @@ function routeLibrary(){
 window.addEventListener('hashchange',routeLibrary)
 routeLibrary()
 
-$('firmware').onclick=openFirmware
+function createFromFirmware(project){
+  if(!saved){notify('Lưu mạch hiện tại hoặc tải JSON trước khi chuyển dự án.');return false}
+  layout(project)
+  start(project)
+  return read().projectId===project.projectId
+}
+$('firmware').onclick=()=>openFirmware(createFromFirmware)
 function routeFirmware(){
-  if(location.hash==='#firmware'&&$('studio').hidden&&!modal.open){
+  const destination=new Map([['#firmware',''],['#workspace','code'],['#chip-c3','c3'],['#chip-s3','s3']]).get(location.hash)
+  if(destination!==undefined&&$('studio').hidden&&!modal.open){
     window.history.replaceState(null,'',location.pathname+location.search)
-    openFirmware()
+    openFirmware(createFromFirmware,destination)
   }
 }
 window.addEventListener('hashchange',routeFirmware)

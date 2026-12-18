@@ -9,7 +9,7 @@ export function readText(bytes){
   try{return decoder.decode(bytes)}catch{return null}
 }
 const knownBoards=new Map([['esp32-s3-devkitc-1','s3'],['esp32-c3-devkitm-1','c3']])
-function parseIni(text){
+export function parseIni(text){
   const common={},envs=[],warnings=[]
   let current=null
   if(!text)return {envs,warnings:['Không đọc được platformio.ini.']}

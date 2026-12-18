@@ -1,3 +1,4 @@
+import {bareBoard} from './sim/bare.mjs'
 import {isSimulatable} from './core/catalog.mjs'
 import {parse,problem,types} from './language.mjs'
 import {fromLegacy} from './core/project.mjs'
@@ -66,7 +67,8 @@ export function* simulate(text,cfg,send,now=()=>0,address=Number(cfg.address),re
 }
 
 export function* simulateProject(text,project,send,now=()=>0,inputs=defaultInputs(project)){
-  const error=validate(project).find(i=>i.level==='error')
+  if(project?.standalone===true)project=bareBoard(project.board?.id)
+  const error=project.standalone?null:validate(project).find(i=>i.level==='error')
   if(error)problem(0,error.title+' · '+error.message)
   if(!isSimulatable(project))problem(0,'Mạch có module chỉ hỗ trợ cấu hình và sinh mã.')
   const {globals,funcs}=parse(adaptHardware(text,project))

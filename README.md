@@ -1,4 +1,4 @@
-# PinLab V3.3
+# PinLab V3.4
 
 Công cụ tiếng Việt để cấu hình GPIO và chạy thử mã Arduino cho ESP32-S3 N16R8 và ESP32-C3 Super Mini. Ứng dụng tĩnh, dùng HTML, CSS và JavaScript thuần. Tất cả mã chạy trên trình duyệt. Không cần tài khoản dịch vụ hay khóa API khi chạy cục bộ.
 
@@ -6,11 +6,13 @@ Công cụ tiếng Việt để cấu hình GPIO và chạy thử mã Arduino ch
 
 Trong mẫu nhiệt kế, chọn **35°** rồi đợi lần đọc tiếp theo, tối đa 2 giây mô phỏng. Nhấn và nhả nút để tắt còi trong đợt nóng hiện tại. Chọn **28°** để hạ nhiệt. Sửa `LIMIT_C` ở trình soạn thảo và nhấn **Ctrl+Enter** để chạy từ đầu với ngưỡng mới. Âm thanh mặc định tắt.
 
-## Nhập firmware
+## Thử firmware và chỉnh sửa mã
 
-[Mở BIN, GitHub hoặc ZIP](https://pinlab-esp32-vn.ngocgia-82.chatgpt.site/#firmware) · [Hướng dẫn và kiểm thử](docs/pinlab/QA-V3.3.md) · [Kết quả ESP-EMU](docs/pinlab/decisions/ESP-EMU.md)
+[Xưởng mã ST7789](https://pinlab-esp32-vn.ngocgia-82.chatgpt.site/#workspace) · [Nhập BIN, GitHub hoặc ZIP](https://pinlab-esp32-vn.ngocgia-82.chatgpt.site/#firmware) · [Chip ảo C3](https://pinlab-esp32-vn.ngocgia-82.chatgpt.site/#chip-c3) · [Chip ảo S3](https://pinlab-esp32-vn.ngocgia-82.chatgpt.site/#chip-s3) · [Kiểm thử và giới hạn](docs/pinlab/QA-V3.4.md)
 
-Chọn **Thử ZIP mẫu** để xem hai gốc Arduino và PlatformIO của ST7789 SPI_MODE3. Với BIN, kiểm tra chip, cấu trúc và SHA-256. Với GitHub, nhập URL kho công khai và ref tùy chọn. Chọn môi trường, xem mã, cảnh báo và tải báo cáo JSON. Phiên chỉ đọc giữ nguyên dự án đang mở. V3.3 chưa chạy hoặc nạp firmware nhập. Ứng dụng không tải tệp cục bộ lên dịch vụ ngoài.
+Mở mẫu ST7789, nhấn **Chạy nhanh** rồi sửa `pins.h` để kiểm tra GPIO. Với mã của bạn, nhập URL kho công khai hoặc ZIP, chọn dự án và môi trường, bấm **Sửa bản sao**. Bấm vào tên tệp cạnh tín hiệu để đến đúng dòng. Xác nhận chân trước khi **Tạo mạch mới**. Có thể lưu một bản sao trên trình duyệt hoặc tải ZIP.
+
+**Chạy nhanh** hỗ trợ một tập con Arduino C++. **Chạy chip ảo** chỉ mở cho hai BIN chẩn đoán kèm theo và hai ảnh gộp đã kiểm chứng từ V3.3. Lần chạy đầu tải ESP-EMU 1.6.0 từ Espressif (khoảng 7,5 MB). Tệp cục bộ ở lại trên máy. Với BIN khác, PinLab phân tích và hiển thị báo cáo. Chưa hỗ trợ biên dịch hoặc nạp USB.
 
 ## Thư viện cá nhân
 
@@ -28,7 +30,7 @@ V3.1 thêm GPS NEO-6M, microSD, DS3231, DS1307, SG90, A4988, INMP441, MAX98357A,
 
 ## Hướng phát triển cho BIN, GitHub và ZIP
 
-[Kế hoạch tích hợp firmware](docs/pinlab/FIRMWARE-PLAYGROUND.md) và [18 kịch bản kiểm tra](docs/pinlab/fixtures/firmware-cases.json). V3.3 hoàn thành PL-050–055. V3.4 dự kiến thêm sửa nhiều tệp, xác nhận GPIO và thử ảnh đã kiểm chứng.
+[Kế hoạch tích hợp firmware](docs/pinlab/FIRMWARE-PLAYGROUND.md) và [18 kịch bản kiểm tra](docs/pinlab/fixtures/firmware-cases.json). V3.3 hoàn thành PL-050–055. V3.4 hoàn thành PL-056–058. PL-059 và PL-060 đang ở mức đề xuất.
 
 ## Kế hoạch phát triển và bàn giao
 
@@ -102,6 +104,8 @@ node docs/pinlab/next.mjs --check
 | model.mjs, guide.mjs | API tương thích và mẫu mã một màn hình, hướng dẫn |
 | diagram.mjs, pattern.mjs | Sơ đồ SVG và ảnh thử RGB565 |
 | studio.mjs, studio.css | Trình soạn thảo và các ví dụ |
+| import/, analysis/, ui/workbench.mjs | Nhập tệp, sửa bản sao, tìm GPIO và đối chiếu dòng mã |
+| emulation/, ui/chip.mjs | Kiểm tra ảnh, chạy chip ảo và đọc UART |
 | language.mjs, runtime.mjs, worker.mjs | Phân tích cú pháp và thông dịch trong worker |
 | sim/protocol.mjs, sim/devices.mjs | Phiên chạy, đồng hồ, sự kiện, mô hình thiết bị |
 | ui/run.mjs, ui/simulation.mjs, simulation.css | Quản lý worker và điều khiển thiết bị |

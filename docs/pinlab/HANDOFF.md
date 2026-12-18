@@ -1,6 +1,6 @@
 # Bắt đầu tại đây · Bàn giao PinLab cho AI và lập trình viên
 
-**Hiện trạng**　V3.3 đã có [nhập và phân tích firmware](QA-V3.3.md). Đã đo [ESP-EMU trên C3 và S3](decisions/ESP-EMU.md) trong trang thử tách biệt. Xem [QA-V3.2.md](QA-V3.2.md) cho thư viện cá nhân và mô phỏng 7 nhóm. Mục 2 và 4 ghi mốc lịch sử V1.
+**Hiện trạng**　[V3.4](QA-V3.4.md) có Xưởng mã, kiểm tra GPIO theo tệp và dòng, chạy nhanh sketch và thử bốn ảnh trên chip ảo. Đọc [V3.3](QA-V3.3.md) về nhập firmware và [V3.2](QA-V3.2.md) về thư viện cá nhân. Mục 2 và 4 ghi mốc lịch sử V1.
 
 | Cần biết | Mở tệp |
 |---|---|
@@ -51,7 +51,7 @@ Mở [trang nối dây](http://127.0.0.1:8000/) và [trình soạn thảo](http:
 
 ## 3. Giao việc tiếp theo
 
-**Nhánh firmware** · PL-050–055 đã có bằng chứng. Khi bắt đầu V3.4, đọc [phạm vi](FIRMWARE-PLAYGROUND.md), [nghiệm thu](QA-V3.3.md) và chạy `node docs/pinlab/next.mjs PL-056`. Ưu tiên mở sketch tương thích trong bản sao có thể bỏ đi. Giữ bản nháp hiện tại đến khi người dùng quyết định tạo dự án. PL-057 cần chứng cứ đến tệp và dòng, PL-058 cần xử lý cách ly, giấy phép và ảnh đủ điều kiện. V4 vẫn tạm dừng.
+**Nhánh firmware** · PL-050–058 đã có bằng chứng. Đọc [phạm vi](FIRMWARE-PLAYGROUND.md), [nghiệm thu](QA-V3.4.md) và [quyết định ESP-EMU](decisions/ESP-EMU.md). Giữ V4 tạm dừng. PL-059 cần PL-028 trước khi build nguồn nhập. PL-060 đang đề xuất kiểm chứng ngoại vi theo từng chip, bắt đầu bằng FP-18 để tách kết quả UART khỏi bằng chứng hiển thị.
 
 
 > Đọc QA-V3.2.md, ADD-MODULE.md và CONTRACTS.md. Chạy node --test test.mjs và node docs/pinlab/next.mjs --check. PL-040, PL-042 đến 044 và PL-046 đến 049 đã có kiểm thử. V4 vẫn tạm dừng. Nếu tiếp tục nhánh MX, ưu tiên yêu cầu mới của người dùng. PL-041 và PL-045 vẫn là đề xuất. Chưa xác minh kết quả Prompt API với mô hình thật hoặc kiểm thử trên bo vật lý.
@@ -139,3 +139,10 @@ Thêm một bản ghi bên dưới, dùng ngày thực hiện và kết quả th
 - `dist/ui/firmware-import.mjs` mở từ thanh dự án và #firmware. `dist/import/session.mjs` quản lý vòng đời Worker. `report.mjs` tổng hợp kết quả và lý do chặn. Mỗi lần đổi gốc hoặc env phải tính lại.
 - `zip.mjs`, `github.mjs`, `detect.mjs` quản lý nguồn. `image.mjs` và `manifest.mjs` kiểm tra ảnh và vùng. Chưa có đường từ tệp nhập vào bộ thực thi.
 - 119 bài đạt. PL-055 có mã thử trong `tests/firmware/emulator/`. Không đóng gói WASM, ROM, .pio hoặc ảnh dựng vào website. Xem [quyết định](decisions/ESP-EMU.md) trước PL-058.
+
+### 2026-12-18 · V3.4 · Xưởng mã và thử chip ảo
+
+- PL-056 dùng `import/workspace.mjs` và `ui/workbench.mjs`. Bản sao lưu riêng tại IndexedDB PinLabFirmware, không tự ghi vào ProjectV2. Mạch xác nhận mới nhận mã đã ghép.
+- PL-057 dùng `analysis/worker.mjs`, `review.mjs` và `pins.mjs`. Giữ ánh xạ tệp và dòng trong lúc ghép, không đưa chân mặc định vào kết quả thiếu căn cứ.
+- PL-058 dùng `emulation/policy.mjs`, `engine.mjs`, `runner.mjs` và `ui/chip.mjs`. Không nhận hash mới qua biểu mẫu. Nếu bộ giả lập trên máy chủ thay đổi, dùng gói đúng phiên bản và kiểm chứng lại trước khi nâng.
+- [134 bài đạt và kịch bản trình duyệt](QA-V3.4.md). Khi thay đổi giao thức, thử lại việc dừng, chuyển chip và bỏ qua phản hồi của phiên cũ.

@@ -1,3 +1,4 @@
+import {bareBoard} from './bare.mjs'
 import {defaultInputs,validateInput,applyInput} from '../core/inputs.mjs'
 import {simulateProject} from '../runtime.mjs'
 import {assertProject} from '../core/project.mjs'
@@ -65,7 +66,7 @@ export function createEngine(post,scheduler=hostTimers){
       const r=run={id:data.runId,seq:data.seq,outSeq:0,paused:false,ms:0,wait:0,inputs:new Map(),
         buffer:[],units:0,pending:[],lastFrame:-1}
       try{
-        const p=assertProject(data.project)
+        const p=data.project?.standalone===true?bareBoard(data.project.board?.id):assertProject(data.project)
         if(typeof data.text!=='string'||data.text.length>170000)throw Error('Mã mô phỏng không hợp lệ hoặc quá dài.')
         r.inputs=defaultInputs(p)
         for(const [id,v] of data.initial||[])applyInput(r.inputs,id,v)

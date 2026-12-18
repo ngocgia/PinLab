@@ -1,3 +1,8 @@
+import {workbench} from './workbench.mjs'
+import {draft} from '../import/saved.mjs'
+import {diagnostic} from '../emulation/samples.mjs'
+import {chipPanel} from './chip.mjs'
+import {storedArchive} from '../core/archive.mjs'
 import {$,popup,modal,content,esc,opt,download} from './common.mjs'
 import {icon} from '../icons.mjs'
 import {archive} from '../core/archive.mjs'
@@ -29,13 +34,44 @@ ${kind==='github'?`
 <div class="fwActions"><button id="fwDemo" class="subtle" type="button">${icon('layers')}Thử ZIP mẫu</button>
 <button id="fwCancel" type="button">Hủy</button><button class="primary" id="fwAnalyze" ${kind==='github'?'':'disabled'}>Phân tích</button></div>
 </form>
-<div class="fwHint">${icon('lock')}<span>Tệp trên máy được đọc tại chỗ. Phiên này chỉ xem dữ liệu, giữ nguyên mạch và mã đang viết.</span></div>`
+<div class="fwSamples">
+  <button id="fwCodeDemo">${icon('code')}Sửa mã ST7789</button>
+  <button id="fwC3">${icon('chip')}Thử BIN C3</button>
+  <button id="fwS3">${icon('chip')}Thử BIN S3</button>
+</div>
+<div id="fwResume" class="fwTop" hidden><button id="fwReopen">Mở bản sao đã lưu</button><button class="subtle" id="fwForget">Xóa bản sao</button></div>
+<div class="fwHint">${icon('lock')}<span>Tệp trên máy được đọc tại chỗ. Bạn có thể sửa trên bản sao. Mạch hiện tại và tệp gốc vẫn được giữ nguyên.</span></div>`
 
-export function openFirmware(){
+export function openFirmware(create,demo){
+  let bench,chip,auto=false,chosenTarget
+  function sourceDemo(){
+    const p=preset($('board').value),source=sketch(p)
+    const constants=source.match(/^constexpr .*$/gm).join('\n')
+    const ino='#include "pins.h"\n'+source.replace(/^constexpr .*\n/gm,'')
+    const zip=storedArchive([['PinLab/PinLab.ino',ino],['PinLab/pins.h','#pragma once\n'+constants+'\n']])
+    auto=true
+    launch({kind:'zip',file:new File([zip],'PinLab-ST7789.zip')})
+  }
+  function binDemo(id){
+    chosenTarget=id
+    launch({kind:'bin',file:diagnostic(id)})
+  }
+  function extracted(entries){
+    if(chip)return chip.load(entries)
+    if(bench)return
+    try{
+      bench=workbench({entries,item:view.selected,target,create,back:()=>{bench=null;renderReport()}})
+    }catch(e){$('fwProblem').textContent=e.message}
+  }
   let sourceKind='bin',pinned,summary,choice,environment,target,view,selectedFile
   const session=importSession(event=>{
     if(!modal.open||!modal.classList.contains('firmwareModal'))return
-    if(event.type==='error')fail(event.message)
+    if(event.type==='entries'&&event.index===choice)extracted(event.entries)
+    if(event.type==='limit'&&$('fwProblem'))$('fwProblem').textContent=event.message
+    if(event.type==='error'){
+      if($('fwForm'))fail(event.message)
+      else if($('fwProblem'))$('fwProblem').textContent=event.message
+    }
     if(event.type==='commit'){
       pinned=event.source
       $('fwProgress').textContent=pinned.count?'Đang kiểm tra cây tệp · '+pinned.loaded+'/'+pinned.count+' · '+pinned.commit.slice(0,10):'Đang tải ZIP tại '+pinned.commit
@@ -43,15 +79,17 @@ export function openFirmware(){
     if(event.type==='ready'){
       summary=event.summary
       choice=summary.choices.length===1?0:-1
-      target=$('board').value
+      target=chosenTarget||$('board').value
       chooseEnv()
       renderReport()
+      if(auto&&choice>=0){auto=false;session.extract(choice)}
     }
     if(event.type==='text'&&selectedFile===event.path&&$('fwCode')){
       $('fwCode').textContent=event.text??'Tệp nhị phân, vượt 2 MiB hoặc không phải văn bản UTF-8.'
     }
   })
   function clear(){
+    bench?.dispose();chip?.stop();bench=chip=null;auto=false;chosenTarget=null
     session.cancel()
     pinned=summary=view=selectedFile=null
   }
@@ -60,6 +98,7 @@ export function openFirmware(){
     if(modal.classList.contains('firmwareModal'))content.replaceChildren()
   }
   function busy(active){
+    for(const b of content.querySelectorAll('.fwSamples button,#fwResume button'))b.disabled=active
     $('fwAnalyze').disabled=active||sourceKind!=='github'&&!selectedFile
     $('fwProgress').hidden=!active
     for(const input of $('fwForm').querySelectorAll('input,#fwDrop,#fwDemo'))input.disabled=active
@@ -90,6 +129,23 @@ export function openFirmware(){
     sourceKind=kind
     popup('Nhập firmware','upload',sourcePage(kind),'firmwareModal')
     content.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>page(b.dataset.kind))
+    $('fwC3').onclick=()=>binDemo('c3')
+    $('fwS3').onclick=()=>binDemo('s3')
+    $('fwCodeDemo').onclick=sourceDemo
+    const resume=$('fwResume')
+    draft().then(saved=>{
+      if(!saved||!resume.isConnected)return
+      resume.hidden=false
+      $('fwReopen').textContent='Mở bản sao · '+saved.name
+      $('fwReopen').onclick=()=>{
+        chosenTarget=saved.target
+        launch({kind:'zip',file:new File([saved.file],'PinLab-source.zip')})
+      }
+      $('fwForget').onclick=async()=>{
+        if(!confirm('Xóa bản sao firmware trên trình duyệt này?'))return
+        try{await draft('clear');resume.hidden=true}catch{fail('Không xóa được bản sao.')}
+      }
+    }).catch(()=>{})
     $('fwCancel').onclick=()=>{clear();modal.close()}
     $('fwDemo').onclick=()=>{
       const p=preset()
@@ -125,11 +181,12 @@ export function openFirmware(){
     environment=summary.choices[choice]?.envs?.length===1?0:-1
   }
   function renderReport(){
+    chip?.stop();chip=null
     view=report(summary,choice,environment,target)
     const item=view.selected,env=item?.env,envs=summary.choices[choice]?.envs
     const {source}=summary
     const multi=summary.choices.length>1
-    const chip=targets.find(([k])=>k===view.chip)?.[1]||'Chưa rõ'
+    const chipLabel=targets.find(([k])=>k===view.chip)?.[1]||'Chưa rõ'
     const entries=summary.files.filter(f=>!item||f.path.startsWith(item.root))
     selectedFile=item?.path??entries[0].path
     popup('Báo cáo firmware','chip',`
@@ -140,9 +197,11 @@ export function openFirmware(){
       ${envs?.length?select('fwEnv','Môi trường',[[-1,'Chọn môi trường'],...envs.map((e,i)=>[i,e.name])],environment):''}
       ${select('fwTarget','Chip đối chiếu',targets,target)}
       </div>
+      <div id="fwProblem" role="alert"></div>
+      ${item?.type==='BIN'?'<div id="fwChip"></div>':item&&!item.regions?`<div class="fwTop fwEditCall"><span>Giữ nguyên tệp gốc</span><button id="fwEdit" class="primary" ${item.envs?.length&&!env?'disabled':''}>${icon('code')}Sửa bản sao</button></div>`:''}
       <dl class="fwFacts">
       ${line('Phân loại',item?.kind||item?.type||'Chờ chọn cấu hình')}
-      ${line('Chip trong tệp',chip)}
+      ${line('Chip trong tệp',chipLabel)}
       ${line('Căn cứ',env?item.path+' · [env:'+env.name+']':item?.evidence)}
       ${line('Board khai báo',env?.board)}${line('Framework',env?.framework)}
       ${line('Ứng dụng',item?.appName)}${line('Phiên bản',item?.version)}
@@ -155,14 +214,16 @@ export function openFirmware(){
       ${line('Nguồn',source.repo||'Tệp cục bộ')}${line('Ref',source.ref)}${line(source.transport==='tree'?'ZIP tạo tại máy':'SHA-256',summary.sha)}${line('Cây tệp',view.treeHash)}
       ${summary.treeHash?line('Ảnh đã chọn',item?.sha):''}
       </dl><p>Mã băm giúp đối chiếu nội dung. Hãy kiểm tra với giá trị từ nguồn đáng tin cậy.</p></details>
-      ${source.kind==='bin'?'<p>Chỉ thử ảnh gộp tin cậy trên <a href="https://espressif.github.io/esp-emulator/" target="_blank" rel="noopener noreferrer">ESP-EMU của Espressif</a>. Bạn tự chọn tệp tại đó.</p>':`
+      ${view.virtualChip==='verified'?'':source.kind==='bin'?'<p>Chỉ thử ảnh gộp tin cậy trên <a href="https://espressif.github.io/esp-emulator/" target="_blank" rel="noopener noreferrer">ESP-EMU của Espressif</a>. Bạn tự chọn tệp tại đó.</p>':`
       <details id="fwBrowse"><summary>Xem tệp · ${entries.length} mục</summary>
       ${select('fwPath','Đường dẫn',entries.map(f=>[f.path,f.path+' · '+sizes(f.size)]),selectedFile)}
       <pre id="fwCode" tabindex="0"></pre></details>`}
-      <details><summary>${icon('lock',16)} Chỉ đọc · Vì sao chưa thể chạy?</summary>
+      <details><summary>${icon('lock',16)} Giới hạn của phiên nhập</summary>
       <dl class="fwFacts">${Object.entries(view.blocked).map(([k,v])=>line(k,v)).join('')}</dl></details>
       <div class="fwActions"><button id="fwAgain">Nhập khác</button>
       <button id="fwSave">${icon('download')}Tải báo cáo</button><button class="primary" id="fwClose">Hoàn tất</button></div>`,'firmwareModal')
+    if($('fwChip'))chip=chipPanel(item,target,()=>session.extract(choice))
+    if($('fwEdit'))$('fwEdit').onclick=()=>session.extract(choice)
     if(multi)$('fwChoice').onchange=e=>{choice=Number(e.target.value);chooseEnv();renderReport();$('fwChoice').focus()}
     if($('fwEnv'))$('fwEnv').onchange=e=>{environment=Number(e.target.value);renderReport();$('fwEnv').focus()}
     $('fwTarget').onchange=e=>{target=e.target.value;renderReport();$('fwTarget').focus()}
@@ -181,5 +242,7 @@ export function openFirmware(){
     ;($('fwChoice')||$('fwEnv')||$('fwTarget')).focus()
   }
   page('bin')
+  if(demo==='code')sourceDemo()
+  if(['s3','c3'].includes(demo))binDemo(demo)
   modal.addEventListener('close',exit,{once:true})
 }

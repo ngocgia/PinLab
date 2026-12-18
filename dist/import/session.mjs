@@ -36,5 +36,5 @@ export function importSession(receive,create=()=>new Worker(new URL('./worker.mj
     timerReset()
     worker.postMessage(request)
   }
-  return {start,cancel,preview:path=>current?.postMessage({kind:'preview',path})}
+  return {start,cancel,extract:index=>current?.postMessage({kind:'extract',index}),preview:path=>current?.postMessage({kind:'preview',path})}
 }

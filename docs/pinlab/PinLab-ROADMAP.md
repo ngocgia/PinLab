@@ -2,11 +2,13 @@
 
 **Bản kế hoạch ngày 15/12/2026** · [Mã nguồn gốc a5d7577](https://github.com/ngocgia/PinLab/tree/a5d75777698bee8fe139a62ea7421e0fb0dd805c) · [Bộ bàn giao trên GitHub](https://github.com/ngocgia/PinLab/tree/main/docs/pinlab)
 
-## Tiến độ ngày 17/12/2026
+## Tiến độ ngày 18/12/2026
 
 Đã triển khai PL-001 đến PL-024. Xem [nghiệm thu V2](QA-V2.md), [V3](QA-V3.md) và [V3.1](QA-V3.1.md). [V3.2](QA-V3.2.md) hoàn thành mô phỏng bảy nhóm PL-040, PL-042 đến 044, PL-046 đến 048, cùng PL-049 về thư viện cá nhân. V4 tạm dừng. Dùng `node docs/pinlab/next.mjs` để xem trạng thái mới nhất.
 
-**[V3.3](QA-V3.3.md)** · PL-050–054 cho nhập BIN, GitHub và ZIP. PL-055 [thử nghiệm riêng với ESP-EMU](decisions/ESP-EMU.md) trên C3 và S3. Chưa chạy BIN trong bản công khai. Bước tiếp theo của [nhánh firmware](FIRMWARE-PLAYGROUND.md) là PL-056, PL-057 và PL-058.
+**[V3.3](QA-V3.3.md)** · PL-050–055 cho nhập BIN, GitHub, ZIP và [thử nghiệm riêng với ESP-EMU](decisions/ESP-EMU.md).
+
+**[V3.4](QA-V3.4.md)** · PL-056–058 cho sửa bản sao nhiều tệp, chạy nhanh mã tương thích, xác nhận sơ đồ từ nguồn và kiểm tra UART trên chip ảo với bốn ảnh đã xác minh. PL-059 và PL-060 còn ở mức đề xuất.
 
 ## Mục tiêu V2.0 khi lập kế hoạch
 
@@ -42,7 +44,7 @@ Mốc đối chiếu là `a5d75777698bee8fe139a62ea7421e0fb0dd805c`. Đã chạy
 | M4 · V2.0 | PL-015–018 | Xuất một bộ Arduino và PlatformIO từ toàn sơ đồ mà vẫn còn nháp |
 | M5 · V3.0 | PL-019–024 | Viết và chạy ví dụ nhiệt kế, đổi nhiệt độ trực tiếp, thấy cảnh báo bật và tắt |
 | MX · V3.x+ | PL-035–049 | Thêm từng nhóm cảm biến, chuyển động, lưu trữ, âm thanh và kết nối theo nhu cầu |
-| FP · V3.3–V4.1 đề xuất | PL-050–060 | Nhập BIN, GitHub và ZIP. Thử chip ảo theo bằng chứng riêng từng đích |
+| FP · V3.3–V3.4 và đề xuất V4 | PL-050–060 | Nhập, sửa mã và kiểm tra GPIO. Thử chip ảo theo bằng chứng riêng từng đích |
 | M6 · V4.0 | PL-025–028 | Biên dịch thật, xem lỗi theo dòng, tải gói firmware đã kiểm tra |
 | M7 · V5.0 | PL-029–031 | Xem Serial thật, chọn cổng, xác nhận đúng bo rồi mới nạp |
 | M8 · V6.0 | PL-032–034 | Hỏi về lỗi, xem bản sửa và quyết định có áp dụng hay không |
@@ -658,9 +660,9 @@ V3.2 · Tạo, sửa, tìm kiếm, xóa và nhập xuất hồ sơ GPIO, SPI, I2
 - Mở được dự án trên máy chưa có thư viện, kiểm tra JSON và chặn trường mã thực thi, giữ bản trong mạch khi xóa.
 - Cho kiểm tra nháp trước khi lưu, xử lý rõ khi thiếu mô hình và không tự gửi trích đoạn đi.
 
-## FP · Nhập và thử firmware từ BIN, GitHub và ZIP (V3.3–V4.1 đề xuất)
+## FP · Nhập và thử firmware từ BIN, GitHub và ZIP (V3.3–V3.4 và đề xuất V4)
 
-V3.3 cho nhập và phân tích. ESP-EMU đã qua thử nghiệm riêng cho hai mẫu. V3.4 dự kiến cho làm việc với mã nhập, đối chiếu chân và thử chip ảo.
+V3.3 cho nhập và phân tích. V3.4 cho sửa mã, đối chiếu chân, mô phỏng sketch và thử BIN đã xác minh. Build và kiểm chứng ngoại vi của BIN còn ở mức đề xuất.
 
 ### PL-050 · Phiên nhập chỉ đọc và ba lựa chọn
 
@@ -734,7 +736,7 @@ Thử nghiệm độc lập với V4 bằng hai mẫu merged tin cậy, một C3
 
 Giữ cây nguồn và bản sửa riêng, ánh xạ lỗi về đúng tệp. Chỉ chạy sketch trong khả năng của V3.2.
 
-**Tệp dự kiến**　`dist/studio.mjs`, `dist/import/workspace.mjs`, `tests/firmware/`
+**Tệp dự kiến**　`dist/ui/workbench.mjs`, `dist/import/workspace.mjs`, `dist/import/saved.mjs`, `tests/firmware/workbench.mjs`
 
 - Đóng mở, sửa header và xuất bản sao giữ đúng đường dẫn. Không sửa nguồn gốc.
 - Từ chối chạy nhanh nếu không hiểu cấu hình, thư viện, cú pháp hoặc giới hạn dung lượng. Mã tương thích chạy được với log.
@@ -745,7 +747,7 @@ Giữ cây nguồn và bản sửa riêng, ánh xạ lỗi về đúng tệp. Ch
 
 Phân tích hằng, chân ngoại vi, constructor, điều kiện build. Xác nhận đề xuất rồi tạo mạch mới.
 
-**Tệp dự kiến**　`dist/analysis/pins.mjs`, `dist/core/validate.mjs`, `tests/firmware/`
+**Tệp dự kiến**　`dist/analysis/`, `dist/core/validate.mjs`, `dist/ui/workbench.mjs`, `tests/firmware/workbench.mjs`
 
 - Mỗi đề xuất có tệp và dòng. Mâu thuẫn giữ nguyên để xem xét, không tự điền bằng preset.
 - Kiểm thử GPIO0, biến thể S3/C3, SPI_MODE3, ST7789 thiếu CS và thẻ nhớ. Không tạo dây từ BIN đơn độc.
@@ -756,7 +758,7 @@ Phân tích hằng, chân ngoại vi, constructor, điều kiện build. Xác nh
 
 Tách trình chạy firmware khỏi trình thông dịch. Chỉ bật chip có quyết định cho phép từ PL-055 và có môi trường cô lập.
 
-**Tệp dự kiến**　`dist/emulation/`, `dist/ui/run.mjs`, `tests/firmware/`
+**Tệp dự kiến**　`dist/emulation/`, `dist/ui/chip.mjs`, `tests/firmware/diagnostic/`, `tests/firmware/workbench.mjs`
 
 - Dừng, chạy lại và từ chối log của phiên cũ. Tách log ROM khỏi log ứng dụng và báo hết thời gian.
 - Không có lưu lượng mạng của firmware, truy cập dữ liệu dự án khác hoặc USB thật. Nếu không đủ điều kiện giữ chế độ báo cáo.

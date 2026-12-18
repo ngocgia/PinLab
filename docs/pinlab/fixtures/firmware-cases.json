@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "purpose": "Kịch bản nhập và thử firmware. Bằng chứng FP-01–12 trong QA-V3.3.md và decisions/ESP-EMU.md. FP-13–18 thuộc các mốc sau.",
+  "purpose": "Kịch bản nhập và thử firmware. FP-01–12 trong QA-V3.3.md và decisions/ESP-EMU.md. FP-13–16 trong QA-V3.4.md. FP-17–18 là đề xuất.",
   "inputs": {
     "A": "BIN",
     "B": "GitHub",

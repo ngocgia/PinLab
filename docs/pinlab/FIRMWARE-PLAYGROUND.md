@@ -4,7 +4,7 @@
 
 **Quyết định đề xuất** — Xây một màn hình nhập chung và hai cách chạy. Mã nguồn đơn giản có thể dùng trình thông dịch hiện tại. Firmware đã biên dịch cần trình giả lập chip. Thử nghiệm ESP-EMU ngay với ảnh flash đã gộp, song song với phần nhập mã nguồn. Nhờ đó có thể đánh giá khả năng chạy BIN trước khi đầu tư dịch vụ biên dịch.
 
-**Cập nhật 17/12/2026** · [V3.3](QA-V3.3.md) đã triển khai nhập, chọn cấu hình và báo cáo. [Thử ESP-EMU](decisions/ESP-EMU.md) đạt với hai chương trình do nhóm tự biên dịch trên trang thử riêng. Các bước chỉnh sửa, phân tích GPIO, chạy firmware và build dưới đây thuộc lộ trình tiếp theo.
+**Cập nhật 18/12/2026** · [V3.3](QA-V3.3.md) có nhập và báo cáo. [V3.4](QA-V3.4.md) bổ sung sửa bản sao, đối chiếu GPIO, chạy nhanh mã tương thích và thử bốn ảnh BIN đã kiểm chứng. Các mục dưới đây mô tả cả phần dự kiến. Chưa triển khai build V4, kiểm chứng ngoại vi trên BIN hay USB.
 
 ## 1. Bắt đầu từ thứ người dùng đang có
 
@@ -14,7 +14,7 @@
 | B · URL GitHub | Xác định kho, ref và commit. Lấy bản chụp tại commit đó | Chuyển sang cùng quy trình xử lý với ZIP. Chọn thư mục dự án và cấu hình build | Khi không tải được, hướng dẫn tải ZIP của cùng commit. Nếu là tệp phát hành BIN, dùng A |
 | C · ZIP | Đọc cây tệp có giới hạn, tìm các dự án và bộ ảnh flash | Mở mã để sửa, chạy phần được hỗ trợ hoặc chuyển gói nhị phân sang A | Cho chọn lại thư mục, chỉ ra thư viện, tệp, bo hoặc thiết lập chưa rõ |
 
-**Ví dụ sử dụng ngay với BIN.** Nếu tác giả cung cấp ảnh flash **đã gộp** và ghi rõ chip, có thể thử trực tiếp tại [ESP-EMU của Espressif](https://espressif.github.io/esp-emulator/). Chọn đúng ESP32-C3 hoặc ESP32-S3, chọn ảnh ở mục Firmware và nhấn Run. Đối chiếu log với hành vi tác giả mô tả. Dùng mẫu tin cậy, không bật cầu nối mạng. Đây là công cụ độc lập trong lúc PinLab chưa tích hợp.
+**Thử BIN trong PinLab** · Mở [mẫu C3](https://pinlab-esp32-vn.ngocgia-82.chatgpt.site/#chip-c3) hoặc [mẫu S3](https://pinlab-esp32-vn.ngocgia-82.chatgpt.site/#chip-s3), nhấn **Chạy chip ảo** rồi kiểm tra Serial Monitor. BIN chưa được kiểm chứng chỉ có báo cáo. Xem [điều kiện và giới hạn](QA-V3.4.md) trước khi mở rộng danh sách.
 
 ## 2. Luồng giao diện đề xuất
 
@@ -147,6 +147,6 @@ Lưu phiên nhập `FirmwareSessionV1` riêng. Không nhét kho mã hoặc BIN v
 
 ## 7. Giao việc cho phiên phát triển tiếp theo
 
-> Đọc HANDOFF.md, QA-V3.3.md, decisions/ESP-EMU.md và tasks.json. Bắt đầu V3.4 từ PL-056 và FP-13 sau khi kiểm tra git status, node --test test.mjs và node docs/pinlab/next.mjs --check. Giữ nguyên nháp, GPIO0, SPI_MODE3 và thư viện khi mở sketch trong bản sao. Chỉ chạy mã khi người dùng chủ động chọn và tất cả API thuộc phạm vi hỗ trợ. Tách PL-057 và PL-058 thành các bước có bằng chứng độc lập.
+> Đọc HANDOFF.md, QA-V3.4.md, decisions/ESP-EMU.md và tasks.json. Chạy node --test test.mjs và node docs/pinlab/next.mjs --check. PL-056–058 đã hoàn thành. PL-059 phụ thuộc bộ build V4 đang tạm dừng. Khi triển khai PL-060, thêm FP-18 làm ca kiểm soát và xác minh riêng từng tổ hợp chip, ngoại vi và ảnh.
 
-**Mẫu đã dùng** · ZIP PinLab, kho ngocgia/PinLab tại commit ghi trong QA-V3.3 và hai ảnh gộp tự dựng. Mã nguồn mẫu và cách đo nằm ở tests/firmware/emulator. Không dùng hash của một bản dựng để suy ra hành vi của bản khác.
+**Mẫu đã dùng** · ZIP PinLab, kho ngocgia/PinLab tại commit ghi trong QA-V3.3, hai ảnh gộp và hai mẫu chẩn đoán UART. Mã nguồn nằm ở tests/firmware/emulator và tests/firmware/diagnostic. Không dùng hash của một bản dựng để suy ra hành vi của bản khác.

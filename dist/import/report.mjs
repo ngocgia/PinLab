@@ -1,3 +1,4 @@
+import {decision} from '../emulation/policy.mjs'
 import {checkSize,sha256} from './session.mjs'
 import {readZip,safePath} from './zip.mjs'
 import {detect,readText} from './detect.mjs'
@@ -24,7 +25,7 @@ export async function analyze(request,progress=()=>{},fetcher){
   const detection=await detect(files,kind==='bin'?expected:'')
   const summary={source,name,size:data.length,sha:await sha256(data),treeHash,prefix,
     files:[...files].map(([path,b])=>({path,size:b.length})),...detection}
-  return {summary,preview(path){
+  return {summary,files,preview(path){
     const bytes=files.get(path)
     if(!bytes||/\.bin$/i.test(path))return null
     return readText(bytes)
@@ -33,21 +34,26 @@ export async function analyze(request,progress=()=>{},fetcher){
 
 export function report(summary,choiceIndex,envIndex,target){
   const choice=summary.choices[choiceIndex],env=choice?.envs?.[envIndex]
-  const warnings=[...summary.warnings,...(choice?.warnings||[])]
+  const gate=choice?.type==='BIN'?decision(choice,target):null
+  const warnings=[...summary.warnings,...(gate?.demo?[]:choice?.warnings||[])]
   if(!choice)warnings.push('Hãy chọn một thư mục hoặc ảnh để kiểm tra.')
   if(choice?.envs?.length&&!env)warnings.push('Hãy chọn môi trường PlatformIO.')
   const chip=env?.chip||choice?.chip
   if(chip&&target&&chip!==target)warnings.push('Sai đích · chip trong tệp khác chip đang đối chiếu. Hãy lấy đúng bản cho bo của bạn.')
   if(choice&&!chip)warnings.push('Chưa xác định chip từ dữ liệu đã đọc.')
   const selected=choice&&{...choice,envs:undefined,env}
+  if(gate?.demo){
+    selected.kind='Chẩn đoán UART PinLab · RAM'
+    selected.warnings=[]
+  }
   return {
-    format:'pinlab-report/1',source:summary.source,name:summary.name,bytes:summary.size,
+    virtualChip:gate&&!gate.reason?'verified':'unavailable',
+    format:'pinlab-report/2',source:summary.source,name:summary.name,bytes:summary.size,
     sha256:summary.sha,treeHash:summary.treeHash,wrapper:summary.prefix,count:summary.files.length,
     selected,chip,target,warnings,
     blocked:{
-      'Chạy mã':'Chưa chuyển mã nhập sang trình mô phỏng.',
+      ...(gate?.reason?{'Chip ảo':gate.reason}:{}),
       'Biên dịch':'Chưa có môi trường build cách ly.',
-      'Chip ảo':'Chưa xác minh ảnh và bộ giả lập trong PinLab.',
       'Nạp USB':'Chưa hỗ trợ ghi lên bo thật.'
     }
   }

@@ -59,8 +59,8 @@
     {
       "id": "FP",
       "title": "Nhập và thử firmware từ BIN, GitHub và ZIP",
-      "release": "V3.3–V4.1 đề xuất",
-      "goal": "V3.3 cho nhập và phân tích. ESP-EMU đã qua thử nghiệm riêng cho hai mẫu. V3.4 dự kiến cho làm việc với mã nhập, đối chiếu chân và thử chip ảo."
+      "release": "V3.3–V3.4 và đề xuất V4",
+      "goal": "V3.3 cho nhập và phân tích. V3.4 cho sửa mã, đối chiếu chân, mô phỏng sketch và thử BIN đã xác minh. Build và kiểm chứng ngoại vi của BIN còn ở mức đề xuất."
     }
   ],
   "tasks": [
@@ -1512,22 +1512,26 @@
       "priority": "P1",
       "size": "L",
       "title": "Trình soạn thảo nhiều tệp và chạy nhanh sketch",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "PL-054",
         "PL-024"
       ],
       "paths": [
-        "dist/studio.mjs",
+        "dist/ui/workbench.mjs",
         "dist/import/workspace.mjs",
-        "tests/firmware/"
+        "dist/import/saved.mjs",
+        "tests/firmware/workbench.mjs"
       ],
       "scope": "Giữ cây nguồn và bản sửa riêng, ánh xạ lỗi về đúng tệp. Chỉ chạy sketch trong khả năng của V3.2.",
       "acceptance": [
         "Đóng mở, sửa header và xuất bản sao giữ đúng đường dẫn. Không sửa nguồn gốc.",
         "Từ chối chạy nhanh nếu không hiểu cấu hình, thư viện, cú pháp hoặc giới hạn dung lượng. Mã tương thích chạy được với log."
       ],
-      "evidence": [],
+      "evidence": [
+        "FP-13 · Đã kiểm tra lưu, mở lại, sửa header, tải ZIP và chạy ST7789.",
+        "docs/pinlab/QA-V3.4.md · tests/firmware/workbench.mjs"
+      ],
       "blocker": null
     },
     {
@@ -1536,22 +1540,26 @@
       "priority": "P1",
       "size": "L",
       "title": "Đề xuất GPIO theo bằng chứng trong nguồn",
-      "status": "proposed",
+      "status": "done",
       "dependsOn": [
         "PL-054",
         "PL-011"
       ],
       "paths": [
-        "dist/analysis/pins.mjs",
+        "dist/analysis/",
         "dist/core/validate.mjs",
-        "tests/firmware/"
+        "dist/ui/workbench.mjs",
+        "tests/firmware/workbench.mjs"
       ],
       "scope": "Phân tích hằng, chân ngoại vi, constructor, điều kiện build. Xác nhận đề xuất rồi tạo mạch mới.",
       "acceptance": [
         "Mỗi đề xuất có tệp và dòng. Mâu thuẫn giữ nguyên để xem xét, không tự điền bằng preset.",
         "Kiểm thử GPIO0, biến thể S3/C3, SPI_MODE3, ST7789 thiếu CS và thẻ nhớ. Không tạo dây từ BIN đơn độc."
       ],
-      "evidence": [],
+      "evidence": [
+        "FP-14–15 · Đã kiểm tra tệp và dòng, thiếu CS, GPIO0, nhánh C3/S3 và tạo mạch riêng sau xác nhận.",
+        "docs/pinlab/QA-V3.4.md · tests/firmware/workbench.mjs"
+      ],
       "blocker": null
     },
     {
@@ -1560,22 +1568,26 @@
       "priority": "P1",
       "size": "L",
       "title": "Chạy thử ảnh đã xác minh trên chip ảo",
-      "status": "proposed",
+      "status": "done",
       "dependsOn": [
         "PL-054",
         "PL-055"
       ],
       "paths": [
         "dist/emulation/",
-        "dist/ui/run.mjs",
-        "tests/firmware/"
+        "dist/ui/chip.mjs",
+        "tests/firmware/diagnostic/",
+        "tests/firmware/workbench.mjs"
       ],
       "scope": "Tách trình chạy firmware khỏi trình thông dịch. Chỉ bật chip có quyết định cho phép từ PL-055 và có môi trường cô lập.",
       "acceptance": [
         "Dừng, chạy lại và từ chối log của phiên cũ. Tách log ROM khỏi log ứng dụng và báo hết thời gian.",
         "Không có lưu lượng mạng của firmware, truy cập dữ liệu dự án khác hoặc USB thật. Nếu không đủ điều kiện giữ chế độ báo cáo."
       ],
-      "evidence": [],
+      "evidence": [
+        "FP-16 · Hai mẫu UART chạy trên trình duyệt, dừng, thử sai chip và chạy lại. Giới hạn bốn ảnh theo SHA-256.",
+        "docs/pinlab/QA-V3.4.md · tests/firmware/workbench.mjs"
+      ],
       "blocker": null
     },
     {
