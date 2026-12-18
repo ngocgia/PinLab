@@ -310,7 +310,7 @@ function createFromFirmware(project){
 }
 $('firmware').onclick=()=>openFirmware(createFromFirmware)
 function routeFirmware(){
-  const destination=new Map([['#firmware',''],['#workspace','code'],['#chip-c3','c3'],['#chip-s3','s3']]).get(location.hash)
+  const destination=new Map([['#firmware',''],['#workspace','code'],['#chip-c3','c3'],['#chip-s3','s3'],['#scope-s3','scope-s3'],['#scope-c3','scope-c3']]).get(location.hash)
   if(destination!==undefined&&$('studio').hidden&&!modal.open){
     window.history.replaceState(null,'',location.pathname+location.search)
     openFirmware(createFromFirmware,destination)

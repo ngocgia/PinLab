@@ -39,6 +39,11 @@ ${kind==='github'?`
   <button id="fwC3">${icon('chip')}Thử BIN C3</button>
   <button id="fwS3">${icon('chip')}Thử BIN S3</button>
 </div>
+<div class="fwSamples fwProbes">
+  <b>Đo GPIO · SPI · I2C</b>
+  <button id="fwProbeC3">Đo trên C3</button>
+  <button id="fwProbeS3">Đo trên S3</button>
+</div>
 <div id="fwResume" class="fwTop" hidden><button id="fwReopen">Mở bản sao đã lưu</button><button class="subtle" id="fwForget">Xóa bản sao</button></div>
 <div class="fwHint">${icon('lock')}<span>Tệp trên máy được đọc tại chỗ. Bạn có thể sửa trên bản sao. Mạch hiện tại và tệp gốc vẫn được giữ nguyên.</span></div>`
 
@@ -68,9 +73,9 @@ export function openFirmware(create,demo){
     auto=true
     launch({kind:'zip',file:new File([zip],'PinLab-ST7789.zip')})
   }
-  function binDemo(id){
+  function binDemo(id,probe=false){
     chosenTarget=id
-    launch({kind:'bin',file:diagnostic(id)})
+    launch({kind:'bin',file:diagnostic(id,probe)})
   }
   function extracted(entries){
     if(chip)return chip.load(entries)
@@ -147,6 +152,8 @@ export function openFirmware(create,demo){
     content.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>page(b.dataset.kind))
     $('fwC3').onclick=()=>binDemo('c3')
     $('fwS3').onclick=()=>binDemo('s3')
+    $('fwProbeC3').onclick=()=>binDemo('c3',true)
+    $('fwProbeS3').onclick=()=>binDemo('s3',true)
     $('fwCodeDemo').onclick=sourceDemo
     const resume=$('fwResume')
     draft().then(saved=>{
@@ -259,6 +266,7 @@ export function openFirmware(create,demo){
   }
   manageFirmwareDialog(modal,exit)
   page('bin')
+  if(['scope-c3','scope-s3'].includes(demo))binDemo(demo.slice(-2),true)
   if(demo==='code')sourceDemo()
   if(['s3','c3'].includes(demo))binDemo(demo)
 }

@@ -43,7 +43,7 @@ export function report(summary,choiceIndex,envIndex,target){
   if(choice&&!chip)warnings.push('Chưa xác định chip từ dữ liệu đã đọc.')
   const selected=choice&&{...choice,envs:undefined,env}
   if(gate?.demo){
-    selected.kind='Chẩn đoán UART PinLab · RAM'
+    selected.kind=gate.probe?'Đo GPIO · SPI và I2C bằng phần mềm':'Chẩn đoán UART PinLab · RAM'
     selected.warnings=[]
   }
   return {

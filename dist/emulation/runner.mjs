@@ -5,24 +5,32 @@ import {sha256} from '../import/session.mjs'
 // These two functions are serialized into an opaque-origin sandbox. Never
 // interpolate a path, source text, URL, or firmware bytes into executable code.
 function virtualChip(init,WasmEmulator){
-  self.onmessage=async({data:{chip,bytes,wasm}})=>{
+  self.onmessage=async({data:{chip,bytes,wasm,probe}})=>{
     try{
       const module=await init({module_or_path:wasm})
       const cpu=new WasmEmulator('esp32'+chip)
       cpu.load_default_rom()
       cpu.load_firmware(new Uint8Array(bytes))
-      let steps=0
+      let steps=0,lastOut,lastEnable
       function cycle(){
         try{
-          let chunk=''
+          let chunk='',edges=[]
           for(let i=0;i<10;i++){
-            const output=cpu.run_batch(50000)
+            const output=cpu.run_batch(probe?25000:50000)
+            if(probe){
+              const [out,,enable]=cpu.gpio_state()
+              if(out!==lastOut||enable!==lastEnable){
+                edges.push([steps,out,enable])
+                lastOut=out
+                lastEnable=enable
+              }
+            }
             if(output)chunk+=output
             if(cpu.needs_restart())throw Error('CPU yêu cầu đặt lại. Đã dừng.')
             if(++steps>10000)throw Error('Vượt giới hạn bước giả lập.')
             if(chunk.includes('\n'))break
           }
-          if(chunk)postMessage({chunk,ram:module.memory.buffer.byteLength})
+          if(chunk||edges.length)postMessage({chunk,edges,ram:module.memory.buffer.byteLength})
           setTimeout(cycle,chunk?65:0)
         }catch(e){postMessage({error:e.message})}
       }
@@ -48,12 +56,12 @@ function sandbox(){
       cpu.onmessage=msg=>port.postMessage(msg.data)
       cpu.onerror=err=>port.postMessage({error:err.message||'Trình duyệt chặn Worker cô lập.'})
       port.onmessage=()=>{cpu.terminate();port.close()}
-      const {chip,bytes,wasm}=e.data
-      cpu.postMessage({chip,bytes,wasm},[bytes,wasm])
+      const {chip,bytes,wasm,probe}=e.data
+      cpu.postMessage({chip,bytes,wasm,probe},[bytes,wasm])
     }catch(error){port.postMessage({error:error.message})}
   }
 }
-function isolated(chip,data,engine,receive){
+function isolated(chip,data,engine,receive,probe){
   const frame=document.createElement('iframe')
   frame.hidden=true
   frame.setAttribute('sandbox','allow-scripts')
@@ -65,7 +73,7 @@ function isolated(chip,data,engine,receive){
   frame.onload=()=>{
     if(!frame.isConnected)return
     const js=engine[0].slice(0),wasm=engine[1].slice(0),bytes=data.slice().buffer
-    frame.contentWindow.postMessage({worker:'('+virtualChip.toString()+')(__wbg_init,WasmEmulator)',chip,bytes,js,wasm},'*',[port2,js,wasm,bytes])
+    frame.contentWindow.postMessage({worker:'('+virtualChip.toString()+')(__wbg_init,WasmEmulator)',chip,bytes,js,wasm,probe},'*',[port2,js,wasm,bytes])
   }
   document.body.append(frame)
   return ()=>{frame.onload=null;port1.postMessage('stop');port1.close();frame.remove()}
@@ -87,6 +95,7 @@ export function emulator(output,load=acquire,launch=isolated,timeout=15000){
     if(config.reason){output({state:'error',message:config.reason});return}
     const run=active={controller:new AbortController()}
     const accept=uartTrace(target)
+    const samples=[]
     function finish(state,message){
       if(run!==active)return
       stop()
@@ -106,11 +115,18 @@ export function emulator(output,load=acquire,launch=isolated,timeout=15000){
         if(run!==active)return
         try{
           if(event.error)throw Error(event.error)
+          if(config.probe&&event.edges){
+            if(samples.length+event.edges.length>512)throw Error('Vượt giới hạn 512 thay đổi GPIO.')
+            samples.push(...event.edges)
+          }
           const frame=accept(event.chunk)
           output({state:'serial',...frame,ram:event.ram})
-          if(frame.pass)finish('done','Đã thấy ứng dụng và 3 lần đếm. Đã dừng chip ảo.')
+          if(frame.pass){
+            if(config.probe)output({state:'capture',samples})
+            finish('done','UART0 · Đã thấy ứng dụng và 3 lần đếm. Đã dừng chip ảo.')
+          }
         }catch(error){finish('error',error.message)}
-      })
+      },config.probe)
     }catch(error){finish('error',error.message)}
   }
   return {start,stop}

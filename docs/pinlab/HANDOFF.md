@@ -1,6 +1,6 @@
 # Bắt đầu tại đây · Bàn giao PinLab cho AI và lập trình viên
 
-**Hiện trạng**　[V3.4](QA-V3.4.md) có Xưởng mã, kiểm tra GPIO theo tệp và dòng, chạy nhanh sketch và thử bốn ảnh trên chip ảo. Đọc [V3.3](QA-V3.3.md) về nhập firmware và [V3.2](QA-V3.2.md) về thư viện cá nhân. Mục 2 và 4 ghi mốc lịch sử V1.
+**Hiện trạng**　[V3.5](QA-V3.5.md) thêm bàn đo GPIO và đối chiếu SPI, I2C cho hai BIN mẫu. [V3.4](QA-V3.4.md) có Xưởng mã, kiểm tra GPIO theo tệp và dòng, chạy nhanh sketch và thử bốn ảnh trên chip ảo. Đọc [V3.3](QA-V3.3.md) về nhập firmware và [V3.2](QA-V3.2.md) về thư viện cá nhân. Mục 2 và 4 ghi mốc lịch sử V1.
 
 | Cần biết | Mở tệp |
 |---|---|
@@ -51,7 +51,7 @@ Mở [trang nối dây](http://127.0.0.1:8000/) và [trình soạn thảo](http:
 
 ## 3. Giao việc tiếp theo
 
-**Nhánh firmware** · PL-050–058 đã có bằng chứng. Đọc [phạm vi](FIRMWARE-PLAYGROUND.md), [nghiệm thu](QA-V3.4.md) và [quyết định ESP-EMU](decisions/ESP-EMU.md). Giữ V4 tạm dừng. PL-059 cần PL-028 trước khi build nguồn nhập. PL-060 đang đề xuất kiểm chứng ngoại vi theo từng chip, bắt đầu bằng FP-18 để tách kết quả UART khỏi bằng chứng hiển thị.
+**Nhánh firmware** · PL-050–058 và PL-060 đã có bằng chứng. Đọc [phạm vi](FIRMWARE-PLAYGROUND.md), [nghiệm thu](QA-V3.4.md) và [quyết định ESP-EMU](decisions/ESP-EMU.md). Giữ V4 tạm dừng. PL-059 cần PL-028 trước khi build nguồn nhập. PL-060 có dữ liệu kiểm thử cho hai chip và FP-18. Đọc QA-V3.5.md trước khi thêm mô hình nhận hoặc ảnh mới.
 
 
 > Đọc QA-V3.2.md, ADD-MODULE.md và CONTRACTS.md. Chạy node --test test.mjs và node docs/pinlab/next.mjs --check. PL-040, PL-042 đến 044 và PL-046 đến 049 đã có kiểm thử. V4 vẫn tạm dừng. Nếu tiếp tục nhánh MX, ưu tiên yêu cầu mới của người dùng. PL-041 và PL-045 vẫn là đề xuất. Chưa xác minh kết quả Prompt API với mô hình thật hoặc kiểm thử trên bo vật lý.
@@ -146,3 +146,8 @@ Thêm một bản ghi bên dưới, dùng ngày thực hiện và kết quả th
 - PL-057 dùng `analysis/worker.mjs`, `review.mjs` và `pins.mjs`. Giữ ánh xạ tệp và dòng trong lúc ghép, không đưa chân mặc định vào kết quả thiếu căn cứ.
 - PL-058 dùng `emulation/policy.mjs`, `engine.mjs`, `runner.mjs` và `ui/chip.mjs`. Không nhận hash mới qua biểu mẫu. Nếu bộ giả lập trên máy chủ thay đổi, dùng gói đúng phiên bản và kiểm chứng lại trước khi nâng.
 - [135 bài đạt và kịch bản trình duyệt](QA-V3.4.md). Khi thay đổi giao thức, thử lại việc dừng, chuyển chip và bỏ qua phản hồi của phiên cũ.
+
+### 2026-12-18 · V3.5 · Bàn đo tín hiệu
+
+- `dist/emulation/runner.mjs` chỉ bật lấy mẫu cho hash có cờ probe. `parts/trace.mjs` xử lý tín hiệu và `dist/ui/scope.mjs` vẽ đồ thị từ dữ liệu phiên hiện tại.
+- [QA-V3.5](QA-V3.5.md) có ma trận, cách dựng và lệnh chạy lại bằng WASM. Hai tệp JSON trong `tests/firmware/hardware/` chỉ để so sánh khi kiểm thử. Mẫu dùng GPIO phát bằng phần mềm, chưa có mô hình nhận.

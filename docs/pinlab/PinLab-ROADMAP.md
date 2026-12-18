@@ -8,7 +8,9 @@
 
 **[V3.3](QA-V3.3.md)** · PL-050–055 cho nhập BIN, GitHub, ZIP và [thử nghiệm riêng với ESP-EMU](decisions/ESP-EMU.md).
 
-**[V3.4](QA-V3.4.md)** · PL-056–058 cho sửa bản sao nhiều tệp, chạy nhanh mã tương thích, xác nhận sơ đồ từ nguồn và kiểm tra UART trên chip ảo với bốn ảnh đã xác minh. PL-059 và PL-060 còn ở mức đề xuất.
+**[V3.4](QA-V3.4.md)** · PL-056–058 cho sửa bản sao nhiều tệp, chạy nhanh mã tương thích, xác nhận sơ đồ từ nguồn và kiểm tra UART trên chip ảo với bốn ảnh đã xác minh.
+
+**[V3.5](QA-V3.5.md)** · PL-060 đo GPIO và đối chiếu SPI, I2C phía phát trên hai ảnh riêng. Đã kiểm tra sai mode và CS. PL-059 vẫn chờ V4.
 
 ## Mục tiêu V2.0 khi lập kế hoạch
 
@@ -44,7 +46,7 @@ Mốc đối chiếu là `a5d75777698bee8fe139a62ea7421e0fb0dd805c`. Đã chạy
 | M4 · V2.0 | PL-015–018 | Xuất một bộ Arduino và PlatformIO từ toàn sơ đồ mà vẫn còn nháp |
 | M5 · V3.0 | PL-019–024 | Viết và chạy ví dụ nhiệt kế, đổi nhiệt độ trực tiếp, thấy cảnh báo bật và tắt |
 | MX · V3.x+ | PL-035–049 | Thêm từng nhóm cảm biến, chuyển động, lưu trữ, âm thanh và kết nối theo nhu cầu |
-| FP · V3.3–V3.4 và đề xuất V4 | PL-050–060 | Nhập, sửa mã và kiểm tra GPIO. Thử chip ảo theo bằng chứng riêng từng đích |
+| FP · V3.3–V3.5 và đề xuất V4 | PL-050–060 | Nhập, sửa mã và kiểm tra GPIO. Thử chip ảo theo bằng chứng riêng từng đích |
 | M6 · V4.0 | PL-025–028 | Biên dịch thật, xem lỗi theo dòng, tải gói firmware đã kiểm tra |
 | M7 · V5.0 | PL-029–031 | Xem Serial thật, chọn cổng, xác nhận đúng bo rồi mới nạp |
 | M8 · V6.0 | PL-032–034 | Hỏi về lỗi, xem bản sửa và quyết định có áp dụng hay không |
@@ -660,9 +662,9 @@ V3.2 · Tạo, sửa, tìm kiếm, xóa và nhập xuất hồ sơ GPIO, SPI, I2
 - Mở được dự án trên máy chưa có thư viện, kiểm tra JSON và chặn trường mã thực thi, giữ bản trong mạch khi xóa.
 - Cho kiểm tra nháp trước khi lưu, xử lý rõ khi thiếu mô hình và không tự gửi trích đoạn đi.
 
-## FP · Nhập và thử firmware từ BIN, GitHub và ZIP (V3.3–V3.4 và đề xuất V4)
+## FP · Nhập và thử firmware từ BIN, GitHub và ZIP (V3.3–V3.5 và đề xuất V4)
 
-V3.3 cho nhập và phân tích. V3.4 cho sửa mã, đối chiếu chân, mô phỏng sketch và thử BIN đã xác minh. Build và kiểm chứng ngoại vi của BIN còn ở mức đề xuất.
+V3.3 nhập và phân tích. V3.4 sửa mã và thử ảnh đã xác minh. V3.5 đo GPIO và đối chiếu phía phát trên hai mẫu. Build vẫn chờ V4.
 
 ### PL-050 · Phiên nhập chỉ đọc và ba lựa chọn
 
@@ -780,7 +782,7 @@ Chỉ sau khi V4 được mở lại. Dùng cấu hình đã duyệt, xuất gó
 
 Đối chiếu theo từng chip, bo và phiên bản. Bắt đầu từ UART, GPIO, sau đó thử SPI với ST7789 và I2C.
 
-**Tệp dự kiến**　`dist/emulation/parts/`, `tests/firmware/hardware/`, `tests/firmware/`
+**Tệp dự kiến**　`dist/emulation/parts/trace.mjs`, `dist/ui/scope.mjs`, `tests/firmware/hardware/`, `tests/firmware/scope.mjs`
 
 - Có bảng mức hỗ trợ từng tổ hợp, so sánh log, sự kiện bus và đầu ra với mẫu kỳ vọng.
 - Thử sai mode hoặc sai CS. Nếu cầu nối thiếu thì thông báo chưa hỗ trợ. Không dùng hình dựng sẵn làm bằng chứng.

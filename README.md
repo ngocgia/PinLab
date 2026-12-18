@@ -1,4 +1,4 @@
-# PinLab V3.4
+# PinLab V3.5
 
 Công cụ tiếng Việt để cấu hình GPIO và chạy thử mã Arduino cho ESP32-S3 N16R8 và ESP32-C3 Super Mini. Ứng dụng tĩnh, dùng HTML, CSS và JavaScript thuần. Tất cả mã chạy trên trình duyệt. Không cần tài khoản dịch vụ hay khóa API khi chạy cục bộ.
 
@@ -6,13 +6,19 @@ Công cụ tiếng Việt để cấu hình GPIO và chạy thử mã Arduino ch
 
 Trong mẫu nhiệt kế, chọn **35°** rồi đợi lần đọc tiếp theo, tối đa 2 giây mô phỏng. Nhấn và nhả nút để tắt còi trong đợt nóng hiện tại. Chọn **28°** để hạ nhiệt. Sửa `LIMIT_C` ở trình soạn thảo và nhấn **Ctrl+Enter** để chạy từ đầu với ngưỡng mới. Âm thanh mặc định tắt.
 
+## Bàn đo GPIO trên chip ảo
+
+[Đo trên ESP32-S3](https://pinlab-esp32-vn.ngocgia-82.chatgpt.site/#scope-s3) · [Đo trên ESP32-C3](https://pinlab-esp32-vn.ngocgia-82.chatgpt.site/#scope-c3) · [Kiểm thử và cách tái lập](docs/pinlab/QA-V3.5.md)
+
+Chọn **Chạy chip ảo**. Kéo thanh trượt để xem sáu đường GPIO của BIN đo. Thử đổi SPI_MODE3 sang SPI_MODE0 hoặc chọn CS khác 10 để kiểm tra cảnh báo. **Tải JSON** lưu trạng thái, log UART và kết quả đối chiếu. Hai ảnh này phát SPI và I2C bằng phần mềm. Chưa xác minh hiển thị ST7789, phản hồi I2C hoặc bo thật.
+
 ## Thử firmware và chỉnh sửa mã
 
 [Xưởng mã ST7789](https://pinlab-esp32-vn.ngocgia-82.chatgpt.site/#workspace) · [Nhập BIN, GitHub hoặc ZIP](https://pinlab-esp32-vn.ngocgia-82.chatgpt.site/#firmware) · [Chip ảo C3](https://pinlab-esp32-vn.ngocgia-82.chatgpt.site/#chip-c3) · [Chip ảo S3](https://pinlab-esp32-vn.ngocgia-82.chatgpt.site/#chip-s3) · [Kiểm thử và giới hạn](docs/pinlab/QA-V3.4.md)
 
 Mở mẫu ST7789, nhấn **Chạy nhanh** rồi sửa `pins.h` để kiểm tra GPIO. Với mã của bạn, nhập URL kho công khai hoặc ZIP, chọn dự án và môi trường, bấm **Sửa bản sao**. Bấm vào tên tệp cạnh tín hiệu để đến đúng dòng. Xác nhận chân trước khi **Tạo mạch mới**. Có thể lưu một bản sao trên trình duyệt hoặc tải ZIP.
 
-**Chạy nhanh** hỗ trợ một tập con Arduino C++. **Chạy chip ảo** chỉ mở cho hai BIN chẩn đoán kèm theo và hai ảnh gộp đã kiểm chứng từ V3.3. Lần chạy đầu tải ESP-EMU 1.6.0 từ Espressif (khoảng 7,5 MB). Tệp cục bộ ở lại trên máy. Với BIN khác, PinLab phân tích và hiển thị báo cáo. Chưa hỗ trợ biên dịch hoặc nạp USB.
+**Chạy nhanh** hỗ trợ một tập con Arduino C++. **Chạy chip ảo** chỉ mở cho hai BIN đo GPIO, hai BIN chẩn đoán UART và hai ảnh gộp đã kiểm chứng từ V3.3. Lần chạy đầu tải ESP-EMU 1.6.0 từ Espressif (khoảng 7,5 MB). Tệp cục bộ ở lại trên máy. Với BIN khác, PinLab phân tích và hiển thị báo cáo. Chưa hỗ trợ biên dịch hoặc nạp USB.
 
 ## Thư viện cá nhân
 
@@ -30,7 +36,7 @@ V3.1 thêm GPS NEO-6M, microSD, DS3231, DS1307, SG90, A4988, INMP441, MAX98357A,
 
 ## Hướng phát triển cho BIN, GitHub và ZIP
 
-[Kế hoạch tích hợp firmware](docs/pinlab/FIRMWARE-PLAYGROUND.md) và [18 kịch bản kiểm tra](docs/pinlab/fixtures/firmware-cases.json). V3.3 hoàn thành PL-050–055. V3.4 hoàn thành PL-056–058. PL-059 và PL-060 đang ở mức đề xuất.
+[Kế hoạch tích hợp firmware](docs/pinlab/FIRMWARE-PLAYGROUND.md) và [18 kịch bản kiểm tra](docs/pinlab/fixtures/firmware-cases.json). V3.3 hoàn thành PL-050–055. V3.4 hoàn thành PL-056–058. V3.5 hoàn thành PL-060 trong phạm vi đo tín hiệu phát trên hai mẫu. PL-059 chờ V4.
 
 ## Kế hoạch phát triển và bàn giao
 

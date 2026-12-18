@@ -59,8 +59,8 @@
     {
       "id": "FP",
       "title": "Nhập và thử firmware từ BIN, GitHub và ZIP",
-      "release": "V3.3–V3.4 và đề xuất V4",
-      "goal": "V3.3 cho nhập và phân tích. V3.4 cho sửa mã, đối chiếu chân, mô phỏng sketch và thử BIN đã xác minh. Build và kiểm chứng ngoại vi của BIN còn ở mức đề xuất."
+      "release": "V3.3–V3.5 và đề xuất V4",
+      "goal": "V3.3 nhập và phân tích. V3.4 sửa mã và thử ảnh đã xác minh. V3.5 đo GPIO và đối chiếu phía phát trên hai mẫu. Build vẫn chờ V4."
     }
   ],
   "tasks": [
@@ -1620,22 +1620,26 @@
       "priority": "P2",
       "size": "L",
       "title": "Kiểm chứng ngoại vi với firmware đã biên dịch",
-      "status": "proposed",
+      "status": "done",
       "dependsOn": [
         "PL-057",
         "PL-058"
       ],
       "paths": [
-        "dist/emulation/parts/",
+        "dist/emulation/parts/trace.mjs",
+        "dist/ui/scope.mjs",
         "tests/firmware/hardware/",
-        "tests/firmware/"
+        "tests/firmware/scope.mjs"
       ],
       "scope": "Đối chiếu theo từng chip, bo và phiên bản. Bắt đầu từ UART, GPIO, sau đó thử SPI với ST7789 và I2C.",
       "acceptance": [
         "Có bảng mức hỗ trợ từng tổ hợp, so sánh log, sự kiện bus và đầu ra với mẫu kỳ vọng.",
         "Thử sai mode hoặc sai CS. Nếu cầu nối thiếu thì thông báo chưa hỗ trợ. Không dùng hình dựng sẵn làm bằng chứng."
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/pinlab/QA-V3.5.md · Hai ảnh ESP-EMU 1.6.0 khớp 58 mẫu mỗi chip. Đã đối chiếu UART, GPIO, SPI và I2C phía phát.",
+        "FP-18 · Thử sai CS và mode. Không xác nhận hiển thị, ACK hay bo thật."
+      ],
       "blocker": null
     }
   ]

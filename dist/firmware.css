@@ -112,3 +112,22 @@ dialog.wbModal{width:min(1260px,97vw);max-height:96dvh}
   .wbModal #wbText{font-size:1rem}.wbModal #wbNums{font-size:1rem}
   #wbRun,#wbStop{flex:1}
 }
+
+.fwProbes b{color:var(--mint);font-size:.92rem}
+#vmScope{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);border-block:1px solid #284441;padding:14px 0}
+#vmScope small,.vmBox>small{color:#a4b8c6;line-height:1.55}
+.scopePlot{overflow:auto;border-radius:8px;background:#091217}
+.scopePlot svg{display:block;width:100%;min-width:460px;font:12px var(--mono)}
+#vmScope #scopeRange{padding:0 3% 0 14%;width:100%;accent-color:var(--mint);height:20px;background:none;border:0;cursor:pointer}
+#scopeValue{color:#e4eef8;font: .85rem/1.6 var(--mono);white-space:pre-wrap}
+.scopeControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#scopeReport{display:grid;gap:5px;font-size:.9rem}
+#scopeReport>div{display:grid;grid-template-columns:52px 1fr;padding:9px 12px;border-radius:7px;background:#17292a;line-height:1.45}
+#scopeReport .observed b{color:var(--mint)}
+#scopeReport .mismatch{color:var(--amber);background:#322a20}
+@media(max-width:560px){
+  .fwProbes b{flex-basis:100%}
+  .scopeControls{grid-template-columns:1fr}
+  .scopePlot svg{min-width:0}
+  .vmControls{flex-wrap:wrap}
+}

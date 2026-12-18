@@ -4,7 +4,7 @@
 
 **Quyết định đề xuất** — Xây một màn hình nhập chung và hai cách chạy. Mã nguồn đơn giản có thể dùng trình thông dịch hiện tại. Firmware đã biên dịch cần trình giả lập chip. Thử nghiệm ESP-EMU ngay với ảnh flash đã gộp, song song với phần nhập mã nguồn. Nhờ đó có thể đánh giá khả năng chạy BIN trước khi đầu tư dịch vụ biên dịch.
 
-**Cập nhật 18/12/2026** · [V3.3](QA-V3.3.md) có nhập và báo cáo. [V3.4](QA-V3.4.md) bổ sung sửa bản sao, đối chiếu GPIO, chạy nhanh mã tương thích và thử bốn ảnh BIN đã kiểm chứng. Các mục dưới đây mô tả cả phần dự kiến. Chưa triển khai build V4, kiểm chứng ngoại vi trên BIN hay USB.
+**Cập nhật 18/12/2026** · [V3.3](QA-V3.3.md) có nhập và báo cáo. [V3.4](QA-V3.4.md) bổ sung sửa bản sao, đối chiếu GPIO, chạy nhanh mã tương thích và thử bốn ảnh BIN đã kiểm chứng. Các mục dưới đây mô tả cả phần dự kiến. [V3.5](QA-V3.5.md) thêm hai ảnh đo GPIO. Kiểm chứng phía phát SPI và I2C trên hai chip ảo. Chưa có thiết bị nhận, build V4 hoặc USB.
 
 ## 1. Bắt đầu từ thứ người dùng đang có
 
@@ -139,14 +139,14 @@ Lưu phiên nhập `FirmwareSessionV1` riêng. Không nhét kho mã hoặc BIN v
 | V3.3 · Nhập và phân tích | PL-050–054 | ZIP xuất từ PinLab nhập lại được. GitHub chốt được commit hoặc có đường lui ZIP. BIN có báo cáo loại và phần thiếu. Cả ba không làm mất nháp |
 | Thử nghiệm song song V3.3 | PL-055 | Báo cáo chạy ESP-EMU riêng cho C3 và S3, có log, thời gian, bộ nhớ và quyết định tiếp tục hoặc hoãn theo từng chip |
 | V3.4 · Làm việc với dự án | PL-056–058 | Sửa được nhiều tệp, chạy sketch tương thích, xác nhận sơ đồ. Chỉ mở thử nghiệm BIN cho đích vượt qua kiểm chứng |
+| V3.5 · Bàn đo GPIO | PL-060 | [Ma trận đã đo](QA-V3.5.md) cho C3 và S3, kiểm tra SPI và I2C phía phát, không suy ra hiển thị hay ACK từ UART |
 | V4.0 · Biên dịch | PL-025–028 và PL-059 | Nguồn đã duyệt tạo được gói tái lập có layout và hash. Tệp ứng dụng đơn lẻ vẫn được phân biệt với gói đầy đủ |
-| V4.1 · Kiểm chứng ngoại vi | PL-060 | Ma trận cho từng đích và ngoại vi. Có thử nghiệm đối chiếu đầu ra chip ảo với mẫu chuẩn và giới hạn rõ ràng |
 | V5 · Bo thật | PL-029–031 | Theo lộ trình hiện hành. Tách xem Serial khỏi đồng ý nạp, kiểm tra riêng từng bo |
 
 **Chốt phiên bản.** Giữ V5 cho USB để thống nhất với [lộ trình hiện hành](PinLab-ROADMAP.md). Trình thiết kế hình dáng module cá nhân là nhánh độc lập. Chưa chuyển việc V4 sang triển khai. Nếu ESP-EMU không phù hợp môi trường web, vẫn phát hành nhập và báo cáo, cho xuất gói để người dùng chủ động thử bên ngoài.
 
 ## 7. Giao việc cho phiên phát triển tiếp theo
 
-> Đọc HANDOFF.md, QA-V3.4.md, decisions/ESP-EMU.md và tasks.json. Chạy node --test test.mjs và node docs/pinlab/next.mjs --check. PL-056–058 đã hoàn thành. PL-059 phụ thuộc bộ build V4 đang tạm dừng. Khi triển khai PL-060, thêm FP-18 làm ca kiểm soát và xác minh riêng từng tổ hợp chip, ngoại vi và ảnh.
+> Đọc HANDOFF.md, QA-V3.4.md, decisions/ESP-EMU.md và tasks.json. Chạy node --test test.mjs và node docs/pinlab/next.mjs --check. PL-056–058 đã hoàn thành. PL-059 phụ thuộc bộ build V4 đang tạm dừng. PL-060 đã có FP-18. Đọc QA-V3.5.md và chạy lại hardware/check.mjs trước khi mở rộng kiểm thử ngoại vi.
 
 **Mẫu đã dùng** · ZIP PinLab, kho ngocgia/PinLab tại commit ghi trong QA-V3.3, hai ảnh gộp và hai mẫu chẩn đoán UART. Mã nguồn nằm ở tests/firmware/emulator và tests/firmware/diagnostic. Không dùng hash của một bản dựng để suy ra hành vi của bản khác.

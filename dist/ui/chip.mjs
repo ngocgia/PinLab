@@ -1,3 +1,4 @@
+import {scopePanel} from './scope.mjs'
 import {decision} from '../emulation/policy.mjs'
 import {emulator} from '../emulation/runner.mjs'
 import {icon} from '../icons.mjs'
@@ -12,9 +13,10 @@ export function chipPanel(item,target,extract){
   }
   el.innerHTML=`<div class="vmBox">
     <div class="fwTop"><strong>${icon('chip')} ESP32-${target.toUpperCase()} ảo</strong><span>ESP-EMU 1.6.0</span></div>
-    <p>${config.demo?'Chương trình chẩn đoán UART độc lập, chỉ dành cho chip ảo.':'Ảnh PinLab đã đối chiếu với mẫu thử V3.3.'} Khi chạy, trình duyệt tải bộ giả lập từ Espressif (~7,5 MB). BIN ở lại trên máy.</p>
+    <p>${config.probe?'BIN mẫu phát SPI và I2C bằng GPIO trên chip ảo.':config.demo?'Chương trình chẩn đoán UART độc lập, chỉ dành cho chip ảo.':'Ảnh PinLab đã đối chiếu với mẫu thử V3.3.'} Khi chạy, trình duyệt tải bộ giả lập từ Espressif (~7,5 MB). BIN ở lại trên máy.</p>
     <div class="vmControls"><button id="vmRun" class="primary">${icon('play')}Chạy chip ảo</button><button id="vmStop" disabled>${icon('stop')}Dừng</button></div>
     <div id="vmState" role="status">Đã khớp SHA-256 với mẫu kiểm chứng.</div>
+    ${config.probe?'<section id="vmScope"></section>':'<small>Chỉ kiểm tra UART0. Chưa xác minh GPIO, SPI, màn hình hoặc I2C của BIN này.</small>'}
     <div class="fwTop"><b>Serial Monitor · UART0</b><span id="vmRam"></span></div>
     <pre id="vmSerial" class="fwConsole">Chờ ứng dụng…</pre>
     <details><summary>Nhật ký khởi động</summary><pre class="fwConsole" id="vmBoot">Chưa quan sát thấy log ROM.</pre></details>
@@ -22,6 +24,7 @@ export function chipPanel(item,target,extract){
     <p>Nếu tải trực tiếp thất bại, giải nén <a href="https://github.com/espressif/esp-emulator/releases/download/v1.6.0/esp-emu-1.6.0-wasm.tar.gz" target="_blank" rel="noopener noreferrer">ESP-EMU 1.6.0</a>, chọn cả esp_emu.js và esp_emu_bg.wasm trong www/pkg rồi chạy lại. PinLab kiểm tra mã băm trước khi dùng.</p>
     <input type="file" id="vmFiles" multiple accept=".js,.wasm" aria-label="Hai tệp ESP-EMU"></details>
   </div>`
+  const scope=config.probe?scopePanel(config):null
   const busy=on=>{
     $('vmRun').disabled=on
     $('vmStop').disabled=!on
@@ -29,6 +32,7 @@ export function chipPanel(item,target,extract){
   }
   let waiting=false,boot='',app=''
   const runner=emulator(event=>{
+    if(event.state==='capture'){scope?.show(event.samples,app);return}
     if(event.state==='serial'){
       for(const row of event.packets){
         if(row.app)app+=row.text+'\n'
@@ -46,6 +50,7 @@ export function chipPanel(item,target,extract){
   })
   $('vmRun').onclick=()=>{
     busy(true)
+    scope?.reset()
     waiting=true
     app=boot=''
     $('vmSerial').textContent='Chờ ứng dụng…'

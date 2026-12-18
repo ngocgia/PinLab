@@ -154,3 +154,5 @@ import './tests/peripherals.mjs'
 import './tests/firmware/session.mjs'
 import './tests/firmware/import.mjs'
 import './tests/firmware/workbench.mjs'
+
+import './tests/firmware/scope.mjs'
